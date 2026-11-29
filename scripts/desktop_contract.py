@@ -83,7 +83,7 @@ def packaged_profile(rootfs, require_bootstrap=False):
         raise ValueError('Guest input component is not executable')
     raw = (base/'guest-profile.json').read_bytes()
     profile = json.loads(raw)
-    consumer = {'hyprland':'opaque-consumer','plasma':'kwin-opaque'}.get(profile.get('implementation'))
+    consumer = {'hyprland':'opaque-consumer','plasma':'kwin-opaque', 'mutter':'mutter-opaque'}.get(profile.get('implementation'))
     if (profile.get('schema_version') != 1 or not consumer or profile.get('consumer') != consumer
             or set(profile.get('component_manifests',{})) != {'mesa','venus',consumer}):
         raise ValueError('Invalid packaged Guest profile')

@@ -19,6 +19,9 @@ MAX_MANIFEST = 65536
 MAX_FILE = 16 * 1024 * 1024
 MAX_TOTAL = 16 * 1024 * 1024
 FILES = frozenset(('protocol.py', 'desktop.py', 'display.py', 'retirement.py', 'device-view.py', 'wsx-guest.py'))
+MUTTER_FILES = frozenset(('protocol.py', 'retirement.py', 'device-view.py',
+                           'drm-access.py', 'mutter-display.py', 'native-session.py',
+                           'session-unit.py', 'wsx-guest.py'))
 NATIVE_FILES = frozenset(('wsx-guest',))
 
 
@@ -47,8 +50,14 @@ def _manifest(raw, expected):
         raise ValueError('Unknown adapter manifest fields')
     if type(data['schema_version']) is not int or data['schema_version'] not in (1, 2) or data['kind'] != 'wsx-guest-adapter' or type(data['protocol_major']) is not int or data['protocol_major'] != 2:
         raise ValueError('Unsupported adapter contract')
-    expected_files = FILES if data['schema_version'] == 1 else NATIVE_FILES
-    if data['implementation'] not in ('hyprland', 'plasma') or not isinstance(data['files'], dict) or set(data['files']) != expected_files:
+    implementation = data['implementation']
+    if implementation == 'mutter' and data['schema_version'] == 1:
+        expected_files = MUTTER_FILES
+    elif implementation in ('hyprland', 'plasma'):
+        expected_files = FILES if data['schema_version'] == 1 else NATIVE_FILES
+    else:
+        raise ValueError('Unsupported adapter implementation and schema pairing')
+    if not isinstance(data['files'], dict) or set(data['files']) != expected_files:
         raise ValueError('Invalid adapter implementation or file set')
     total = 0
     for item in data['files'].values():

@@ -14,6 +14,33 @@ spec = importlib.util.spec_from_file_location('bootstrap', Path(__file__).resolv
 bootstrap = importlib.util.module_from_spec(spec); spec.loader.exec_module(bootstrap)
 
 class BootstrapTests(unittest.TestCase):
+    def test_mutter_dispatch_requires_its_own_profile_and_bundle(self):
+        payload = b'import sys\n'
+        files = {name: {'bytes': len(payload), 'sha256': hashlib.sha256(payload).hexdigest()}
+                 for name in store.MUTTER_FILES}
+        manifest = dict(schema_version=1, kind='wsx-guest-adapter', protocol_major=2,
+                        implementation='mutter', files=files)
+        raw = json.dumps(manifest).encode()
+        digest = hashlib.sha256(raw).hexdigest()
+        encoded = {name: base64.b64encode(payload).decode() for name in files}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            profile = root / 'profile.json'
+            profile.write_text(json.dumps(dict(schema_version=1, implementation='mutter')))
+            store.stage(root, raw, digest, encoded)
+            with self.assertRaisesRegex(ValueError, 'implementation mismatch'):
+                store.select(root, digest, 'plasma')
+            store.select(root, digest, 'mutter')
+            instance = str(uuid.uuid4())
+            store.pin_session(root, instance, 'mutter', digest)
+            helpers = {name: getattr(store, name) for name in ('_read_regular', 'session_pin', 'verify')}
+            self.assertEqual(bootstrap.dispatch(root, helpers, profile, 'start', instance),
+                             ['/usr/bin/python3', '-I', str(root / digest / 'wsx-guest.py'),
+                              'start', '--instance', instance])
+            profile.write_text(json.dumps(dict(schema_version=1, implementation='hyprland')))
+            with self.assertRaisesRegex(ValueError, 'implementation mismatch'):
+                bootstrap.dispatch(root, helpers, profile, 'start', instance)
+
     def test_native_dispatch_uses_the_pinned_executable(self):
         payload = bytearray(64)
         payload[:6] = b'\x7fELF\x02\x01'

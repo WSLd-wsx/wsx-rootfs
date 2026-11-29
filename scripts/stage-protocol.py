@@ -19,7 +19,7 @@ def stage(root, implementation):
     state = root/'var/lib/wsx'
     state.mkdir(parents=True, exist_ok=True)
     state.chmod(0o700)
-    consumer = {'hyprland':'opaque-consumer', 'plasma':'kwin-opaque'}[implementation]
+    consumer = {'hyprland':'opaque-consumer', 'plasma':'kwin-opaque', 'mutter':'mutter-opaque'}[implementation]
     components = {name:hashlib.sha256((target/'runtime'/name/'manifest.json').read_bytes()).hexdigest()
                   for name in ('mesa','venus',consumer)}
     profile = dict(schema_version=1, implementation=implementation, consumer=consumer,

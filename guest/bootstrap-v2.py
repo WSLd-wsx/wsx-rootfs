@@ -25,7 +25,7 @@ def dispatch(store, adapter_store, profile_path, operation, instance):
     if not instance.int: raise ValueError('Invalid session identity')
     profile = json.loads(adapter_store['_read_regular'](profile_path, 65536))
     if (not isinstance(profile, dict) or type(profile.get('schema_version')) is not int
-            or profile['schema_version'] != 1 or profile.get('implementation') not in ('hyprland', 'plasma')):
+            or profile['schema_version'] != 1 or profile.get('implementation') not in ('hyprland', 'plasma', 'mutter')):
         raise ValueError('Invalid Guest desktop profile')
     pin = adapter_store['session_pin'](store, str(instance), profile['implementation'])
     manifest = adapter_store['verify'](store / pin['sha256'], pin['sha256'])
@@ -70,7 +70,7 @@ def handle(request, store, adapter_store, profile_path=Path('/usr/lib/wsx/guest-
             # The image profile, rather than a caller-provided desktop name,
             # determines which adapter implementation can be used.
             profile = json.loads(adapter_store['_read_regular'](profile_path, 65536))
-            if not isinstance(profile, dict) or type(profile.get('schema_version')) is not int or profile['schema_version'] != 1 or profile.get('implementation') not in ('hyprland', 'plasma'):
+            if not isinstance(profile, dict) or type(profile.get('schema_version')) is not int or profile['schema_version'] != 1 or profile.get('implementation') not in ('hyprland', 'plasma', 'mutter'):
                 raise ValueError('Invalid Guest desktop profile')
             implementation = profile['implementation']
             if request['operation'] == 'adapter.select':
