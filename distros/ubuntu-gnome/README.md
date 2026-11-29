@@ -26,6 +26,12 @@ runtime or native desktop admission. Its WSL registration is
    `gnome-shell --version`, and
    `test -s /usr/share/wayland-sessions/ubuntu.desktop`.
    Retain the workflow run URL and report the first failure, if any.
+4. In a normal WSLg user session, run
+   `wsx-ubuntu-gnome-smoke` in the foreground. It prepares the user desktop
+   directories and uses Wayland-only Devkit mode inside WSLg.
+   The validation image includes and checks `mutter-dev-bin` for this smoke test.
+   A visible nested desktop is a GNOME test. Native WSX presentation is checked
+   with the separately admitted Mutter runtime and Guest adapter.
 
 ## Desktop package coverage
 

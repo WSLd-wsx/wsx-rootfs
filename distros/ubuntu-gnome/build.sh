@@ -84,7 +84,11 @@ if [[ -n ${WSX_UBUNTU_APT_MIRROR:-} ]]; then
 fi
 guest apt-get -o APT::Update::Error-Mode=any -o Acquire::Languages=none update
 # Keep the curated desktop scope and resolve current signed Ubuntu updates.
-guest apt-get -y --no-install-recommends install "${packages[@]}"
+# The devkit is for nested WSL smoke testing and is outside the Desktop ISO seed.
+guest apt-get -y --no-install-recommends install "${packages[@]}" mutter-dev-bin
+guest /usr/bin/test -x /usr/libexec/mutter-devkit
+install -Dm0755 "$recipe/wsx-ubuntu-gnome-smoke" "$root/usr/local/bin/wsx-ubuntu-gnome-smoke"
+guest /usr/bin/bash -n /usr/local/bin/wsx-ubuntu-gnome-smoke
 # Match the paths used by the common WSX module and DRM access helpers.
 for tool in modinfo modprobe insmod rmmod runuser; do
     if ! guest /usr/bin/test -x "/usr/bin/$tool"; then

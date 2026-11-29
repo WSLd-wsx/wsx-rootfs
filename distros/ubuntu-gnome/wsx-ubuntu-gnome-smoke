@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -euo pipefail
+
+if (( EUID == 0 )); then
+    echo 'Start this test as a regular WSL user.' >&2
+    exit 2
+fi
+runtime=${XDG_RUNTIME_DIR:?Start this test in a WSLg user session}
+display=${WAYLAND_DISPLAY:?WSLg did not provide a Wayland display}
+socket=$display
+[[ $socket == /* ]] || socket="$runtime/$socket"
+if [[ ! -S $socket ]]; then
+    echo "WSLg Wayland socket is unavailable: $socket" >&2
+    exit 2
+fi
+
+xdg-user-dirs-update
+export XDG_CURRENT_DESKTOP=ubuntu:GNOME XDG_SESSION_DESKTOP=ubuntu
+# The WSLg X11 socket directory is read-only to the nested compositor.
+exec dbus-run-session -- gnome-shell --wayland --no-x11 --devkit --mode=ubuntu
