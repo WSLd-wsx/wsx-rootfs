@@ -23,6 +23,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Check rootfs source provenance
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/check-provenance.py
+          python3 scripts/audit-licenses.py --check
       - name: Verify private input and output destination
         env:
           GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN || secrets.WSLD_TOKEN }}
@@ -37,12 +43,6 @@ jobs:
           token: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN || secrets.WSLD_TOKEN }}
           path: prototype-input
           persist-credentials: false
-      - name: Check rootfs source provenance
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 scripts/check-provenance.py
-          python3 scripts/audit-licenses.py --check
       - name: Reclaim hosted runner disk space
         run: bash scripts/prepare-runner.sh
       - name: Fetch accepted inputs

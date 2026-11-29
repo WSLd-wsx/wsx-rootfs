@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "41e5ff7e28330ecec88ba1b09bc39d0995c746ee",
+  "head": "10f52a602354b4e4e1ffa0c6b518b1a47281ef52",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -215,7 +215,7 @@
     },
     {
       "path": ".github/workflows/wsx-ubuntu-native-rootfs.yml",
-      "sha256": "5ba0601c707a2e3be38cce5cc4b022625b69856f57eb8f41c5205a04763e272f",
+      "sha256": "137d180235ba6419d0773808c6d006188b1009a7657211d763357699252a187d",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -224,6 +224,7 @@
       "source_index": [],
       "first_local_commit": "9484d7518cabe852940af03c13f51ab6d984e366",
       "local_change_commits": [
+        "10f52a602354b4e4e1ffa0c6b518b1a47281ef52",
         "41e5ff7e28330ecec88ba1b09bc39d0995c746ee",
         "9484d7518cabe852940af03c13f51ab6d984e366"
       ],
@@ -234,7 +235,7 @@
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         },
         {
-          "line": 45,
+          "line": 31,
           "kind": "mention",
           "text": "          python3 scripts/audit-licenses.py --check"
         }
@@ -1208,6 +1209,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "10f52a602354b4e4e1ffa0c6b518b1a47281ef52",
         "eb921040a98040397feae9437f7ba850d7a90e10",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
@@ -1473,6 +1475,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "10f52a602354b4e4e1ffa0c6b518b1a47281ef52",
         "eb921040a98040397feae9437f7ba850d7a90e10",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
@@ -1555,6 +1558,7 @@
       "source_index": [],
       "first_local_commit": "f23a313db3237e207d39c0b2d9f6e2a72940ff1a",
       "local_change_commits": [
+        "10f52a602354b4e4e1ffa0c6b518b1a47281ef52",
         "41e5ff7e28330ecec88ba1b09bc39d0995c746ee",
         "9484d7518cabe852940af03c13f51ab6d984e366",
         "e412794a6140e552153220d9273bd2d32426f279",
@@ -1582,6 +1586,7 @@
       "source_index": [],
       "first_local_commit": "41e5ff7e28330ecec88ba1b09bc39d0995c746ee",
       "local_change_commits": [
+        "10f52a602354b4e4e1ffa0c6b518b1a47281ef52",
         "41e5ff7e28330ecec88ba1b09bc39d0995c746ee"
       ],
       "observations": [
@@ -10135,8 +10140,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "10f52a602354b4e4e1ffa0c6b518b1a47281ef52",
+      "local_change_commits": [
+        "10f52a602354b4e4e1ffa0c6b518b1a47281ef52"
+      ],
       "observations": [
         {
           "line": 2,
