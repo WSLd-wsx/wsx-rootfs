@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Build native WSX Ubuntu validation rootfs
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ubuntu-native-rootfs-manual
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ github.repository == 'WSLd-wsx/wsx-rootfs' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      PRIVATE_REPOSITORY: ${{ vars.WSX_UBUNTU_NATIVE_INPUT_REPOSITORY }}
+      PROTOTYPE_COMMIT: 4036e043ddd5a1ceea07bcdaa64123d64bdd022c
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify private input and output destination
+        env:
+          GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" && test -n "$PRIVATE_REPOSITORY"
+          test "$(gh api "repos/$PRIVATE_REPOSITORY" --jq .private)" = true
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: ${{ vars.WSX_UBUNTU_NATIVE_INPUT_REPOSITORY }}
+          ref: ${{ env.PROTOTYPE_COMMIT }}
+          token: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN }}
+          path: prototype-input
+          persist-credentials: false
+      - name: Reclaim hosted runner disk space
+        run: bash scripts/prepare-runner.sh
+      - name: Fetch accepted inputs
+        env:
+          GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p out/inputs out/base out/seed
+          gh release download ubuntu-r3-native-build-inputs --repo "$PRIVATE_REPOSITORY" --dir out/inputs
+          (cd out/inputs && sha256sum --check --strict BUILD-INPUTS.sha256)
+          tar -xf out/inputs/ubuntu-base.tar -C out/base
+          tar -xf out/inputs/ubuntu-r3-seed.tar -C out/seed
+          rm -- out/inputs/ubuntu-base.tar out/inputs/ubuntu-r3-seed.tar
+      - name: Assemble and verify native candidate
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y zstd acl libcap2-bin
+          sudo --preserve-env=GITHUB_SHA python3             prototype-input/images/ubuntu-26.04.1/build-wsx-validation.py             out/base out/seed "$GITHUB_WORKSPACE" out/release
+          (cd out/release && sha256sum --check --strict SHA256SUMS)
+      - name: Store candidate in the private repository
+        env:
+          GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$PRIVATE_REPOSITORY" --jq .private)" = true
+          tag="ubuntu-native-validation-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" --repo "$PRIVATE_REPOSITORY" --target "$PROTOTYPE_COMMIT"             --draft --title "WSX Ubuntu native validation ${GITHUB_RUN_ID}"             --notes "Native rootfs validation output from rootfs commit ${GITHUB_SHA}."             out/release/* >/dev/null
+          printf 'Candidate stored in the configured private repository as draft %s.\n' "$tag"

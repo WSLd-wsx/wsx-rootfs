@@ -86,6 +86,19 @@ Reuse the production component admission and candidate release gates when the
 Ubuntu profile, pinned Mutter closure and Core support are available. The
 validation workflow deliberately requests read-only repository permissions.
 
+## Native validation workflow
+
+The manual **Build native WSX Ubuntu validation rootfs** workflow reuses the
+accepted Ubuntu base and native r3 input assets. It checks out the pinned
+prototype packager, then uses this repository's Guest bootstrap and archive
+verification. The installation candidate is stored as a draft in the private
+input repository. Its output is for the prototype importer.
+
+Configure `WSX_UBUNTU_NATIVE_INPUT_REPOSITORY` with the private input repository
+and `WSX_UBUNTU_NATIVE_BUILD_TOKEN` with access to read its source and input
+release and write its draft release. The workflow checks the destination's
+visibility before fetching source and before uploading output.
+
 ## Native desktop integration
 
 Ubuntu owns the GNOME session lifecycle, the Mutter DisplayConfig adapter,
