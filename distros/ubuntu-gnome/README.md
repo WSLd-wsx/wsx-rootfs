@@ -108,6 +108,24 @@ clients that require the Wayland variant can select it with
 `VK_DRIVER_FILES="$WSX_WAYLAND_VK_DRIVER_FILES"`. The private component and
 patched libraries are scoped to Ubuntu's session.
 
+The native Ubuntu recipe shares the WSL boot policy with Omarchy and CachyOS.
+It disables WSLg for this registration with `[general] guiApplications=false`,
+enables systemd and WSL-generated DNS and hosts, and keeps Windows interop
+enabled without appending the Windows PATH. WSL boots to `multi-user.target`
+as root for the guarded WSX account bootstrap. The Native Host starts GNOME
+as the initialized desktop user. The separate Ubuntu GNOME WSLg validation
+image keeps its Canonical WSL startup settings.
+
+The private candidate uses the shared WSX asset contract: a
+`-x86_64.rootfs.tar.zst` archive, `manifest.json`, `sources.json`,
+`validation.json`, `SHA256SUMS`, and `completion.json`. The delivery step uses
+the shared release verifier to read back the draft assets before uploading
+the completion marker. The source receipt records Ubuntu package versions
+and the archive verification report. This
+candidate uses the local-prototype importer; public pre-release delivery
+also needs Ubuntu admission in Core, a registered Ubuntu component profile,
+and the shared reviewed source and license payload.
+
 ## Native desktop integration
 
 Ubuntu owns the GNOME session lifecycle, the Mutter DisplayConfig adapter,

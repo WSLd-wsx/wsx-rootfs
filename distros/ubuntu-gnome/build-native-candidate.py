@@ -8,10 +8,14 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
 HERE = Path(__file__).resolve().parent
+SHARED = HERE.parents[1]
+sys.path.insert(0, str(SHARED / 'scripts'))
+from payload_contract import asset_names, validate_completion
 OVERLAY_HASHES = json.loads((HERE / "runtime-overlay-sha256.json").read_text())
 
 
@@ -38,7 +42,7 @@ def main():
     parser.add_argument('prototype', type=Path)
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
-    shared = HERE.parents[1]
+    shared = SHARED
     for name, expected in OVERLAY_HASHES.items():
         path = args.overlay / name
         if path.is_symlink() or not path.is_file() or digest(path) != expected:
@@ -136,6 +140,19 @@ def main():
         state.mkdir(mode=0o700, exist_ok=True)
         if any(state.iterdir()):
             raise ValueError('The candidate contains installed-user state')
+        subprocess.run(['bash', shared / 'scripts/configure-native-wsl.sh', root], check=True)
+        subprocess.run(['chroot', root, '/usr/bin/passwd', '-l', 'root'], check=True)
+        audit = subprocess.check_output(['chroot', root, '/usr/bin/dpkg', '--audit'], text=True)
+        if audit.strip():
+            raise ValueError('Ubuntu package audit failed: ' + audit.strip())
+        runtime_path = '/' + runtime.relative_to(root).as_posix()
+        mutter_lib = runtime_path + '/mutter-opaque/lib'
+        subprocess.run([
+            'chroot', root, '/usr/bin/env', '-i', 'PATH=/usr/bin:/bin', 'LD_BIND_NOW=1',
+            'LD_LIBRARY_PATH=' + ':'.join((mutter_lib, mutter_lib + '/mutter-18',
+                                            runtime_path + '/mesa/lib')),
+            '/usr/bin/gnome-shell', '--version',
+        ], check=True)
         subprocess.run(['python3', shared / 'scripts/sanitize-rootfs.py', root], check=True)
         output_archive = args.output / manifest['asset_name']
         subprocess.run(['python3', shared / 'scripts/archive.py', root,
@@ -159,13 +176,20 @@ def main():
                     installation_space_required=compression['logical_size'] * 3 + output_archive.stat().st_size + 1024**3,
                     validation=validation)
     write(args.output / 'manifest.json', manifest)
-    write(args.output / 'sources.json', dict(build_inputs=build_inputs, archive_verification=compression))
+    write(args.output / 'sources.json', dict(
+        build_inputs=build_inputs, archive_verification=compression,
+        rootfs_packages=(args.base / 'installed-packages.tsv').read_text().splitlines(),
+    ))
     write(args.output / 'validation.json', validation)
-    files = sorted(args.output.iterdir())
-    (args.output / 'SHA256SUMS').write_text(''.join(f'{digest(path)}  {path.name}\n' for path in files))
-    files.append(args.output / 'SHA256SUMS')
-    write(args.output / 'completion.json', dict(schema_version=1, build_identity=identity,
-          assets={path.name: dict(sha256=digest(path), size=path.stat().st_size) for path in files}))
+    files = [args.output / name for name in asset_names(manifest)]
+    checksums = args.output / 'SHA256SUMS'
+    checksums.write_text(''.join(f'{digest(path)}  {path.name}\n'
+                                 for path in files if path != checksums))
+    completion = dict(schema_version=1, build_identity=identity,
+                      assets={path.name: dict(sha256=digest(path), size=path.stat().st_size)
+                              for path in files})
+    validate_completion(manifest, completion)
+    write(args.output / 'completion.json', completion)
     print(digest(args.output / 'manifest.json'), flush=True)
 
 

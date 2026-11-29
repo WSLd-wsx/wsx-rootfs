@@ -53,20 +53,6 @@ cp -a /output/image-materials/component-materials/notices/. "/output/rootfs/usr/
 mkdir -p /output/rootfs/usr/share/fonts/omarchy
 cp -a /output/omarchy-source/default/fonts/omarchy/. /output/rootfs/usr/share/fonts/omarchy/
 cp /etc/pacman.conf /output/rootfs/etc/pacman.conf
-cat > /output/rootfs/etc/wsl.conf <<'EOF'
-[general]
-guiApplications=false
-[boot]
-systemd=true
-[network]
-generateResolvConf=true
-generateHosts=true
-[interop]
-enabled=true
-appendWindowsPath=false
-[user]
-default=root
-EOF
 cat > /output/rootfs/etc/sudoers.d/10-wsx-wheel <<'EOF'
 %wheel ALL=(ALL:ALL) ALL
 EOF
@@ -83,8 +69,7 @@ arch-chroot /output/rootfs visudo -cf /etc/sudoers
 arch-chroot /output/rootfs passwd -l root
 # Adapt the reference's WSL-owned boot/network pattern. Keep tmpfiles and all
 # desktop/session infrastructure; this is not its CLI-only package profile.
-systemctl --root=/output/rootfs mask systemd-firstboot.service systemd-resolved.service systemd-networkd.service systemd-networkd.socket NetworkManager.service tmp.mount
-systemctl --root=/output/rootfs set-default multi-user.target
+bash scripts/configure-native-wsl.sh /output/rootfs
 mkdir -p /output/rootfs/etc/fastfetch
 cp /output/omarchy-source/etc/fastfetch/config.jsonc /output/rootfs/etc/fastfetch/config.jsonc
 printf 'en_US.UTF-8 UTF-8\n' > /output/rootfs/etc/locale.gen

@@ -37,6 +37,12 @@ jobs:
           token: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN || secrets.WSLD_TOKEN }}
           path: prototype-input
           persist-credentials: false
+      - name: Check rootfs source provenance
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/check-provenance.py
+          python3 scripts/audit-licenses.py --check
       - name: Reclaim hosted runner disk space
         run: bash scripts/prepare-runner.sh
       - name: Fetch accepted inputs
@@ -68,8 +74,33 @@ jobs:
           set -euo pipefail
           test "$(gh api "repos/$PRIVATE_REPOSITORY" --jq .private)" = true
           tag="ubuntu-native-validation-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$tag" --repo "$PRIVATE_REPOSITORY" --target "$PROTOTYPE_COMMIT" \
-            --draft --title "WSX Ubuntu native validation ${GITHUB_RUN_ID}" \
-            --notes "Native rootfs validation output from rootfs commit ${GITHUB_SHA}." \
-            out/release/* >/dev/null
-          printf 'Candidate stored in the configured private repository as draft %s.\n' "$tag"
+          PYTHONPATH=scripts python3 - "$tag" <<'PYTHON'
+          import json
+          import os
+          from pathlib import Path
+          import sys
+
+          from payload_contract import validate_completion
+          from publish import api, await_draft, gh, verify_completion, verify_remote
+
+          tag = sys.argv[1]
+          repo = os.environ['PRIVATE_REPOSITORY']
+          directory = Path('out/release')
+          manifest = json.loads((directory / 'manifest.json').read_text())
+          marker = directory / 'completion.json'
+          completion = json.loads(marker.read_text())
+          validate_completion(manifest, completion)
+          gh('release', 'create', tag, '--repo', repo, '--target', os.environ['PROTOTYPE_COMMIT'],
+             '--draft', '--title', f'WSX Ubuntu native validation {os.environ["GITHUB_RUN_ID"]}',
+             '--notes', f'Native rootfs validation output from rootfs commit {os.environ["GITHUB_SHA"]}.')
+          draft = await_draft(repo, tag)
+          gh('release', 'upload', tag, '--repo', repo,
+             *(directory / name for name in completion['assets']))
+          verify_remote(repo, draft, completion)
+          gh('release', 'upload', tag, marker, '--repo', repo)
+          verify_completion(repo, draft, completion)
+          final = api(f'repos/{repo}/releases/{draft["id"]}')
+          if not final['draft']:
+              raise ValueError('Ubuntu validation candidate must remain private and in draft')
+          print(f'Candidate stored in the configured private repository as draft {tag}.')
+          PYTHON
