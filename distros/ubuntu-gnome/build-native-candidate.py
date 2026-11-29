@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Build a private Ubuntu candidate for the pinned WSX validation importer."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+
+HERE = Path(__file__).resolve().parent
+OVERLAY_HASHES = json.loads((HERE / "runtime-overlay-sha256.json").read_text())
+
+
+def digest(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def write(path, value):
+    path.write_text(json.dumps(value, indent=2, sort_keys=True) + '\n')
+
+
+def extract(archive, root, compression, *members):
+    subprocess.run(['tar', compression, '--extract', '--file', archive, '-C', root,
+                    '--numeric-owner', '--same-owner', '--same-permissions',
+                    '--acls', '--xattrs', '--xattrs-include=*', *members], check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('base', type=Path)
+    parser.add_argument('seed', type=Path)
+    parser.add_argument('overlay', type=Path)
+    parser.add_argument('prototype', type=Path)
+    parser.add_argument('output', type=Path)
+    args = parser.parse_args()
+    shared = HERE.parents[1]
+    for name, expected in OVERLAY_HASHES.items():
+        path = args.overlay / name
+        if path.is_symlink() or not path.is_file() or digest(path) != expected:
+            raise ValueError('Missing or changed validated runtime file: ' + name)
+    manifest_path = args.seed / 'manifest.json'
+    if digest(manifest_path) != 'bc8c6bbc31a7631573d739f6620b61975bd62dc124515086d434bc586459fa88':
+        raise ValueError('Unexpected r3 seed manifest')
+    manifest = json.loads(manifest_path.read_text())
+    archive = args.seed / manifest['asset_name']
+    if digest(archive) != manifest['sha256']:
+        raise ValueError('Unexpected r3 seed archive')
+    image = args.base / 'WSX-Ubuntu-26.04.1-desktop.wsl'
+    if digest(image) != 'c6d4dbf1e71776c73cf26d75fee5b40ed99495d88ba723f738cb64e321ad216b':
+        raise ValueError('Unexpected verified Ubuntu base image')
+    subprocess.run(['sha256sum', '--check', '--strict', 'SHA256SUMS'], cwd=args.base, check=True)
+    base_receipt = json.loads((args.base / 'build-receipt.json').read_text())
+    if base_receipt['source_commit'] != 'e547e7af494e4a722951577cf9eb84592e3c99f9':
+        raise ValueError('Unexpected base build commit')
+    args.output.mkdir()
+    with tempfile.TemporaryDirectory(prefix='ubuntu-wsx-') as work:
+        root = Path(work) / 'rootfs'
+        root.mkdir()
+        extract(image, root, '--gzip')
+        extract(archive, root, '--zstd', './usr/lib/wsx', './opt/wsx-ubuntu-proto/closure-03', './etc/wsl-distribution.conf')
+        wsx = root / 'usr/lib/wsx'
+        runtime = root / 'opt/wsx-ubuntu-proto/closure-03/runtime'
+        for name in ('bootstrap-v2.py', 'adapter-store.py'):
+            shutil.copyfile(shared / 'guest' / name, wsx / name)
+            (wsx / name).chmod(0o644)
+        if digest(wsx / 'guest-profile.json') != manifest['desktop_compatibility']['guest_profile_sha256']:
+            raise ValueError('Guest profile differs from the validated seed')
+        for name in ('mesa', 'venus', 'mutter-opaque'):
+            if not (runtime / name / 'manifest.json').is_file():
+                raise ValueError('Incomplete r3 runtime: ' + name)
+        consumer_root = runtime / 'mutter-opaque'
+        patched_files = {
+            'libmutter-xwayland.so': 'lib/libmutter-18.so.0.0.0',
+            'libmutter-cogl-alpha.so': 'lib/mutter-18/libmutter-cogl-18.so.0.0.0',
+            'venus-wayland.so': 'venus/wayland/libvulkan_virtio.so',
+            'venus-xwayland.so': 'venus/xwayland/libvulkan_virtio.so',
+            'virtio_icd.json': 'venus/wayland/virtio_icd.json',
+        }
+        for source, name in patched_files.items():
+            target = consumer_root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(args.overlay / source, target)
+        shutil.copyfile(args.overlay / 'virtio_icd.json',
+                        consumer_root / 'venus/xwayland/virtio_icd.json')
+        if not (root / 'usr/bin/Xwayland').is_file():
+            raise ValueError('The accepted Ubuntu base must include Xwayland')
+
+        helpers = args.prototype / 'images/ubuntu-26.04.1/mutter'
+        for name in ('mutter-display.py', 'native-session.py'):
+            target = consumer_root / 'bin' / name
+            shutil.copyfile(helpers / name, target)
+            target.chmod(0o644)
+        subprocess.run(['patch', '--batch', '--fuzz=0', 'native-session.py',
+                        HERE / 'native-session.patch'], cwd=consumer_root / 'bin', check=True)
+
+        # Scope writable X11 sockets to the native Mutter service. The input
+        # units also match the dash prefix, so cancel that mount for them.
+        units = root / 'etc/systemd/system'
+        for prefix, options in (
+            ('wsx-ubuntu-', 'TemporaryFileSystem=/tmp/.X11-unix:mode=1777\n'
+                            'CapabilityBoundingSet=~CAP_WAKE_ALARM\n'),
+            ('wsx-ubuntu-input-', 'TemporaryFileSystem=\n'),
+        ):
+            dropin = units / (prefix + '.service.d') / '80-native-xwayland.conf'
+            dropin.parent.mkdir(parents=True, exist_ok=True)
+            dropin.write_text('[Service]\n' + options)
+
+        consumer_manifest = consumer_root / 'manifest.json'
+        consumer = json.loads(consumer_manifest.read_text())
+        replaced = set(patched_files.values()) | {
+            'venus/xwayland/virtio_icd.json', 'bin/mutter-display.py', 'bin/native-session.py',
+        }
+        targets = {(consumer_root / name).resolve(strict=True) for name in replaced}
+        for name in set(consumer['files']) | replaced:
+            path = consumer_root / name
+            if path.resolve(strict=True) in targets:
+                consumer['files'][name] = digest(path)
+        write(consumer_manifest, consumer)
+        profile_path = wsx / 'guest-profile.json'
+        profile = json.loads(profile_path.read_text())
+        profile['component_manifests']['mutter-opaque'] = digest(consumer_manifest)
+        write(profile_path, profile)
+        matching_profile = runtime.parent / 'guest-profile.json'
+        if matching_profile.is_file():
+            shutil.copyfile(profile_path, matching_profile)
+        manifest['desktop_compatibility']['guest_profile_sha256'] = digest(profile_path)
+        for component in manifest['graphics_components']:
+            if component['name'] == 'mutter':
+                component['inputs_sha256'] = digest(consumer_manifest)
+        state = root / 'var/lib/wsx'
+        state.mkdir(mode=0o700, exist_ok=True)
+        if any(state.iterdir()):
+            raise ValueError('The candidate contains installed-user state')
+        subprocess.run(['python3', shared / 'scripts/sanitize-rootfs.py', root], check=True)
+        output_archive = args.output / manifest['asset_name']
+        subprocess.run(['python3', shared / 'scripts/archive.py', root,
+                        output_archive, '--level', '5'], check=True)
+        report_path = output_archive.with_suffix('.report.json')
+        compression = json.loads(report_path.read_text())
+        report_path.unlink()
+    validation = dict(build='passed', offline='passed', wsl_boot='not_run',
+                      gpu_first_frame='not_run', desktop='not_run', stability='not_run')
+    build_inputs = dict(base_receipt=base_receipt, base_sha256=digest(image),
+                        seed_archive_sha256=digest(archive), seed_manifest_sha256=digest(manifest_path),
+                        runtime_overlay_sha256=OVERLAY_HASHES,
+                        shared_commit=subprocess.check_output(['git', '-C', shared, 'rev-parse', 'HEAD'],
+                                                              text=True).strip(),
+                        build_commit=os.environ['GITHUB_SHA'])
+    identity = hashlib.sha256(json.dumps(build_inputs, sort_keys=True).encode()).hexdigest()
+    build_inputs['build_identity'] = identity
+    manifest.update(build_commit=os.environ['GITHUB_SHA'], build_identity=identity,
+                    compressed_size=output_archive.stat().st_size, sha256=digest(output_archive),
+                    unpacked_size=compression['logical_size'],
+                    installation_space_required=compression['logical_size'] * 3 + output_archive.stat().st_size + 1024**3,
+                    validation=validation)
+    write(args.output / 'manifest.json', manifest)
+    write(args.output / 'sources.json', dict(build_inputs=build_inputs, archive_verification=compression))
+    write(args.output / 'validation.json', validation)
+    files = sorted(args.output.iterdir())
+    (args.output / 'SHA256SUMS').write_text(''.join(f'{digest(path)}  {path.name}\n' for path in files))
+    files.append(args.output / 'SHA256SUMS')
+    write(args.output / 'completion.json', dict(schema_version=1, build_identity=identity,
+          assets={path.name: dict(sha256=digest(path), size=path.stat().st_size) for path in files}))
+    print(digest(args.output / 'manifest.json'), flush=True)
+
+
+if __name__ == '__main__':
+    main()

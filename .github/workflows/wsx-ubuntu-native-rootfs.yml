@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
       - name: Verify private input and output destination
         env:
-          GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN }}
+          GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN || secrets.WSLD_TOKEN }}
         run: |
           set -euo pipefail
           test -n "$GH_TOKEN" && test -n "$PRIVATE_REPOSITORY"
@@ -34,35 +34,42 @@ jobs:
         with:
           repository: ${{ vars.WSX_UBUNTU_NATIVE_INPUT_REPOSITORY }}
           ref: ${{ env.PROTOTYPE_COMMIT }}
-          token: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN }}
+          token: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN || secrets.WSLD_TOKEN }}
           path: prototype-input
           persist-credentials: false
       - name: Reclaim hosted runner disk space
         run: bash scripts/prepare-runner.sh
       - name: Fetch accepted inputs
         env:
-          GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN }}
+          GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN || secrets.WSLD_TOKEN }}
         run: |
           set -euo pipefail
-          mkdir -p out/inputs out/base out/seed
+          mkdir -p out/inputs out/base out/seed out/overlay
           gh release download ubuntu-r3-native-build-inputs --repo "$PRIVATE_REPOSITORY" --dir out/inputs
           (cd out/inputs && sha256sum --check --strict BUILD-INPUTS.sha256)
           tar -xf out/inputs/ubuntu-base.tar -C out/base
           tar -xf out/inputs/ubuntu-r3-seed.tar -C out/seed
           rm -- out/inputs/ubuntu-base.tar out/inputs/ubuntu-r3-seed.tar
+          mv -- out/inputs/libmutter-xwayland.so out/inputs/libmutter-cogl-alpha.so \
+            out/inputs/venus-wayland.so out/inputs/venus-xwayland.so \
+            out/inputs/virtio_icd.json out/overlay/
       - name: Assemble and verify native candidate
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y zstd acl libcap2-bin
-          sudo --preserve-env=GITHUB_SHA python3             prototype-input/images/ubuntu-26.04.1/build-wsx-validation.py             out/base out/seed "$GITHUB_WORKSPACE" out/release
+          sudo apt-get install -y zstd acl libcap2-bin patch
+          sudo --preserve-env=GITHUB_SHA python3 distros/ubuntu-gnome/build-native-candidate.py \
+            out/base out/seed out/overlay prototype-input out/release
           (cd out/release && sha256sum --check --strict SHA256SUMS)
       - name: Store candidate in the private repository
         env:
-          GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN }}
+          GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN || secrets.WSLD_TOKEN }}
         run: |
           set -euo pipefail
           test "$(gh api "repos/$PRIVATE_REPOSITORY" --jq .private)" = true
           tag="ubuntu-native-validation-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$tag" --repo "$PRIVATE_REPOSITORY" --target "$PROTOTYPE_COMMIT"             --draft --title "WSX Ubuntu native validation ${GITHUB_RUN_ID}"             --notes "Native rootfs validation output from rootfs commit ${GITHUB_SHA}."             out/release/* >/dev/null
+          gh release create "$tag" --repo "$PRIVATE_REPOSITORY" --target "$PROTOTYPE_COMMIT" \
+            --draft --title "WSX Ubuntu native validation ${GITHUB_RUN_ID}" \
+            --notes "Native rootfs validation output from rootfs commit ${GITHUB_SHA}." \
+            out/release/* >/dev/null
           printf 'Candidate stored in the configured private repository as draft %s.\n' "$tag"

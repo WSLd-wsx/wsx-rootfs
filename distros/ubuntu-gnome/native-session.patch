@@ -1,0 +1,32 @@
+--- native-session.py
++++ native-session.py
+@@ -195,16 +195,27 @@
+             print(f"WSX opaque producer and consumer available on {args.card}")
+             return
+         env.update(login_environment())
++        subprocess.run(["/usr/bin/xdg-user-dirs-update"], env=env, check=True, timeout=10)
++        variants = args.runtime.resolve(strict=True) / "mutter-opaque/venus"
++        wayland_icd = variants / "wayland/virtio_icd.json"
++        xwayland_icd = variants / "xwayland/virtio_icd.json"
+         # Root-owned device nodes are handed to the unprivileged compositor by
+         # logind. The framebuffer consumer repeats capability/descriptor checks.
+         command = ["/usr/bin/gnome-shell", "--mode=ubuntu", "--wayland", "--display-server"]
+-        if args.xwayland:
++        if args.xwayland or xwayland_icd.is_file():
+             env["WSX_MUTTER_XWAYLAND"] = "1"
++            exported = ["VK_DRIVER_FILES", "WSX_VENUS_DIRECT_WSI", "WSX_VENUS_OPAQUE_IMPORT"]
++            if xwayland_icd.is_file():
++                if not wayland_icd.is_file():
++                    raise ValueError("The Ubuntu native Wayland Vulkan ICD is missing")
++                env["VK_DRIVER_FILES"] = str(xwayland_icd)
++                env["WSX_WAYLAND_VK_DRIVER_FILES"] = str(wayland_icd)
++                exported.append("WSX_WAYLAND_VK_DRIVER_FILES")
+             # D-Bus and desktop launchers may start applications through the
+             # user manager instead of inheriting the compositor environment.
+             subprocess.run(
+                 ["/usr/bin/systemctl", "--user", "import-environment",
+-                 "VK_DRIVER_FILES", "WSX_VENUS_DIRECT_WSI", "WSX_VENUS_OPAQUE_IMPORT"],
++                 *exported],
+                 env=env, check=True, timeout=10,
+             )
+         else:

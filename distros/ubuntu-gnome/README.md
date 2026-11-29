@@ -89,15 +89,24 @@ validation workflow deliberately requests read-only repository permissions.
 ## Native validation workflow
 
 The manual **Build native WSX Ubuntu validation rootfs** workflow reuses the
-accepted Ubuntu base and native r3 input assets. It checks out the pinned
-prototype packager, then uses this repository's Guest bootstrap and archive
-verification. The installation candidate is stored as a draft in the private
+accepted Ubuntu base and native r3 input assets. It uses this repository's
+packager, shared Guest bootstrap, and archive verification. It obtains the
+pinned Ubuntu session and display helpers and accepts only the reviewed
+Mutter, Cogl, and Venus overlay bytes recorded in
+`runtime-overlay-sha256.json`. The overlays are installed in the private
+Guest runtime before the component manifests and rootfs digest are finalized. The installation candidate is stored as a draft in the private
 input repository. Its output is for the prototype importer.
 
 Configure `WSX_UBUNTU_NATIVE_INPUT_REPOSITORY` with the private input repository
-and `WSX_UBUNTU_NATIVE_BUILD_TOKEN` with access to read its source and input
-release and write its draft release. The workflow checks the destination's
-visibility before fetching source and before uploading output.
+and supply a token with access to read its source and input release and write
+its draft release. The workflow prefers `WSX_UBUNTU_NATIVE_BUILD_TOKEN` and
+otherwise uses the existing `WSLD_TOKEN`. The workflow checks the destination's
+visibility before fetching source and before uploading output. The GNOME
+session publishes its verified Xwayland ICD in `VK_DRIVER_FILES` and the
+verified native Wayland ICD in `WSX_WAYLAND_VK_DRIVER_FILES`. Native Vulkan
+clients that require the Wayland variant can select it with
+`VK_DRIVER_FILES="$WSX_WAYLAND_VK_DRIVER_FILES"`. The private component and
+patched libraries are scoped to Ubuntu's session.
 
 ## Native desktop integration
 
