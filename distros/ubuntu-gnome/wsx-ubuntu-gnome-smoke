@@ -15,6 +15,11 @@ if [[ ! -S $socket ]]; then
     exit 2
 fi
 
+if [[ ! -x /usr/libexec/mutter-devkit ]]; then
+    echo 'For this optional WSLg smoke test, install mutter-dev-bin in the validation guest.' >&2
+    exit 2
+fi
+
 xdg-user-dirs-update
 export XDG_CURRENT_DESKTOP=ubuntu:GNOME XDG_SESSION_DESKTOP=ubuntu
 # The WSLg X11 socket directory is read-only to the nested compositor.

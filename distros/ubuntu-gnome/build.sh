@@ -84,11 +84,9 @@ if [[ -n ${WSX_UBUNTU_APT_MIRROR:-} ]]; then
 fi
 guest apt-get -o APT::Update::Error-Mode=any -o Acquire::Languages=none update
 # Keep the curated desktop scope and resolve current signed Ubuntu updates.
-# The devkit is for nested WSL smoke testing and is outside the Desktop ISO seed.
-guest apt-get -y --no-install-recommends install "${packages[@]}" mutter-dev-bin
-guest /usr/bin/test -x /usr/libexec/mutter-devkit
-install -Dm0755 "$recipe/wsx-ubuntu-gnome-smoke" "$root/usr/local/bin/wsx-ubuntu-gnome-smoke"
-guest /usr/bin/bash -n /usr/local/bin/wsx-ubuntu-gnome-smoke
+guest apt-get -y --no-install-recommends install "${packages[@]}"
+bash -n "$recipe/wsx-ubuntu-gnome-smoke"
+install -m0644 "$recipe/wsx-ubuntu-gnome-smoke" "$output/wsx-ubuntu-gnome-smoke"
 # Match the paths used by the common WSX module and DRM access helpers.
 for tool in modinfo modprobe insmod rmmod runuser; do
     if ! guest /usr/bin/test -x "/usr/bin/$tool"; then
@@ -161,5 +159,5 @@ tar --create --gzip --format=pax --file="$output/$archive.partial" --directory="
 python3 "$scripts/verify-wsl-archive.py" "$root" "$output/$archive.partial" \
     > "$output/archive-verification.json"
 mv -- "$output/$archive.partial" "$output/$archive"
-(cd "$output" && sha256sum "$archive" *.tsv archive-verification.json > SHA256SUMS)
+(cd "$output" && sha256sum "$archive" *.tsv archive-verification.json wsx-ubuntu-gnome-smoke > SHA256SUMS)
 chown --reference="$output" "$output"/*
