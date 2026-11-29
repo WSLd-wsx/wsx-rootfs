@@ -27,6 +27,44 @@ runtime or native desktop admission. Its WSL registration is
    `test -s /usr/share/wayland-sessions/ubuntu.desktop`.
    Retain the workflow run URL and report the first failure, if any.
 
+## Desktop package coverage
+
+The WSL base comes from Canonical's
+[Ubuntu 26.04.1 release](https://releases.ubuntu.com/26.04/). The package seed
+uses the Desktop ISO manifest from that same point release. The build verifies
+that every seed entry appears in the ISO inventory and is present in the result.
+The build resolves signed updates; `desktop-comparison.tsv` records differences
+between ISO package versions and installed package versions.
+
+The recipe includes the Ubuntu GNOME session and extensions, Yaru and Resolute
+wallpapers, accessibility, keyring, online accounts, desktop portals and file
+integration, IBus and Simplified Chinese support, multimedia, printing, office
+apps and update tools. The full ISO inventory also covers live installation,
+bare-metal boot and hardware management. WSL leaves its host-managed startup
+and networking in place. The WSX session will supply its own compositor and
+audio routing once its native runtime is admitted.
+
+### Install the Desktop Snap applications
+
+After first boot, use the channels in the artifact's
+`desktop-snaps-first-boot.tsv`. Copy the file into the guest and run the
+following with network access and a running systemd/snapd:
+
+```sh
+sudo systemctl start snapd.socket
+while IFS="$(printf '\t')" read -r package channel; do
+    sudo snap install "$package" --channel="$channel" || break
+done < desktop-snaps-first-boot.tsv
+snap list
+```
+
+This installs Firefox, Thunderbird, App Center and Snap desktop integration.
+The channel can deliver newer revisions than the ISO. Verify that the four
+packages are present and launch the three apps in the intended graphical session.
+The separate `desktop-snaps.tsv` records the complete ISO Snap inventory,
+including the live installer and hardware/security integrations whose
+behavior depends on the WSL kernel and desktop session.
+
 ## Workflow compatibility
 
 | Stage | Omarchy and CachyOS | Ubuntu validation |

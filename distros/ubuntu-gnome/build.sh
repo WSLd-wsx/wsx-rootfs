@@ -105,6 +105,11 @@ fi
 guest dpkg-query -W -f='${binary:Package}\t${Version}\t${db:Status-Status}\n' |
     awk -F '\t' '$3 == "installed" { print $1 "\t" $2 }' |
     sort > "$output/installed-packages.tsv"
+awk -F '\t' '
+    NR == FNR { split($1, name, ":"); installed[name[1]] = 1; next }
+    !installed[$1] { print "Missing installed desktop package: " $1 > "/dev/stderr"; failed = 1 }
+    END { exit failed }
+' "$output/installed-packages.tsv" "$recipe/packages.txt"
 test -s "$root/usr/share/wayland-sessions/ubuntu.desktop"
 test -s "$root/usr/share/gnome-session/sessions/ubuntu.session"
 test -d "$root/usr/share/themes/Yaru"
@@ -135,6 +140,17 @@ awk -F '\t' '
 { head -n 1 "$stage/comparison"; tail -n +2 "$stage/comparison" | sort; } \
     > "$output/desktop-comparison.tsv"
 awk '/^snap:/' "$manifest" > "$output/desktop-snaps.tsv"
+# Seed these interactive applications after WSL boots and snapd is live.
+awk -F '\t' '
+    $1 == "snap:firefox" || $1 == "snap:thunderbird" ||
+    $1 == "snap:snap-store" || $1 == "snap:snapd-desktop-integration" {
+        sub(/^snap:/, "", $1)
+        print $1 "\t" $2
+        count++
+    }
+    END { if (count != 4) exit 1 }
+' "$manifest" > "$output/desktop-snaps-first-boot.tsv"
+
 
 tar --create --gzip --format=pax --file="$output/$archive.partial" --directory="$root" \
     --numeric-owner --acls --xattrs --xattrs-include='*' --selinux .
