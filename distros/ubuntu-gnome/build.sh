@@ -15,6 +15,7 @@ fi
 
 export LC_ALL=C
 recipe=$(dirname -- "$(realpath -- "$0")")
+scripts=$(realpath -- "$recipe/../../scripts")
 base=$(realpath -- "$1")
 manifest=$(realpath -- "$2")
 output=$(realpath -m -- "$3")
@@ -100,8 +101,6 @@ guest apt-get check
 guest apt-get clean
 if [[ -f "$stage/ubuntu.sources" ]]; then
     mv -- "$stage/ubuntu.sources" "$sources"
-    # Discard indexes named for the build-time mirror.
-    find "$root/var/lib/apt/lists" -maxdepth 1 -type f -delete
 fi
 guest dpkg-query -W -f='${binary:Package}\t${Version}\t${db:Status-Status}\n' |
     awk -F '\t' '$3 == "installed" { print $1 "\t" $2 }' |
@@ -118,6 +117,8 @@ for file in etc/resolv.conf usr/sbin/policy-rc.d; do
     fi
 done
 umount "$root/proc" "$root/dev"
+find "$root/var/lib/apt/lists" -maxdepth 1 -type f -delete
+python3 "$scripts/sanitize-rootfs.py" "$root"
 sed -i "s/^defaultName = Ubuntu-26\.04$/defaultName = WSX-Ubuntu-26.04.1-Validation/" "$root/etc/wsl-distribution.conf"
 grep -Fx "defaultName = WSX-Ubuntu-26.04.1-Validation" "$root/etc/wsl-distribution.conf"
 
@@ -135,10 +136,10 @@ awk -F '\t' '
     > "$output/desktop-comparison.tsv"
 awk '/^snap:/' "$manifest" > "$output/desktop-snaps.tsv"
 
-tar --create --gzip --file="$output/$archive.partial" --directory="$root" \
+tar --create --gzip --format=pax --file="$output/$archive.partial" --directory="$root" \
     --numeric-owner --acls --xattrs --xattrs-include='*' --selinux .
-tar --list --file="$output/$archive.partial" > "$stage/archive-members"
-grep -Fx './usr/share/wayland-sessions/ubuntu.desktop' "$stage/archive-members"
+python3 "$scripts/verify-wsl-archive.py" "$root" "$output/$archive.partial" \
+    > "$output/archive-verification.json"
 mv -- "$output/$archive.partial" "$output/$archive"
-(cd "$output" && sha256sum "$archive" > SHA256SUMS)
+(cd "$output" && sha256sum "$archive" *.tsv archive-verification.json > SHA256SUMS)
 chown --reference="$output" "$output"/*

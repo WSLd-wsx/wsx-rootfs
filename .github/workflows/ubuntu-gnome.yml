@@ -17,7 +17,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Check source provenance and prepare runner
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/check-provenance.py
+          bash scripts/prepare-runner.sh
       - name: Download Canonical inputs
         run: |
           set -euo pipefail
@@ -37,6 +44,32 @@ jobs:
             out/ubuntu-inputs/ubuntu-26.04.1-desktop-amd64.manifest \
             out/ubuntu-validation
           (cd out/ubuntu-validation && sha256sum --check --strict SHA256SUMS)
+      - name: Record build identity
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          def sha256(path):
+              with path.open('rb') as stream:
+                  return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+          inputs = Path('out/ubuntu-inputs')
+          receipt = {
+              'kind': 'ubuntu-gnome-wsl-validation',
+              'source_commit': os.environ['GITHUB_SHA'],
+              'repository': os.environ['GITHUB_REPOSITORY'],
+              'workflow_run_id': os.environ['GITHUB_RUN_ID'],
+              'workflow_run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'inputs_sha256': {path.name: sha256(path) for path in sorted(inputs.iterdir())},
+          }
+          Path('out/ubuntu-validation/build-receipt.json').write_text(
+              json.dumps(receipt, indent=2) + '\n')
+          PYTHON
+          (cd out/ubuntu-validation && sha256sum build-receipt.json >> SHA256SUMS)
       - uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4
         with:
           name: ubuntu-26.04.1-gnome-validation
