@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Build Ubuntu GNOME validation rootfs
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ubuntu-gnome-validation
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Download Canonical inputs
+        run: |
+          set -euo pipefail
+          base=https://releases.ubuntu.com/26.04/
+          mkdir -p out/ubuntu-inputs
+          curl --fail --silent --show-error --location --retry 3 \
+            -o out/ubuntu-inputs/ubuntu-26.04.1-wsl-amd64.wsl \
+            "${base}ubuntu-26.04.1-wsl-amd64.wsl"
+          curl --fail --silent --show-error --location --retry 3 \
+            -o out/ubuntu-inputs/ubuntu-26.04.1-desktop-amd64.manifest \
+            "${base}ubuntu-26.04.1-desktop-amd64.manifest"
+      - name: Build and verify validation image
+        run: |
+          set -euo pipefail
+          sudo bash distros/ubuntu-gnome/build.sh \
+            out/ubuntu-inputs/ubuntu-26.04.1-wsl-amd64.wsl \
+            out/ubuntu-inputs/ubuntu-26.04.1-desktop-amd64.manifest \
+            out/ubuntu-validation
+          (cd out/ubuntu-validation && sha256sum --check --strict SHA256SUMS)
+      - uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4
+        with:
+          name: ubuntu-26.04.1-gnome-validation
+          path: out/ubuntu-validation/
+          if-no-files-found: error
+          compression-level: 0
