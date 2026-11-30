@@ -85,14 +85,14 @@ input release. Rebuilding the base is independent of assembling that candidate.
 
 ## Native validation workflow
 
-The manual **Build WSX Ubuntu r3 (private candidate)** workflow reuses the
+The manual **Build WSX Ubuntu r3 rootfs** workflow reuses the
 accepted Ubuntu base and native r3 input assets. It uses this repository's
 packager, shared Guest bootstrap, and archive verification. It obtains the
 pinned Ubuntu session and display helpers and accepts only the reviewed
 Mutter, Cogl, and Venus overlay bytes recorded in
 `runtime-overlay-sha256.json`. The overlays are installed in the private
-Guest runtime before the component manifests and rootfs digest are finalized. The installation candidate is stored as a draft in the private
-input repository. Its output is for the prototype importer.
+Guest runtime before the component manifests and rootfs digest are finalized.
+The default mode stores the candidate in the private input repository.
 
 Configure `WSX_UBUNTU_NATIVE_INPUT_REPOSITORY` with the private input repository
 and supply a token with access to read its source and input release and write
@@ -137,3 +137,65 @@ exercise a fresh registration on the official Host. Check native first frame,
 keyboard and pointer input, resizing and fractional scale, desktop icons,
 Wayland Vulkan, Xwayland DRI3 Vulkan, audio, and stop/relaunch. Repeat native
 startup, display, audio and retirement smoke tests on Omarchy and CachyOS.
+
+## Automatic audit and release sequence
+
+Ubuntu follows the [shared rootfs release procedure](../../components/SOURCE-DELIVERY.md#hosted-rootfs-release-procedure).
+With `pre_release` disabled the workflow audits the image and saves a private
+candidate. With `pre_release` enabled it checks the approved source evidence
+archive, automatically matches it to the installed component bytes, publishes
+or reuses the shared graphics sources, and publishes the rootfs pre-release
+through the common publisher. No local audit invocation is required.
+
+The private `ubuntu-r3-native-build-inputs` release supplies
+`ubuntu-r3-graphics-evidence.tar`. It contains original build receipts with
+`outputs`, `sources` and `licenses` mappings as documented below and the
+referenced files. Configure the reviewed archive SHA-256 as
+`WSX_UBUNTU_PUBLIC_SOURCE_EVIDENCE_SHA256`. The same evidence input can be
+reused while the matching binaries are unchanged. Only use files approved
+for public source delivery in this archive. A missing pin, mismatched archive
+or incomplete graphics evidence prevents the public pre-release.
+\n## Audit the reused r3 graphics locally
+
+On Linux, install Python 3.11 or newer and `zstd`. Download all attachments
+from the private r3 candidate into one directory, then run:
+
+```sh
+./scripts/audit-ubuntu-r3-graphics.py ~/r3-release
+```
+
+The scanner verifies the completion marker and walks the archive without
+unpacking it. It automatically checks the release directory and a sibling
+prototype checkout's Ubuntu artifact directory when present. To include
+additional build records, pass `--search-root /path/to/builds` one or more
+times. Use `--output` to override the default `graphics-audit` subdirectory.
+
+The JSON report lists the exact component paths and hashes. `digest_matches`
+records SHA-256 matches from local manifests, receipts, and checksum lists.
+`missing` lists paths that still lack verified source and license evidence.
+`discovery_errors` identifies automatically found receipts with missing or
+incorrect materials. A checksum list can help find a build, but does not on
+its own establish which sources were used.
+
+A JSON receipt is accepted automatically when it contains an `outputs`
+object mapping output names to SHA-256 values, and nonempty `sources` and
+`licenses` lists. Each list entry has `path` relative to the receipt and
+`sha256`. The script verifies these files and matches the receipt by output
+hash. Keep actual output hashes from the original build records.
+
+For any remaining gaps, the script creates `evidence-template.json` once.
+Copy it to `evidence.json` only if you need to supply mappings manually.
+The template contains uncovered hashes grouped by component. Split a mapping
+where its files came from multiple builds. Supply a `build_receipt` with an
+`outputs` map and the `sources` and `licenses` references above. In a manual
+mapping, all reference paths are relative to `evidence.json`.
+
+```sh
+./scripts/audit-ubuntu-r3-graphics.py ~/r3-release \
+  --evidence ~/r3-release/graphics-audit/evidence.json
+```
+
+A successful audit has `evidence_complete: true`. Exit 1 means coverage is
+incomplete or explicitly provided mappings failed. Exit 2 means the candidate
+or evidence index could not be verified. The report verifies byte-level local
+evidence; license review and authorization for public delivery remain separate.

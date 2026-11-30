@@ -6,8 +6,9 @@ Linux graphics components and the rootfs **on the local machine**. The component
 sources, build outputs, rootfs directory and compressed archive remain in a local
 work directory. Nothing in this procedure uploads a package or creates a Release.
 
-An independent [Ubuntu GNOME validation image](distros/ubuntu-gnome/README.md)
-can be built as a GitHub Actions artifact for WSL boot and package validation.
+The hosted Omarchy, CachyOS Plasma and Ubuntu GNOME workflows share the
+[rootfs release and promotion procedure](components/SOURCE-DELIVERY.md#hosted-rootfs-release-procedure).
+The [Ubuntu recipe](distros/ubuntu-gnome/README.md) documents its inputs.
 
 The local build needs network access for the pinned source archives, signed
 distribution packages, builder image and release identity checks.

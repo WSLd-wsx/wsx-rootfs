@@ -93,7 +93,7 @@ def selection(name, profile, pins):
 
 
 def validate_index(index, receipt=None):
-    if index.get('schema_version') != 1 or index.get('profile') not in PROFILES:
+    if index.get('schema_version') != 1 or index.get('profile') not in (*PROFILES, 'ubuntu-gnome'):
         raise ValueError('Unknown shared source index')
     unsigned = {k:v for k,v in index.items() if k not in ('bundle_id', 'tag')}
     if hashlib.sha256(canonical(unsigned)).hexdigest() != index.get('bundle_id'):

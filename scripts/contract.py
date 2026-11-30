@@ -4,14 +4,16 @@ import json
 import re
 from payload_contract import asset_names
 
-DISTRIBUTIONS = ('WSX-omarchy', 'WSX-cachyos-plasma')
+DISTRIBUTIONS = ('WSX-omarchy', 'WSX-cachyos-plasma', 'WSX-ubuntu')
 SEMVER = r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
 IMAGE = re.compile(SEMVER + r'-r([1-9][0-9]*)\Z')
+UBUNTU_IMAGE = re.compile(r'([1-9][0-9])\.(04|10)\.(0|[1-9][0-9]*)-r([1-9][0-9]*)\Z')
 HEX = re.compile(r'[0-9a-f]{64}\Z')
 
 
-def image_order(value):
-    match = IMAGE.fullmatch(value)
+def image_order(value, distro=None):
+    pattern = UBUNTU_IMAGE if distro == 'WSX-ubuntu' else IMAGE
+    match = pattern.fullmatch(value)
     if not match:
         raise ValueError('Unsupported image version: ' + value)
     return tuple(map(int, match.groups()))
@@ -23,7 +25,7 @@ def parse_install(value):
             return distro, None
         if value.startswith(distro + '-'):
             suffix = value[len(distro) + 1:]
-            image_order(suffix)
+            image_order(suffix, distro)
             return distro, suffix
     raise ValueError('Unknown distribution ID')
 
@@ -41,10 +43,10 @@ def validate(manifest):
     if distro not in DISTRIBUTIONS:
         raise ValueError('Unknown distribution')
     image = manifest['image_version']
-    order = image_order(image)
+    order = image_order(image, distro)
     if type(manifest['wsx_revision']) is not int or manifest['wsx_revision'] != order[3]:
         raise ValueError('Revision mismatch')
-    if manifest['upstream_release'].removeprefix('v') != '.'.join(map(str, order[:3])):
+    if manifest['upstream_release'].removeprefix('v') != image.split('-r', 1)[0]:
         raise ValueError('Upstream version mismatch')
     if manifest['architecture'] != 'x86_64' or manifest['archive_format'] != 'tar.zst':
         raise ValueError('Unsupported architecture/archive')
@@ -53,7 +55,9 @@ def validate(manifest):
     for key in ('sha256', 'build_identity'):
         if not HEX.fullmatch(manifest[key]):
             raise ValueError('Invalid digest: ' + key)
-    for key in ('build_commit', 'upstream_commit'):
+    if distro == 'WSX-ubuntu' and not HEX.fullmatch(manifest.get('upstream_image_sha256', '')):
+        raise ValueError('Missing or invalid Ubuntu upstream image digest')
+    for key in (('build_commit',) if distro == 'WSX-ubuntu' else ('build_commit', 'upstream_commit')):
         if not re.fullmatch(r'[0-9a-f]{40}', manifest[key]):
             raise ValueError('Invalid commit: ' + key)
     for key in ('compressed_size', 'unpacked_size', 'installation_space_required'):
@@ -117,4 +121,4 @@ def resolve(request, releases, compatible):
             candidates.append(manifest)
     if not candidates:
         raise ValueError('Requested image is missing, incomplete, unverified or incompatible')
-    return max(candidates, key=lambda m: image_order(m['image_version']))
+    return max(candidates, key=lambda m: image_order(m['image_version'], distro))

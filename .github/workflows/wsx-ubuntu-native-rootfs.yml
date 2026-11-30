@@ -1,8 +1,13 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-name: Build WSX Ubuntu r3 (private candidate)
-run-name: WSX Ubuntu r3 private candidate
+name: Build WSX Ubuntu r3 rootfs
+run-name: WSX Ubuntu r3 rootfs
 on:
   workflow_dispatch:
+    inputs:
+      pre_release:
+        description: Publish the audited Ubuntu rootfs as a public pre-release
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,9 +20,12 @@ jobs:
   build:
     if: ${{ github.repository == 'WSLd-wsx/wsx-rootfs' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 120
+    permissions:
+      contents: write
     env:
       PRIVATE_REPOSITORY: ${{ vars.WSX_UBUNTU_NATIVE_INPUT_REPOSITORY }}
+      SOURCE_EVIDENCE_SHA256: ${{ vars.WSX_UBUNTU_PUBLIC_SOURCE_EVIDENCE_SHA256 }}
       PROTOTYPE_COMMIT: 4036e043ddd5a1ceea07bcdaa64123d64bdd022c
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -37,6 +45,14 @@ jobs:
           set -euo pipefail
           test -n "$GH_TOKEN" && test -n "$PRIVATE_REPOSITORY"
           test "$(gh api "repos/$PRIVATE_REPOSITORY" --jq .private)" = true
+      - name: Check public source evidence configuration
+        if: ${{ inputs.pre_release }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$SOURCE_EVIDENCE_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::The public Ubuntu source evidence archive SHA-256 is not configured."
+            exit 1
+          fi
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: ${{ vars.WSX_UBUNTU_NATIVE_INPUT_REPOSITORY }}
@@ -48,12 +64,17 @@ jobs:
         run: bash scripts/prepare-runner.sh
       - name: Fetch accepted inputs
         env:
+          PRE_RELEASE: ${{ inputs.pre_release }}
           GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN || secrets.WSLD_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p out/inputs out/base out/seed out/overlay
           gh release download ubuntu-r3-native-build-inputs --repo "$PRIVATE_REPOSITORY" --dir out/inputs
           (cd out/inputs && sha256sum --check --strict BUILD-INPUTS.sha256)
+          if [[ "$PRE_RELEASE" == true ]]; then
+            printf '%s  %s\n' "$SOURCE_EVIDENCE_SHA256" ubuntu-r3-graphics-evidence.tar \
+              | (cd out/inputs && sha256sum --check --strict)
+          fi
           tar -xf out/inputs/ubuntu-base.tar -C out/base
           tar -xf out/inputs/ubuntu-r3-seed.tar -C out/seed
           rm -- out/inputs/ubuntu-base.tar out/inputs/ubuntu-r3-seed.tar
@@ -68,7 +89,52 @@ jobs:
           sudo --preserve-env=GITHUB_SHA python3 distros/ubuntu-gnome/build-native-candidate.py \
             out/base out/seed out/overlay prototype-input out/release
           (cd out/release && sha256sum --check --strict SHA256SUMS)
+      - name: Audit the assembled Guest graphics closure
+        if: ${{ !inputs.pre_release }}
+        run: |
+          set -euo pipefail
+          report_dir="$RUNNER_TEMP/ubuntu-graphics-audit"
+          status=0
+          python3 scripts/audit-ubuntu-r3-graphics.py out/release --output "$report_dir" \
+            --search-root out/inputs --search-root out/seed \
+            --search-root prototype-input/images/ubuntu-26.04.1 || status=$?
+          case "$status" in
+            0|1) ;;
+            *) exit "$status" ;;
+          esac
+          python3 - "$report_dir/graphics-audit.json" >> "$GITHUB_STEP_SUMMARY" <<'PYTHON'
+          from collections import Counter
+          import json
+          import sys
+          from pathlib import Path
+
+          report = json.loads(Path(sys.argv[1]).read_bytes())
+          print('### Ubuntu graphics audit')
+          print(f'Runtime file paths verified against the image: {len(report["files"])}')
+          print(f'Unique output digests found in local build records: {len(report["digest_matches"])}')
+          missing = Counter(item['group'] for item in report['missing'])
+          if missing:
+              print('Paths missing matched build, source or license evidence:')
+              for group, count in sorted(missing.items()):
+                  print(f'- {group}: {count}')
+          else:
+              print('Matched build, source and license evidence covers all listed paths.')
+          print('Public pre-release delivery uses the separate shared-source gate.')
+          PYTHON
+      - name: Audit, prepare shared sources and publish Ubuntu pre-release
+        if: ${{ inputs.pre_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/audit-license-modules.py
+          python3 scripts/finalize-ubuntu-prerelease.py out/release \
+            out/inputs/ubuntu-r3-graphics-evidence.tar out/public \
+            --evidence-sha256 "$SOURCE_EVIDENCE_SHA256"
+          python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/public --public-prerelease
+          printf '%s\n' 'Ubuntu rootfs pre-release passed source and payload verification.' >> "$GITHUB_STEP_SUMMARY"
       - name: Store candidate in the private repository
+        if: ${{ !inputs.pre_release }}
         env:
           GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN || secrets.WSLD_TOKEN }}
         run: |

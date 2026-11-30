@@ -10,7 +10,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import time
-from contract import validate
+from contract import DISTRIBUTIONS, validate
 
 
 def digest(path):
@@ -97,7 +97,7 @@ def require_public_candidate(repo, manifest):
     metadata=api('repos/'+repo)
     if (repo!='WSLd-wsx/wsx-rootfs' or metadata.get('full_name')!=repo
             or metadata.get('private') is not False
-            or manifest.get('distribution_id') not in ('WSX-omarchy','WSX-cachyos-plasma')
+            or manifest.get('distribution_id') not in DISTRIBUTIONS
             or manifest.get('source_delivery_schema')!=2):
         raise ValueError('Public candidate requires the approved desktop repository and shared source delivery')
 

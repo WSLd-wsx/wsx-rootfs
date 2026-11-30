@@ -40,6 +40,24 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(m)
 
+    def test_ubuntu_release_uses_calendar_month_and_image_digest(self):
+        first = manifest('26.04.1-r3', 'WSX-ubuntu')
+        first.pop('upstream_commit')
+        first['upstream_image_sha256'] = 'f' * 64
+        self.assertEqual(parse_install('WSX-ubuntu-26.04.1-r3'), ('WSX-ubuntu', '26.04.1-r3'))
+        self.assertEqual(validate(first), first)
+        with self.assertRaises(ValueError):
+            parse_install('WSX-ubuntu-26.4.1-r3')
+        with self.assertRaises(ValueError):
+            parse_install('WSX-omarchy-26.04.1-r3')
+        second = manifest('26.10.0-r1', 'WSX-ubuntu')
+        second['upstream_image_sha256'] = 'e' * 64
+        self.assertEqual(resolve('WSX-ubuntu', [release(first), release(second)], lambda _: True),
+                         second)
+        first.pop('upstream_image_sha256')
+        with self.assertRaises(ValueError):
+            validate(first)
+
     def test_hyphenated_distro(self):
         self.assertEqual(parse_install('WSX-cachyos-plasma-4.0.6-r1'), ('WSX-cachyos-plasma', '4.0.6-r1'))
         with self.assertRaises(ValueError):

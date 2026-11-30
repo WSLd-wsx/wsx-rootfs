@@ -57,6 +57,35 @@ use the same component receipt reuse exactly the same shared source index; their
 small image recipes may differ. A changed component receipt requires a matching
 source bundle. Existing schema-1 releases retain their assets and validation.
 
+## Hosted rootfs release procedure
+
+Omarchy, CachyOS Plasma and Ubuntu GNOME use the same publication sequence.
+
+1. Trigger the distribution's rootfs workflow on `main` and enable
+   `pre_release`. The workflow resolves immutable inputs for that profile,
+   verifies the graphics binary and source evidence, and builds the rootfs.
+   It prepares or reuses a digest-pinned public shared graphics source release.
+2. The workflow assembles the schema-2 image payload and uses the shared
+   `scripts/publish.py --public-prerelease` entry point. The publisher checks
+   the public source index and exact payload, reads back the uploaded assets
+   and completion marker, and then makes the pre-release visible. Fix
+   evidence failures at the component-input stage. Never replace the assets
+   of an existing release.
+3. Install and verify the exact tag with
+   `wsx.exe --install --pre-release <tag>` in the Community Edition.
+   Test account setup, first GPU frame, desktop input and normal retirement.
+4. Dispatch **Promote verified rootfs prerelease** with the same tag and
+   hardware acceptance selected. It rechecks the source and immutable
+   release snapshot before making the existing release stable.
+
+The profile-specific input stage can use private component packages or reviewed
+receipts for reused binaries. Keep that distinction in the input selection and
+assembly code. For a new distribution, register its identity and version format
+in `scripts/contract.py` and `schema/manifest-v1.schema.json`, add its graphics
+source profile, and supply its recipe, immutable component input selection and
+source receipt. Use the shared schema-2 publication and promotion steps for the
+new workflow. Core must also admit the release's distribution and Guest profile.
+
 ## Preparation and activation
 
 Dispatch `shared-graphics-sources.yml` with the required profile and

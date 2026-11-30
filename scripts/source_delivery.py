@@ -277,6 +277,13 @@ def check_public_source_delivery(directory, sources):
     delivery = sources.get('component_source_delivery',{})
     if delivery.get('schema_version') == 2:
         required_shared_assets(directory, sources)
+        manifest = json.loads((directory/'manifest.json').read_text())
+        if manifest['distribution_id'] == 'WSX-ubuntu':
+            receipt = sources['component_source']
+            if (receipt.get('profile') != 'ubuntu-gnome'
+                    or receipt.get('guest_profile_sha256') != manifest['desktop_compatibility']['guest_profile_sha256']
+                    or sha(directory/'component-source.json') != manifest.get('graphics_source_receipt_sha256')):
+                raise ValueError('Ubuntu shared source receipt differs from the image contract')
         shared_sources.verify_public(delivery['shared_source'],json.loads((directory/'graphics-sources.json').read_text()))
 
 
