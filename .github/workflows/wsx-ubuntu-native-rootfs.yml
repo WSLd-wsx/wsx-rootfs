@@ -196,7 +196,7 @@ jobs:
             --search-root out/inputs --search-root out/seed --search-root out/mutter-components --search-root out/rendering-components \
             --search-root prototype-input/images/ubuntu-26.04.1 || status=$?
           case "$status" in
-            0|1) ;;
+            0|1) test -s "$report_dir/graphics-audit.json" ;;
             *) exit "$status" ;;
           esac
           python3 - "$report_dir/graphics-audit.json" >> "$GITHUB_STEP_SUMMARY" <<'PYTHON'

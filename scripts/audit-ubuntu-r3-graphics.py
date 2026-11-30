@@ -306,6 +306,18 @@ def main():
                         help='Also scan this directory for existing build records; may be repeated')
     parser.add_argument('--evidence', type=Path, help='Completed evidence JSON with paths relative to its directory')
     args = parser.parse_args()
+    args.candidate = args.candidate.resolve()
+    args.output = (args.output or args.candidate / 'graphics-audit').resolve()
+    if args.output == args.candidate:
+        parser.error('Use a separate report directory')
+    roots = [args.candidate]
+    prototype = Path(__file__).resolve().parents[2] / 'wsx-proto/artifacts/ubuntu-26.04.1'
+    if prototype.is_dir():
+        roots.append(prototype)
+    for path in args.search_root:
+        if not path.is_dir():
+            parser.error(f'Evidence search path is not a directory: {path}')
+        roots.append(path.resolve())
     try:
         report = inventory(args.candidate)
         args.output.mkdir(parents=True, exist_ok=True)

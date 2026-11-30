@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "411d66d87f7764ebcdfbaf2b9262709e0bb1e8a2",
+  "head": "d11b4e56df154d1ce85e33459df119175936f35e",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -214,7 +214,7 @@
     },
     {
       "path": ".github/workflows/wsx-ubuntu-native-rootfs.yml",
-      "sha256": "f543fe5da79d199a9cf6a93ad92b99ff6b1c9ffa05f6997c7f70bcfc99a37ddf",
+      "sha256": "c9266696b50bfd844fae80c11c2bcf31ee5a19a5129ccd18e1eca09fc8803a43",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1682,6 +1682,7 @@
       "source_index": [],
       "first_local_commit": "41e5ff7e28330ecec88ba1b09bc39d0995c746ee",
       "local_change_commits": [
+        "d11b4e56df154d1ce85e33459df119175936f35e",
         "2fad9faec3584132a62c0bbe9d85ff54e40e0a62",
         "6ba29ca2f6ee5f1161ead1203ed3cf11a45ea6aa",
         "10f52a602354b4e4e1ffa0c6b518b1a47281ef52",
@@ -9880,7 +9881,7 @@
     },
     {
       "path": "scripts/audit-ubuntu-r3-graphics.py",
-      "sha256": "dce8f7dbf8bb9c23246f1655412ac648d5f3768338a6f6ae2e6e0d8809c46288",
+      "sha256": "f3f6cdcbb03968bde1be2dc40d3937dbb1cd1a1afd24fd5ee1bab8987f51ba21",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
