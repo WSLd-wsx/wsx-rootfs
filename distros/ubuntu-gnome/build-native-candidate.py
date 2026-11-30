@@ -34,6 +34,61 @@ def extract(archive, root, compression, *members):
                     '--acls', '--xattrs', '--xattrs-include=*', *members], check=True)
 
 
+def select_overlay(overlay, built_mutter, built_graphics=False):
+    paths = {name: overlay / name for name in OVERLAY_HASHES}
+    checksums = dict(OVERLAY_HASHES)
+    if built_graphics:
+        for name in ('venus-wayland.so', 'venus-xwayland.so', 'virtio_icd.json'):
+            del paths[name]
+            del checksums[name]
+    if built_mutter:
+        names = ('libmutter-xwayland.so', 'libmutter-cogl-alpha.so', 'wsx-input-guest', 'build-packages.tsv')
+        recorded = {}
+        for line in (built_mutter / 'SHA256SUMS').read_text().splitlines():
+            checksum, name = line.split('  ', 1)
+            if name not in names or name in recorded:
+                raise ValueError('Invalid source-built Mutter checksum manifest')
+            path = built_mutter / name
+            if path.is_symlink() or not path.is_file() or digest(path) != checksum:
+                raise ValueError('Source-built Mutter artifact differs: ' + name)
+            recorded[name] = checksum
+        if set(recorded) != set(names):
+            raise ValueError('Incomplete source-built Mutter pair')
+        for name in names[:3]:
+            paths[name] = built_mutter / name
+            checksums[name] = recorded[name]
+    for name, path in paths.items():
+        if path.is_symlink() or not path.is_file() or digest(path) != checksums[name]:
+            raise ValueError('Missing or changed runtime file: ' + name)
+    return paths, checksums
+
+
+def graphics_prefixes(directory):
+    pins = json.loads((SHARED / 'components/sources.json').read_text())
+    result = {}
+    for name in ('mesa', 'venus', 'venus-wayland', 'venus-xwayland'):
+        build = directory / name
+        prefix = build / 'prefix'
+        recipe = 'mesa' if name == 'mesa' else 'venus'
+        manifest = json.loads((prefix / 'manifest.json').read_text())
+        report = json.loads((build / 'result.json').read_text())
+        if (manifest['source_sha256'] != pins[recipe]['sha256']
+                or not (report.get('pass') is True or report.get('passed') is True)):
+            raise ValueError('Unverified source-built rendering component: ' + name)
+        actual = {}
+        for path in prefix.rglob('*'):
+            if not path.resolve(strict=True).is_relative_to(prefix.resolve()):
+                raise ValueError('Source-built component link escapes prefix: ' + str(path))
+            if path.is_symlink() and path.is_dir():
+                raise ValueError('Unsupported directory link: ' + str(path))
+            if path.is_file() and path != prefix / 'manifest.json':
+                actual[path.relative_to(prefix).as_posix()] = digest(path)
+        if not actual or actual != manifest['files']:
+            raise ValueError('Source-built component differs from its manifest: ' + name)
+        result[name] = prefix
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('base', type=Path)
@@ -42,14 +97,14 @@ def main():
     parser.add_argument('prototype', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--revision', type=int, required=True)
+    parser.add_argument('--built-mutter', type=Path)
+    parser.add_argument('--built-graphics', type=Path)
     args = parser.parse_args()
     if args.revision <= 3:
         parser.error('New Ubuntu 26.04.1 builds require a revision greater than the r3 seed')
     shared = SHARED
-    for name, expected in OVERLAY_HASHES.items():
-        path = args.overlay / name
-        if path.is_symlink() or not path.is_file() or digest(path) != expected:
-            raise ValueError('Missing or changed validated runtime file: ' + name)
+    overlay, overlay_hashes = select_overlay(args.overlay, args.built_mutter, bool(args.built_graphics))
+    graphics = graphics_prefixes(args.built_graphics) if args.built_graphics else {}
     manifest_path = args.seed / 'manifest.json'
     if digest(manifest_path) != 'bc8c6bbc31a7631573d739f6620b61975bd62dc124515086d434bc586459fa88':
         raise ValueError('Unexpected r3 seed manifest')
@@ -83,6 +138,10 @@ def main():
         for name in ('mesa', 'venus', 'mutter-opaque'):
             if not (runtime / name / 'manifest.json').is_file():
                 raise ValueError('Incomplete r3 runtime: ' + name)
+        for name in ('mesa', 'venus'):
+            if graphics:
+                shutil.rmtree(runtime / name)
+                shutil.copytree(graphics[name], runtime / name, symlinks=True)
         consumer_root = runtime / 'mutter-opaque'
         patched_files = {
             'libmutter-xwayland.so': 'lib/libmutter-18.so.0.0.0',
@@ -92,11 +151,23 @@ def main():
             'virtio_icd.json': 'venus/wayland/virtio_icd.json',
         }
         for source, name in patched_files.items():
+            if source not in overlay:
+                continue
             target = consumer_root / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(args.overlay / source, target)
-        shutil.copyfile(args.overlay / 'virtio_icd.json',
-                        consumer_root / 'venus/xwayland/virtio_icd.json')
+            shutil.copyfile(overlay[source], target)
+        if not graphics:
+            shutil.copyfile(overlay['virtio_icd.json'],
+                            consumer_root / 'venus/xwayland/virtio_icd.json')
+        if graphics:
+            for platform in ('wayland', 'xwayland'):
+                for name in ('libvulkan_virtio.so', 'virtio_icd.json'):
+                    target = consumer_root / 'venus' / platform / name
+                    shutil.copyfile(graphics[f'venus-{platform}'] / name, target)
+        if args.built_mutter:
+            receiver = consumer_root / 'bin/wsx-input-guest'
+            shutil.copyfile(overlay['wsx-input-guest'], receiver)
+            receiver.chmod(0o755)
         if not (root / 'usr/bin/Xwayland').is_file():
             raise ValueError('The accepted Ubuntu base must include Xwayland')
 
@@ -125,6 +196,8 @@ def main():
         replaced = set(patched_files.values()) | {
             'venus/xwayland/virtio_icd.json', 'bin/mutter-display.py', 'bin/native-session.py',
         }
+        if args.built_mutter:
+            replaced.add('bin/wsx-input-guest')
         targets = {(consumer_root / name).resolve(strict=True) for name in replaced}
         for name in set(consumer['files']) | replaced:
             path = consumer_root / name
@@ -133,15 +206,17 @@ def main():
         write(consumer_manifest, consumer)
         profile_path = wsx / 'guest-profile.json'
         profile = json.loads(profile_path.read_text())
-        profile['component_manifests']['mutter-opaque'] = digest(consumer_manifest)
+        for name in ('mesa', 'venus', 'mutter-opaque'):
+            profile['component_manifests'][name] = digest(runtime / name / 'manifest.json')
         write(profile_path, profile)
         matching_profile = runtime.parent / 'guest-profile.json'
         if matching_profile.is_file():
             shutil.copyfile(profile_path, matching_profile)
         manifest['desktop_compatibility']['guest_profile_sha256'] = digest(profile_path)
         for component in manifest['graphics_components']:
-            if component['name'] == 'mutter':
-                component['inputs_sha256'] = digest(consumer_manifest)
+            name = 'mutter-opaque' if component['name'] == 'mutter' else component['name']
+            if name in profile['component_manifests']:
+                component['inputs_sha256'] = profile['component_manifests'][name]
         state = root / 'var/lib/wsx'
         state.mkdir(mode=0o700, exist_ok=True)
         if any(state.iterdir()):
@@ -170,7 +245,12 @@ def main():
                       gpu_first_frame='not_run', desktop='not_run', stability='not_run')
     build_inputs = dict(image_version=version, base_receipt=base_receipt, base_sha256=digest(image),
                         seed_archive_sha256=digest(archive), seed_manifest_sha256=digest(manifest_path),
-                        runtime_overlay_sha256=OVERLAY_HASHES,
+                        runtime_overlay_sha256=overlay_hashes,
+                        graphics_source_build={name: {'manifest_sha256': digest(prefix / 'manifest.json'),
+                                                      'build_packages_sha256': digest(prefix.parent / 'build-packages.tsv')}
+                                               for name, prefix in graphics.items()},
+                        mutter_build_packages_sha256=(digest(args.built_mutter / 'build-packages.tsv')
+                                                      if args.built_mutter else None),
                         shared_commit=subprocess.check_output(['git', '-C', shared, 'rev-parse', 'HEAD'],
                                                               text=True).strip(),
                         build_commit=os.environ['GITHUB_SHA'])

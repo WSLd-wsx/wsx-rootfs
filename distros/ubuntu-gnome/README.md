@@ -152,6 +152,20 @@ run that created no draft, release or Git tag leaves its revision available.
 The pinned input filenames retain r3 because they identify the seed and its
 original build evidence.
 
+## Source-built Mutter and Cogl
+
+Private candidates build Mutter, Cogl and the WSX Guest input receiver against
+the pinned Ubuntu 26.04.1 base. The workflow restores only an exact cache key derived from the
+build recipe and patch commit. A cache hit still verifies the output hashes
+and the installed build-package record. A separate cache covers Mesa/Zink and the base, Wayland and Xwayland Venus
+builds. Its key includes the Ubuntu graphics recipe, source pins and shared
+graphics patches. The rootfs verifies the generated output manifests, installs
+the compiled components, and rewrites the Guest profile with the new hashes.
+
+These private candidates still use the accepted base and r3 seed layout. The
+public path uses the existing component evidence until the source-built closure
+has completed runtime and source delivery validation.
+
 ## Automatic audit and release sequence
 
 Ubuntu follows the [shared rootfs release procedure](../../components/SOURCE-DELIVERY.md#hosted-rootfs-release-procedure).
@@ -164,11 +178,11 @@ through the common publisher. No local audit invocation is required.
 The private `ubuntu-r3-native-build-inputs` release supplies
 `ubuntu-r3-graphics-evidence.tar`. It contains original build receipts with
 `outputs`, `sources` and `licenses` mappings as documented below and the
-referenced files. Configure the reviewed archive SHA-256 as
-`WSX_UBUNTU_PUBLIC_SOURCE_EVIDENCE_SHA256`. The same evidence input can be
-reused while the matching binaries are unchanged. Only use files approved
-for public source delivery in this archive. A missing pin, mismatched archive
-or incomplete graphics evidence prevents the public pre-release.
+referenced files. The component producer lists the evidence archive alongside its binaries in
+the existing `BUILD-INPUTS.sha256`. CI reads that checksum automatically. The
+same evidence can be reused while the matching binaries are unchanged. Only
+include material reviewed for public source delivery. Missing evidence, a
+checksum mismatch or incomplete coverage blocks the public pre-release.
 \n## Audit the reused r3 graphics locally
 
 On Linux, install Python 3.11 or newer and `zstd`. Download all attachments

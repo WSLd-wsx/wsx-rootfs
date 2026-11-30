@@ -4,6 +4,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import runpy
 import shutil
@@ -22,6 +23,16 @@ AUDIT = runpy.run_path(str(ROOT / 'scripts/audit-ubuntu-r3-graphics.py'))
 
 def write(path, value):
     path.write_bytes(shared.canonical(value) + b'\n')
+
+
+def recorded_digest(archive):
+    checksums = archive.parent / 'BUILD-INPUTS.sha256'
+    pattern = re.compile(r'([0-9a-f]{64}) [ *]' + re.escape(archive.name))
+    matches = [match[1] for line in checksums.read_text().splitlines()
+               if (match := pattern.fullmatch(line))]
+    if len(matches) != 1:
+        raise ValueError(f'Expected exactly one checksum for {archive.name} in {checksums.name}')
+    return matches[0]
 
 
 def extract_evidence(archive, expected, destination):
@@ -129,13 +140,12 @@ def main():
     parser.add_argument('candidate', type=Path)
     parser.add_argument('source_evidence', type=Path)
     parser.add_argument('output', type=Path)
-    parser.add_argument('--evidence-sha256', required=True)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='wsx-ubuntu-source-') as temporary:
         work = Path(temporary)
         evidence = work / 'evidence'
         evidence.mkdir()
-        extract_evidence(args.source_evidence, args.evidence_sha256, evidence)
+        extract_evidence(args.source_evidence, recorded_digest(args.source_evidence), evidence)
         audit = AUDIT['inventory'](args.candidate)
         AUDIT['discover'](audit, [evidence], work / 'unused')
         if not audit['evidence_complete'] or audit['discovery_errors']:
