@@ -165,18 +165,18 @@ The workflow removes downloaded source archives before image assembly and the
 base and seed archives after assembly. The rootfs verifies the generated output manifests, installs
 the compiled components, and rewrites the Guest profile with the new hashes.
 
-These private candidates still use the accepted base and r3 seed layout. The
-public path uses the existing component evidence until the source-built closure
-has completed runtime and source delivery validation.
+These private candidates still use the accepted base and r3 seed layout. Public publication requires source evidence for the exact newly built closure.
 
 ## Automatic audit and release sequence
 
 Ubuntu follows the [shared rootfs release procedure](../../components/SOURCE-DELIVERY.md#hosted-rootfs-release-procedure).
-With `pre_release` disabled the workflow audits the image and saves a private
-candidate. With `pre_release` enabled it checks the approved source evidence
-archive, automatically matches it to the installed component bytes, publishes
-or reuses the shared graphics sources, and publishes the rootfs pre-release
-through the common publisher. No local audit invocation is required.
+Both modes build or restore the same source-built graphics components, audit
+the image and save the private candidate. With `pre_release` enabled the
+workflow then verifies the source evidence archive against the installed
+component bytes, publishes or reuses the shared graphics sources, and publishes
+the same rootfs archive as a pre-release. If the evidence is missing or does
+not match, the private candidate remains available. No local audit invocation
+is required.
 
 The private `ubuntu-r3-native-build-inputs` release supplies
 `ubuntu-r3-graphics-evidence.tar`. It contains original build receipts with

@@ -60,45 +60,27 @@ jobs:
         run: bash scripts/prepare-runner.sh
       - name: Fetch accepted inputs
         env:
-          PRE_RELEASE: ${{ inputs.pre_release }}
           GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN || secrets.WSLD_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p out/inputs out/base out/seed out/overlay
-          input_args=()
-          if [[ "$PRE_RELEASE" != true ]]; then
-            input_args=(--pattern BUILD-INPUTS.sha256 --pattern ubuntu-base.tar --pattern ubuntu-r3-seed.tar)
-          fi
           gh release download ubuntu-r3-native-build-inputs --repo "$PRIVATE_REPOSITORY" \
-            --dir out/inputs "${input_args[@]}"
-          if [[ "$PRE_RELEASE" == true ]]; then
-            (cd out/inputs && sha256sum --check --strict BUILD-INPUTS.sha256)
-            if [[ ! -f out/inputs/ubuntu-r3-graphics-evidence.tar ]] ||
-                ! grep -Eq '^[0-9a-f]{64} [ *]ubuntu-r3-graphics-evidence\.tar$' out/inputs/BUILD-INPUTS.sha256; then
-              echo "::error::The private component release must include ubuntu-r3-graphics-evidence.tar in BUILD-INPUTS.sha256."
-              exit 1
-            fi
-            mv -- out/inputs/libmutter-xwayland.so out/inputs/libmutter-cogl-alpha.so \
-              out/inputs/venus-wayland.so out/inputs/venus-xwayland.so \
-              out/inputs/virtio_icd.json out/overlay/
-          else
-            (cd out/inputs
-             grep -E '^[0-9a-f]{64} [ *]ubuntu-(base|r3-seed)\.tar$' BUILD-INPUTS.sha256 > candidate-inputs.sha256
-             test "$(wc -l < candidate-inputs.sha256)" -eq 2
-             sha256sum --check --strict candidate-inputs.sha256)
-          fi
+            --dir out/inputs --pattern BUILD-INPUTS.sha256 --pattern ubuntu-base.tar --pattern ubuntu-r3-seed.tar
+          (cd out/inputs
+           grep -E '^[0-9a-f]{64} [ *]ubuntu-(base|r3-seed)\.tar$' BUILD-INPUTS.sha256 > candidate-inputs.sha256
+           test "$(wc -l < candidate-inputs.sha256)" -eq 2
+           sha256sum --check --strict candidate-inputs.sha256)
           tar -xf out/inputs/ubuntu-base.tar -C out/base
           tar -xf out/inputs/ubuntu-r3-seed.tar -C out/seed
           rm -- out/inputs/ubuntu-base.tar out/inputs/ubuntu-r3-seed.tar
       - name: Restore Ubuntu Mutter build cache
-        if: ${{ !inputs.pre_release }}
         id: mutter-cache
         uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4
         with:
           path: out/mutter-components
           key: ubuntu-26.04.1-mutter-x86_64-${{ env.PROTOTYPE_COMMIT }}-${{ hashFiles('distros/ubuntu-gnome/build-mutter-components.sh', 'guest/input.c', 'vendor/rvgpu/include/**') }}
       - name: Build Mutter, Cogl and the Guest input receiver
-        if: ${{ !inputs.pre_release && steps.mutter-cache.outputs.cache-hit != 'true' }}
+        if: ${{ steps.mutter-cache.outputs.cache-hit != 'true' }}
         run: |
           set -euo pipefail
           mkdir out/mutter-source
@@ -125,60 +107,51 @@ jobs:
           sudo bash distros/ubuntu-gnome/build-mutter-components.sh \
             out/base/WSX-Ubuntu-26.04.1-desktop.wsl out/mutter-source prototype-input out/mutter-components
       - name: Verify cached Ubuntu desktop components
-        if: ${{ !inputs.pre_release }}
         run: (cd out/mutter-components && sha256sum --check --strict SHA256SUMS)
       - name: Save Ubuntu Mutter build cache
-        if: ${{ !inputs.pre_release && steps.mutter-cache.outputs.cache-hit != 'true' }}
+        if: ${{ steps.mutter-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809 # v4
         with:
           path: out/mutter-components
           key: ${{ steps.mutter-cache.outputs.cache-primary-key }}
       - name: Remove Mutter source downloads
-        if: ${{ always() && !inputs.pre_release }}
+        if: ${{ always() }}
         run: rm -rf -- out/mutter-source
       - name: Build or restore Ubuntu mesa
-        if: ${{ !inputs.pre_release }}
         uses: ./.github/actions/build-ubuntu-rendering-target
         with:
           component: mesa
           recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
       - name: Build or restore Ubuntu venus
-        if: ${{ !inputs.pre_release }}
         uses: ./.github/actions/build-ubuntu-rendering-target
         with:
           component: venus
           recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
       - name: Build or restore Ubuntu venus-wayland
-        if: ${{ !inputs.pre_release }}
         uses: ./.github/actions/build-ubuntu-rendering-target
         with:
           component: venus-wayland
           recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
       - name: Build or restore Ubuntu venus-xwayland
-        if: ${{ !inputs.pre_release }}
         uses: ./.github/actions/build-ubuntu-rendering-target
         with:
           component: venus-xwayland
           recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
       - name: Clean compiler source downloads
-        if: ${{ always() && !inputs.pre_release }}
+        if: ${{ always() }}
         run: |
           rm -rf -- out/rendering-source
           df -h . "$RUNNER_TEMP"
       - name: Assemble and verify native candidate
         env:
           WSX_REVISION: ${{ steps.version.outputs.revision }}
-          PRE_RELEASE: ${{ inputs.pre_release }}
         run: |
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y zstd acl libcap2-bin patch
-          mutter_args=()
-          if [[ "$PRE_RELEASE" != true ]]; then
-            mutter_args=(--built-mutter out/mutter-components --built-graphics out/rendering-components)
-          fi
           sudo --preserve-env=GITHUB_SHA python3 distros/ubuntu-gnome/build-native-candidate.py \
-            out/base out/seed out/overlay prototype-input out/release --revision "$WSX_REVISION" "${mutter_args[@]}"
+            out/base out/seed out/overlay prototype-input out/release --revision "$WSX_REVISION" \
+            --built-mutter out/mutter-components --built-graphics out/rendering-components
           (cd out/release && sha256sum --check --strict SHA256SUMS)
       - name: Reclaim base and seed archive space after assembly
         if: ${{ always() }}
@@ -187,7 +160,6 @@ jobs:
             out/seed/WSX-ubuntu-26.04.1-r3-x86_64.rootfs.tar.zst
           df -h . "$RUNNER_TEMP"
       - name: Audit the assembled Guest graphics closure
-        if: ${{ !inputs.pre_release }}
         run: |
           set -euo pipefail
           report_dir="$RUNNER_TEMP/ubuntu-graphics-audit"
@@ -218,19 +190,7 @@ jobs:
               print('Matched build, source and license evidence covers all listed paths.')
           print('Public pre-release delivery uses the separate shared-source gate.')
           PYTHON
-      - name: Audit, prepare shared sources and publish Ubuntu pre-release
-        if: ${{ inputs.pre_release }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          python3 scripts/audit-license-modules.py
-          python3 scripts/finalize-ubuntu-prerelease.py out/release \
-            out/inputs/ubuntu-r3-graphics-evidence.tar out/public
-          python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/public --public-prerelease
-          printf '%s\n' 'Ubuntu rootfs pre-release passed source and payload verification.' >> "$GITHUB_STEP_SUMMARY"
       - name: Store candidate in the private repository
-        if: ${{ !inputs.pre_release }}
         env:
           WSX_REVISION: ${{ steps.version.outputs.revision }}
           GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN || secrets.WSLD_TOKEN }}
@@ -278,3 +238,22 @@ jobs:
               print('Verified the uploaded payload and completion marker. '
                     'The Community installer requires a separately published Ubuntu pre-release.', file=summary)
           PYTHON
+      - name: Fetch the matching public graphics source evidence
+        if: ${{ inputs.pre_release }}
+        env:
+          GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN || secrets.WSLD_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release download ubuntu-r3-native-build-inputs --repo "$PRIVATE_REPOSITORY" \
+            --dir out/inputs --pattern ubuntu-r3-graphics-evidence.tar
+      - name: Audit, prepare shared sources and publish Ubuntu pre-release
+        if: ${{ inputs.pre_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/audit-license-modules.py
+          python3 scripts/finalize-ubuntu-prerelease.py out/release \
+            out/inputs/ubuntu-r3-graphics-evidence.tar out/public
+          python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/public --public-prerelease
+          printf '%s\n' 'Ubuntu rootfs pre-release passed source and payload verification.' >> "$GITHUB_STEP_SUMMARY"
