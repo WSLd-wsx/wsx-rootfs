@@ -75,14 +75,15 @@ import sys
 
 root = Path(sys.argv[1])
 variant = sys.argv[2]
-builder = root / 'build-venus.py'
-text = builder.read_text()
-platforms = "'-Dplatforms=x11,wayland'"
-if text.count(platforms) != 1:
-    raise ValueError('Unexpected Venus platform selection')
-builder.write_text(text.replace(platforms, "'-Dplatforms=" +
-                                ('wayland' if variant == 'venus-wayland' else 'x11') + "'"))
+# The Xwayland variant keeps both backends because the opaque descriptor
+# helper used by Venus is compiled in the Wayland WSI source block.
 if variant == 'venus-wayland':
+    builder = root / 'build-venus.py'
+    text = builder.read_text()
+    platforms = "'-Dplatforms=x11,wayland'"
+    if text.count(platforms) != 1:
+        raise ValueError('Unexpected Venus platform selection')
+    builder.write_text(text.replace(platforms, "'-Dplatforms=wayland'"))
     patch = root / 'venus-opaque-swapchain-images.patch'
     text = patch.read_text()
     usage = 'VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;'

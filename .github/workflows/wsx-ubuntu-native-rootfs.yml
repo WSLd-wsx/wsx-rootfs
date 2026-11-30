@@ -133,37 +133,38 @@ jobs:
         with:
           path: out/mutter-components
           key: ${{ steps.mutter-cache.outputs.cache-primary-key }}
-      - name: Restore Ubuntu Mesa and Venus build cache
+      - name: Remove Mutter source downloads
+        if: ${{ always() && !inputs.pre_release }}
+        run: rm -rf -- out/mutter-source
+      - name: Build or restore Ubuntu mesa
         if: ${{ !inputs.pre_release }}
-        id: rendering-cache
-        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4
+        uses: ./.github/actions/build-ubuntu-rendering-target
         with:
-          path: out/rendering-components
-          key: ubuntu-26.04.1-rendering-x86_64-${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
-      - name: Build Mesa and the three Venus targets from source
-        if: ${{ !inputs.pre_release && steps.rendering-cache.outputs.cache-hit != 'true' }}
-        run: |
-          set -euo pipefail
-          mkdir out/rendering-source out/rendering-components
-          for component in mesa venus; do
-            url=$(jq -er --arg name "$component" '.[$name].url' components/sources.json)
-            hash=$(jq -er --arg name "$component" '.[$name].sha256' components/sources.json)
-            file="out/rendering-source/$component.archive"
-            curl --fail --silent --show-error --location --retry 3 "$url" --output "$file"
-            printf '%s  %s\n' "$hash" "$file" | sha256sum --check --strict
-          done
-          for component in mesa venus venus-wayland venus-xwayland; do
-            sudo bash distros/ubuntu-gnome/build-mesa-components.sh \
-              out/base/WSX-Ubuntu-26.04.1-desktop.wsl "out/rendering-source/${component%%-*}.archive" \
-              "$component" "out/rendering-components/$component"
-          done
-      - name: Verify cached Ubuntu rendering components
+          component: mesa
+          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
+      - name: Build or restore Ubuntu venus
         if: ${{ !inputs.pre_release }}
+        uses: ./.github/actions/build-ubuntu-rendering-target
+        with:
+          component: venus
+          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
+      - name: Build or restore Ubuntu venus-wayland
+        if: ${{ !inputs.pre_release }}
+        uses: ./.github/actions/build-ubuntu-rendering-target
+        with:
+          component: venus-wayland
+          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
+      - name: Build or restore Ubuntu venus-xwayland
+        if: ${{ !inputs.pre_release }}
+        uses: ./.github/actions/build-ubuntu-rendering-target
+        with:
+          component: venus-xwayland
+          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
+      - name: Clean compiler source downloads
+        if: ${{ always() && !inputs.pre_release }}
         run: |
-          set -euo pipefail
-          for component in mesa venus venus-wayland venus-xwayland; do
-            (cd "out/rendering-components/$component" && sha256sum --check --strict SHA256SUMS)
-          done
+          rm -rf -- out/rendering-source
+          df -h . "$RUNNER_TEMP"
       - name: Assemble and verify native candidate
         env:
           WSX_REVISION: ${{ steps.version.outputs.revision }}
@@ -179,12 +180,12 @@ jobs:
           sudo --preserve-env=GITHUB_SHA python3 distros/ubuntu-gnome/build-native-candidate.py \
             out/base out/seed out/overlay prototype-input out/release --revision "$WSX_REVISION" "${mutter_args[@]}"
           (cd out/release && sha256sum --check --strict SHA256SUMS)
-      - name: Save verified Ubuntu rendering build cache
-        if: ${{ !inputs.pre_release && steps.rendering-cache.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809 # v4
-        with:
-          path: out/rendering-components
-          key: ${{ steps.rendering-cache.outputs.cache-primary-key }}
+      - name: Reclaim base and seed archive space after assembly
+        if: ${{ always() }}
+        run: |
+          rm -f -- out/base/WSX-Ubuntu-26.04.1-desktop.wsl \
+            out/seed/WSX-ubuntu-26.04.1-r3-x86_64.rootfs.tar.zst
+          df -h . "$RUNNER_TEMP"
       - name: Audit the assembled Guest graphics closure
         if: ${{ !inputs.pre_release }}
         run: |

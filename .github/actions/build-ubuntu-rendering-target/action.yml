@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Build an Ubuntu rendering target
+description: Restore or build one target and save its verified outputs before returning
+inputs:
+  component:
+    description: Mesa or Venus build target
+    required: true
+  recipe_digest:
+    description: Digest of the build recipe and source inputs
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Restore component cache
+      id: cache
+      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4
+      with:
+        path: out/rendering-components/${{ inputs.component }}
+        key: ubuntu-26.04.1-x86_64-${{ inputs.component }}-${{ inputs.recipe_digest }}
+    - name: Build component
+      if: ${{ steps.cache.outputs.cache-hit != 'true' }}
+      shell: bash
+      env:
+        COMPONENT: ${{ inputs.component }}
+      run: |
+        set -euo pipefail
+        case "$COMPONENT" in
+          mesa|venus|venus-wayland|venus-xwayland) ;;
+          *) exit 2 ;;
+        esac
+        mkdir -p out/rendering-source out/rendering-components
+        source_name="${COMPONENT%%-*}"
+        file="out/rendering-source/$source_name.archive"
+        url=$(jq -er --arg name "$source_name" '.[$name].url' components/sources.json)
+        hash=$(jq -er --arg name "$source_name" '.[$name].sha256' components/sources.json)
+        if [[ ! -f "$file" ]]; then
+          curl --fail --silent --show-error --location --retry 3 "$url" --output "$file"
+        fi
+        printf '%s  %s\n' "$hash" "$file" | sha256sum --check --strict
+        df -h . "$RUNNER_TEMP"
+        sudo bash distros/ubuntu-gnome/build-mesa-components.sh \
+          out/base/WSX-Ubuntu-26.04.1-desktop.wsl "$file" \
+          "$COMPONENT" "out/rendering-components/$COMPONENT"
+    - name: Verify component output
+      shell: bash
+      env:
+        COMPONENT: ${{ inputs.component }}
+      run: (cd "out/rendering-components/$COMPONENT" && sha256sum --check --strict SHA256SUMS)
+    - name: Save verified component cache
+      if: ${{ steps.cache.outputs.cache-hit != 'true' }}
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809 # v4
+      with:
+        path: out/rendering-components/${{ inputs.component }}
+        key: ${{ steps.cache.outputs.cache-primary-key }}

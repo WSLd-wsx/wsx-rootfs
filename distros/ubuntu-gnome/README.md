@@ -157,9 +157,12 @@ original build evidence.
 Private candidates build Mutter, Cogl and the WSX Guest input receiver against
 the pinned Ubuntu 26.04.1 base. The workflow restores only an exact cache key derived from the
 build recipe and patch commit. A cache hit still verifies the output hashes
-and the installed build-package record. A separate cache covers Mesa/Zink and the base, Wayland and Xwayland Venus
-builds. Its key includes the Ubuntu graphics recipe, source pins and shared
-graphics patches. The rootfs verifies the generated output manifests, installs
+and the installed build-package record. Mesa/Zink and each Venus target have independent cache entries. Each target
+is verified and saved immediately after its build, before later targets or
+image assembly can fail. Keys include the Ubuntu graphics recipe, source pins
+and shared graphics patches. Compiler chroots are removed after each build.
+The workflow removes downloaded source archives before image assembly and the
+base and seed archives after assembly. The rootfs verifies the generated output manifests, installs
 the compiled components, and rewrites the Guest profile with the new hashes.
 
 These private candidates still use the accepted base and r3 seed layout. The

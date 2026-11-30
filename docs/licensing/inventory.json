@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "2fad9faec3584132a62c0bbe9d85ff54e40e0a62",
+  "head": "9590b53ebb4944a552eaed31fa4544e19f3f32ec",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -25,6 +25,25 @@
         "5580e069100eadb038852ce653a184271a54c87a"
       ],
       "observations": []
+    },
+    {
+      "path": ".github/actions/build-ubuntu-rendering-target/action.yml",
+      "sha256": "5779d1b0f559043b945fa2d1a31956af4a01f414ff5736f784931057f4a23528",
+      "group": "conditional-future-license",
+      "rule": "gpl-tools",
+      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
+      "limitation": "Existing third-party expression excluded.",
+      "next_step": "Preserve source and reconstruction permissions.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 1,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        }
+      ]
     },
     {
       "path": ".github/workflows/cachyos-plasma.yml",
@@ -193,7 +212,7 @@
     },
     {
       "path": ".github/workflows/wsx-ubuntu-native-rootfs.yml",
-      "sha256": "e51c0d29b58047c236e2fb69255b8d597a5759c7d350ae00819ddcab36777433",
+      "sha256": "f543fe5da79d199a9cf6a93ad92b99ff6b1c9ffa05f6997c7f70bcfc99a37ddf",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -202,6 +221,7 @@
       "source_index": [],
       "first_local_commit": "9484d7518cabe852940af03c13f51ab6d984e366",
       "local_change_commits": [
+        "9590b53ebb4944a552eaed31fa4544e19f3f32ec",
         "2fad9faec3584132a62c0bbe9d85ff54e40e0a62",
         "6ba29ca2f6ee5f1161ead1203ed3cf11a45ea6aa",
         "6ff678bd258ad2c8c35d1ea50da103ac4b8e74a8",
@@ -223,17 +243,17 @@
           "text": "          python3 scripts/audit-licenses.py --check"
         },
         {
-          "line": 213,
+          "line": 214,
           "kind": "mention",
           "text": "              print('Paths missing matched build, source or license evidence:')"
         },
         {
-          "line": 217,
+          "line": 218,
           "kind": "mention",
           "text": "              print('Matched build, source and license evidence covers all listed paths.')"
         },
         {
-          "line": 226,
+          "line": 227,
           "kind": "mention",
           "text": "          python3 scripts/audit-license-modules.py"
         }
@@ -1549,7 +1569,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/README.md",
-      "sha256": "7d28f6e7c6f2c2a55b56741210a3db2ec5b74ba5a5a41c77966f9828fd27b3f7",
+      "sha256": "e49ebb777eda192bf4aed15975df9cd24614b46fab47037b199c074319f8d231",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1578,27 +1598,27 @@
           "text": "shared graphics sources, image recipe and corresponding license materials."
         },
         {
-          "line": 180,
+          "line": 183,
           "kind": "mention",
           "text": "`outputs`, `sources` and `licenses` mappings as documented below and the"
         },
         {
-          "line": 203,
+          "line": 206,
           "kind": "mention",
           "text": "`missing` lists paths that still lack verified source and license evidence."
         },
         {
-          "line": 210,
+          "line": 213,
           "kind": "mention",
           "text": "`licenses` lists. Each list entry has `path` relative to the receipt and"
         },
         {
-          "line": 218,
+          "line": 221,
           "kind": "mention",
           "text": "`outputs` map and the `sources` and `licenses` references above. In a manual"
         },
         {
-          "line": 229,
+          "line": 232,
           "kind": "mention",
           "text": "evidence; license review and authorization for public delivery remain separate."
         }
@@ -1606,7 +1626,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/build-mesa-components.sh",
-      "sha256": "5fd998794aa7ccfcef1b8912422cd0b8039e4ec02ffc1b2a88b9773b9fc53108",
+      "sha256": "dd9820d9a05345d01526da70ab7723dc6a07913fef1c4f48f5018a065bb15ee4",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
