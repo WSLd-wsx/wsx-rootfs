@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Inventory the Ubuntu r3 Guest graphics archive and check local source evidence."""
+"""Inventory the Ubuntu 26.04.1 Guest graphics archive and check local source evidence."""
 import argparse
 import hashlib
 import json
@@ -15,7 +15,7 @@ import tempfile
 from payload_contract import validate_completion
 
 
-ARCHIVE = 'WSX-ubuntu-26.04.1-r3-x86_64.rootfs.tar.zst'
+IMAGE_VERSION = re.compile(r'26\.04\.1-r[1-9][0-9]*\Z')
 PROFILE = 'usr/lib/wsx/guest-profile.json'
 RUNTIME = 'usr/lib/wsx/runtime'
 COMPONENTS = ('mesa', 'venus', 'mutter-opaque')
@@ -87,9 +87,12 @@ def resolve(name, links):
 def inventory(candidate):
     manifest_path = candidate / 'manifest.json'
     manifest = json.loads(manifest_path.read_bytes())
-    if (manifest.get('distribution_id'), manifest.get('image_version'), manifest.get('asset_name')) != (
-            'WSX-ubuntu', '26.04.1-r3', ARCHIVE):
-        raise ValueError('Expected the native WSX Ubuntu 26.04.1 r3 candidate')
+    version = manifest.get('image_version', '')
+    archive_name = f'WSX-ubuntu-{version}-x86_64.rootfs.tar.zst'
+    if (manifest.get('distribution_id') != 'WSX-ubuntu' or not IMAGE_VERSION.fullmatch(version)
+            or manifest.get('wsx_revision') != int(version.rsplit('r', 1)[1])
+            or manifest.get('asset_name') != archive_name):
+        raise ValueError('Expected a versioned native WSX Ubuntu 26.04.1 candidate')
     marker = json.loads((candidate / 'completion.json').read_bytes())
     validate_completion(manifest, marker)
     for name, entry in marker['assets'].items():
@@ -97,7 +100,7 @@ def inventory(candidate):
         if (not path.is_file() or path.is_symlink() or path.stat().st_size != entry['size']
                 or digest(path) != entry['sha256']):
             raise ValueError(f'Candidate asset differs from completion marker: {name}')
-    with subprocess.Popen(['zstd', '-dc', '--', str(candidate / ARCHIVE)], stdout=subprocess.PIPE) as proc:
+    with subprocess.Popen(['zstd', '-dc', '--', str(candidate / archive_name)], stdout=subprocess.PIPE) as proc:
         try:
             files, links = read_runtime(proc.stdout)
             # The tar reader stops at the archive terminator. Consume any padding
@@ -141,7 +144,7 @@ def inventory(candidate):
                     group = 'mutter-runtime'
             items.append(dict(component=name, group=group, path=path, resolved_path=resolved,
                               sha256=expected, component_manifest_sha256=manifest_hash))
-    return dict(schema_version=1, archive=ARCHIVE, archive_sha256=manifest['sha256'],
+    return dict(schema_version=1, archive=archive_name, archive_sha256=manifest['sha256'],
                 manifest_sha256=digest(manifest_path), guest_profile_sha256=profile_hash, files=items)
 
 

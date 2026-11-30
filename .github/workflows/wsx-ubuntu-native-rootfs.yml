@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-name: Build WSX Ubuntu r3 rootfs
-run-name: WSX Ubuntu r3 rootfs
+name: Build WSX Ubuntu 26.04.1 rootfs
+run-name: WSX Ubuntu 26.04.1 rootfs
 on:
   workflow_dispatch:
     inputs:
@@ -45,6 +45,11 @@ jobs:
           set -euo pipefail
           test -n "$GH_TOKEN" && test -n "$PRIVATE_REPOSITORY"
           test "$(gh api "repos/$PRIVATE_REPOSITORY" --jq .private)" = true
+      - name: Select next Ubuntu 26.04.1 revision
+        id: version
+        env:
+          GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN || secrets.WSLD_TOKEN }}
+        run: python3 scripts/select-ubuntu-build.py
       - name: Check public source evidence configuration
         if: ${{ inputs.pre_release }}
         run: |
@@ -82,12 +87,14 @@ jobs:
             out/inputs/venus-wayland.so out/inputs/venus-xwayland.so \
             out/inputs/virtio_icd.json out/overlay/
       - name: Assemble and verify native candidate
+        env:
+          WSX_REVISION: ${{ steps.version.outputs.revision }}
         run: |
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y zstd acl libcap2-bin patch
           sudo --preserve-env=GITHUB_SHA python3 distros/ubuntu-gnome/build-native-candidate.py \
-            out/base out/seed out/overlay prototype-input out/release
+            out/base out/seed out/overlay prototype-input out/release --revision "$WSX_REVISION"
           (cd out/release && sha256sum --check --strict SHA256SUMS)
       - name: Audit the assembled Guest graphics closure
         if: ${{ !inputs.pre_release }}
@@ -136,11 +143,12 @@ jobs:
       - name: Store candidate in the private repository
         if: ${{ !inputs.pre_release }}
         env:
+          WSX_REVISION: ${{ steps.version.outputs.revision }}
           GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN || secrets.WSLD_TOKEN }}
         run: |
           set -euo pipefail
           test "$(gh api "repos/$PRIVATE_REPOSITORY" --jq .private)" = true
-          tag="ubuntu-native-validation-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          tag="ubuntu-native-validation-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-WSX-ubuntu-26.04.1-r${WSX_REVISION}"
           PYTHONPATH=scripts python3 - "$tag" <<'PYTHON'
           import json
           import os
@@ -154,9 +162,10 @@ jobs:
           repo = os.environ['PRIVATE_REPOSITORY']
           directory = Path('out/release')
           manifest = json.loads((directory / 'manifest.json').read_text())
+          version = f'26.04.1-r{os.environ["WSX_REVISION"]}'
           if (manifest['distribution_id'], manifest['image_version'], manifest['asset_name']) != (
-                  'WSX-ubuntu', '26.04.1-r3', 'WSX-ubuntu-26.04.1-r3-x86_64.rootfs.tar.zst'):
-              raise ValueError('The candidate is not the pinned Ubuntu r3 image')
+                  'WSX-ubuntu', version, f'WSX-ubuntu-{version}-x86_64.rootfs.tar.zst'):
+              raise ValueError('The candidate differs from the selected Ubuntu revision')
           marker = directory / 'completion.json'
           completion = json.loads(marker.read_text())
           validate_completion(manifest, completion)
@@ -174,7 +183,7 @@ jobs:
               raise ValueError('Ubuntu validation candidate must remain private and in draft')
           print(f'Candidate stored in the configured private repository as draft {tag}.')
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
-              print('### WSX Ubuntu r3 private candidate', file=summary)
+              print(f'### WSX Ubuntu {version} private candidate', file=summary)
               print(f'Draft tag: {tag}', file=summary)
               print(f'Rootfs asset: {manifest["asset_name"]}', file=summary)
               print('Verified the uploaded payload and completion marker. '

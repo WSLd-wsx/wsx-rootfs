@@ -41,7 +41,10 @@ def main():
     parser.add_argument('overlay', type=Path)
     parser.add_argument('prototype', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--revision', type=int, required=True)
     args = parser.parse_args()
+    if args.revision <= 3:
+        parser.error('New Ubuntu 26.04.1 builds require a revision greater than the r3 seed')
     shared = SHARED
     for name, expected in OVERLAY_HASHES.items():
         path = args.overlay / name
@@ -54,6 +57,9 @@ def main():
     archive = args.seed / manifest['asset_name']
     if digest(archive) != manifest['sha256']:
         raise ValueError('Unexpected r3 seed archive')
+    version = f'26.04.1-r{args.revision}'
+    manifest.update(image_version=version, wsx_revision=args.revision,
+                    asset_name=f'WSX-ubuntu-{version}-x86_64.rootfs.tar.zst')
     image = args.base / 'WSX-Ubuntu-26.04.1-desktop.wsl'
     if digest(image) != 'c6d4dbf1e71776c73cf26d75fee5b40ed99495d88ba723f738cb64e321ad216b':
         raise ValueError('Unexpected verified Ubuntu base image')
@@ -162,7 +168,7 @@ def main():
         report_path.unlink()
     validation = dict(build='passed', offline='passed', wsl_boot='not_run',
                       gpu_first_frame='not_run', desktop='not_run', stability='not_run')
-    build_inputs = dict(base_receipt=base_receipt, base_sha256=digest(image),
+    build_inputs = dict(image_version=version, base_receipt=base_receipt, base_sha256=digest(image),
                         seed_archive_sha256=digest(archive), seed_manifest_sha256=digest(manifest_path),
                         runtime_overlay_sha256=OVERLAY_HASHES,
                         shared_commit=subprocess.check_output(['git', '-C', shared, 'rev-parse', 'HEAD'],

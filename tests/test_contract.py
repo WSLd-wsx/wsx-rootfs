@@ -1,4 +1,5 @@
 import copy
+import runpy
 import sys
 import unittest
 from pathlib import Path
@@ -39,6 +40,17 @@ class ContractTests(unittest.TestCase):
         m['validation']['gpu_first_frame'] = 'unknown'
         with self.assertRaises(ValueError):
             validate(m)
+
+    def test_ubuntu_build_revision_includes_private_drafts_and_public_tags(self):
+        script = Path(__file__).resolve().parents[1] / 'scripts/select-ubuntu-build.py'
+        choose = runpy.run_path(str(script))['choose_revision']
+        self.assertEqual(choose([]), 4)
+        self.assertEqual(choose([
+            'ubuntu-native-validation-10-1',
+            'WSX-ubuntu-26.04.1-r9',
+            'WSX-ubuntu-26.10.1-r100',
+            'ubuntu-native-validation-12-1-WSX-ubuntu-26.04.1-r10',
+        ]), 11)
 
     def test_ubuntu_release_uses_calendar_month_and_image_digest(self):
         first = manifest('26.04.1-r3', 'WSX-ubuntu')

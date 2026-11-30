@@ -85,8 +85,8 @@ input release. Rebuilding the base is independent of assembling that candidate.
 
 ## Native validation workflow
 
-The manual **Build WSX Ubuntu r3 rootfs** workflow reuses the
-accepted Ubuntu base and native r3 input assets. It uses this repository's
+The manual **Build WSX Ubuntu 26.04.1 rootfs** workflow reuses the
+accepted Ubuntu 26.04.1 base and native r3 seed assets. It uses this repository's
 packager, shared Guest bootstrap, and archive verification. It obtains the
 pinned Ubuntu session and display helpers and accepts only the reviewed
 Mutter, Cogl, and Venus overlay bytes recorded in
@@ -138,6 +138,20 @@ keyboard and pointer input, resizing and fractional scale, desktop icons,
 Wayland Vulkan, Xwayland DRI3 Vulkan, audio, and stop/relaunch. Repeat native
 startup, display, audio and retirement smoke tests on Omarchy and CachyOS.
 
+## Ubuntu image revisions
+
+The workflow keeps the upstream version at Ubuntu 26.04.1. Before building,
+it selects the next WSX revision after the original r3 seed and all recorded
+26.04.1 Git tags and releases in the public and configured private repositories.
+The revision appears in the manifest, archive filename and release tag. For
+example, the next build is `26.04.1-r4` when no revision above r3 exists.
+
+A private candidate occupies its selected revision as soon as its versioned
+draft is created. A distinct public build takes the next revision. A failed
+run that created no draft, release or Git tag leaves its revision available.
+The pinned input filenames retain r3 because they identify the seed and its
+original build evidence.
+
 ## Automatic audit and release sequence
 
 Ubuntu follows the [shared rootfs release procedure](../../components/SOURCE-DELIVERY.md#hosted-rootfs-release-procedure).
@@ -158,7 +172,7 @@ or incomplete graphics evidence prevents the public pre-release.
 \n## Audit the reused r3 graphics locally
 
 On Linux, install Python 3.11 or newer and `zstd`. Download all attachments
-from the private r3 candidate into one directory, then run:
+from an Ubuntu 26.04.1 candidate into one directory, then run:
 
 ```sh
 ./scripts/audit-ubuntu-r3-graphics.py ~/r3-release

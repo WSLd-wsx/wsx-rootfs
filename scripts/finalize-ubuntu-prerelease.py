@@ -99,7 +99,8 @@ def finalize(candidate, audit, evidence_dir, output, bundle, publish_sources):
     tracked = subprocess.check_output(['git', 'ls-files', '-z', '--', 'LICENSE', 'LICENSE-MAP.md',
         'distros/ubuntu-gnome', 'guest/adapter-store.py', 'guest/bootstrap-v2.py',
         'scripts/archive.py', 'scripts/configure-native-wsl.sh', 'scripts/sanitize-rootfs.py',
-        'scripts/audit-ubuntu-r3-graphics.py', 'scripts/finalize-ubuntu-prerelease.py'], cwd=ROOT)
+        'scripts/audit-ubuntu-r3-graphics.py', 'scripts/finalize-ubuntu-prerelease.py',
+        'scripts/select-ubuntu-build.py'], cwd=ROOT)
     entries = []
     with shared.deterministic_tar(output / 'image-recipe.tar.gz') as recipe:
         for name in sorted(set(tracked.decode().rstrip('\0').split('\0'))):
