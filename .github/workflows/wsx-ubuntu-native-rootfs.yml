@@ -78,7 +78,7 @@ jobs:
         uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4
         with:
           path: out/mutter-components
-          key: ubuntu-26.04.1-mutter-x86_64-${{ env.PROTOTYPE_COMMIT }}-${{ hashFiles('distros/ubuntu-gnome/build-mutter-components.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'guest/input.c', 'vendor/rvgpu/include/**') }}
+          key: ubuntu-26.04.1-mutter-x86_64-${{ env.PROTOTYPE_COMMIT }}-${{ hashFiles('distros/ubuntu-gnome/build-mutter-components.sh', 'distros/ubuntu-gnome/native-session.patch', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'guest/input.c', 'vendor/rvgpu/include/**') }}
       - name: Build Mutter, Cogl and the Guest input receiver
         if: ${{ steps.mutter-cache.outputs.cache-hit != 'true' }}
         run: |

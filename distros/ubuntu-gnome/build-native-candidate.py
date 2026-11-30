@@ -42,7 +42,9 @@ def select_overlay(overlay, built_mutter, built_graphics=False):
             del paths[name]
             del checksums[name]
     if built_mutter:
-        names = ('libmutter-xwayland.so', 'libmutter-cogl-alpha.so', 'wsx-input-guest', 'build-packages.tsv')
+        names = ('libmutter-xwayland.so', 'libmutter-cogl-alpha.so', 'wsx-input-guest',
+                 'libmutter-clutter-18.so.0.0.0', 'libmutter-mtk-18.so.0.0.0',
+                 'mutter-display.py', 'native-session.py', 'build-packages.tsv')
         recorded = {}
         for line in (built_mutter / 'SHA256SUMS').read_text().splitlines():
             checksum, name = line.split('  ', 1)
@@ -56,7 +58,7 @@ def select_overlay(overlay, built_mutter, built_graphics=False):
             recorded[name] = checksum
         if set(recorded) != set(names):
             raise ValueError('Incomplete source-built Mutter pair')
-        for name in names[:3]:
+        for name in names[:-1]:
             paths[name] = built_mutter / name
             checksums[name] = recorded[name]
     for name, path in paths.items():
@@ -174,13 +176,17 @@ def main():
         if not (root / 'usr/bin/Xwayland').is_file():
             raise ValueError('The accepted Ubuntu base must include Xwayland')
 
-        helpers = args.prototype / 'images/ubuntu-26.04.1/mutter'
+        helpers = args.built_mutter or args.prototype / 'images/ubuntu-26.04.1/mutter'
         for name in ('mutter-display.py', 'native-session.py'):
             target = consumer_root / 'bin' / name
             shutil.copyfile(helpers / name, target)
             target.chmod(0o644)
-        subprocess.run(['patch', '--batch', '--fuzz=0', 'native-session.py',
-                        HERE / 'native-session.patch'], cwd=consumer_root / 'bin', check=True)
+        if args.built_mutter:
+            for name in ('libmutter-clutter-18.so.0.0.0', 'libmutter-mtk-18.so.0.0.0'):
+                shutil.copyfile(overlay[name], consumer_root / 'lib/mutter-18' / name)
+        else:
+            subprocess.run(['patch', '--batch', '--fuzz=0', 'native-session.py',
+                            HERE / 'native-session.patch'], cwd=consumer_root / 'bin', check=True)
 
         # Scope writable X11 sockets to the native Mutter service. The input
         # units also match the dash prefix, so cancel that mount for them.
@@ -200,7 +206,12 @@ def main():
             'venus/xwayland/virtio_icd.json', 'bin/mutter-display.py', 'bin/native-session.py',
         }
         if args.built_mutter:
-            replaced.add('bin/wsx-input-guest')
+            replaced.update(('bin/wsx-input-guest', 'lib/mutter-18/libmutter-clutter-18.so.0.0.0',
+                             'lib/mutter-18/libmutter-mtk-18.so.0.0.0'))
+        if graphics:
+            for name in ('lib/libSPIRV-Tools.so', 'lib/libxcb-keysyms.so.1'):
+                (consumer_root / name).unlink(missing_ok=True)
+                consumer['files'].pop(name, None)
         targets = {(consumer_root / name).resolve(strict=True) for name in replaced}
         for name in set(consumer['files']) | replaced:
             path = consumer_root / name
@@ -231,10 +242,18 @@ def main():
             raise ValueError('Ubuntu package audit failed: ' + audit.strip())
         runtime_path = '/' + runtime.relative_to(root).as_posix()
         mutter_lib = runtime_path + '/mutter-opaque/lib'
+        loader = ['chroot', root, '/usr/bin/env', '-i', 'PATH=/usr/bin:/bin', 'LD_BIND_NOW=1',
+                  'LD_LIBRARY_PATH=' + ':'.join((mutter_lib, mutter_lib + '/mutter-18',
+                                                runtime_path + '/mesa/lib'))]
+        if graphics:
+            variants = ('venus', 'mutter-opaque/venus/wayland', 'mutter-opaque/venus/xwayland')
+            for library in [runtime_path + '/mesa/lib/libEGL_mesa.so.0',
+                            *(f'{runtime_path}/{variant}/libvulkan_virtio.so' for variant in variants)]:
+                linkage = subprocess.check_output([*loader, '/usr/bin/ldd', library], text=True)
+                if 'not found' in linkage:
+                    raise ValueError(f'Ubuntu runtime dependency missing for {library}:\n{linkage}')
         subprocess.run([
-            'chroot', root, '/usr/bin/env', '-i', 'PATH=/usr/bin:/bin', 'LD_BIND_NOW=1',
-            'LD_LIBRARY_PATH=' + ':'.join((mutter_lib, mutter_lib + '/mutter-18',
-                                            runtime_path + '/mesa/lib')),
+            *loader,
             '/usr/bin/gnome-shell', '--version',
         ], check=True)
         subprocess.run(['python3', shared / 'scripts/sanitize-rootfs.py', root], check=True)

@@ -80,20 +80,29 @@ guest bash -eu -c '
     export DEB_BUILD_OPTIONS="nocheck parallel=6" DEB_BUILD_PROFILES=nocheck
     debian/rules override_dh_auto_configure
     build="obj-$(dpkg-architecture -qDEB_HOST_GNU_TYPE)"
-    ninja -C "$build" -j6 src/libmutter-18.so.0.0.0 cogl/cogl/libmutter-cogl-18.so.0.0.0
+    ninja -C "$build" -j6 src/libmutter-18.so.0.0.0 cogl/cogl/libmutter-cogl-18.so.0.0.0 \
+        clutter/clutter/libmutter-clutter-18.so.0.0.0 mtk/mtk/libmutter-mtk-18.so.0.0.0
+    objcopy --strip-unneeded "$build/clutter/clutter/libmutter-clutter-18.so.0.0.0" /tmp/libmutter-clutter-18.so.0.0.0
+    objcopy --strip-unneeded "$build/mtk/mtk/libmutter-mtk-18.so.0.0.0" /tmp/libmutter-mtk-18.so.0.0.0
     objcopy --strip-unneeded "$build/src/libmutter-18.so.0.0.0" /tmp/libmutter-xwayland.so
     objcopy --strip-unneeded "$build/cogl/cogl/libmutter-cogl-18.so.0.0.0" /tmp/libmutter-cogl-alpha.so
 '
 
 grep -aq wsx_opaque_buffer_manager_v1 "$root/tmp/libmutter-xwayland.so"
 mkdir -- "$output"
+install -m 0644 "$root"/tmp/libmutter-{mtk,clutter}-18.so.0.0.0 "$output/"
+install -m 0644 "$recipe"/{mutter-display,native-session}.py "$output/"
+patch --batch --fuzz=0 --directory "$output" native-session.py \
+    "$repository/distros/ubuntu-gnome/native-session.patch"
 install -m 0644 "$root"/tmp/libmutter-{xwayland,cogl-alpha}.so "$output/"
 install -m 0755 "$root/tmp/wsx-input-guest" "$output/wsx-input-guest"
 guest dpkg-query -W -f='${binary:Package}\t${Version}\n' > "$output/build-packages.tsv"
 mkdir "$output/sources" "$output/licenses"
 cp "$inputs/mutter_50.1-0ubuntu2.5.dsc" "$inputs/mutter_50.1.orig.tar.xz" \
     "$inputs/mutter_50.1-0ubuntu2.5.debian.tar.xz" "$output/build-packages.tsv" \
-    "$repository/distros/ubuntu-gnome/build-mutter-components.sh" "$output/sources/"
+    "$repository/distros/ubuntu-gnome/build-mutter-components.sh" \
+    "$repository/distros/ubuntu-gnome/native-session.patch" "$recipe"/{mutter-display,native-session}.py \
+    "$output/sources/"
 tar -C "$recipe" -czf "$output/sources/mutter-patches.tar.gz" \
     prepare-source.sh opaque-framebuffer.patch opaque-wayland.patch opaque-alpha.patch xwayland-display.patch
 tar -C "$patch_checkout/prototypes/venus-rutabaga/guest-opaque" -czf "$output/sources/mutter-helpers.tar.gz" \
@@ -105,8 +114,11 @@ install -m 0644 "$work/upstream/COPYING" "$output/licenses/mutter-COPYING"
 install -m 0644 "$work/upstream/debian/copyright" "$output/licenses/mutter-debian-copyright"
 cp "$repository/LICENSE" "$repository/LICENSE-MAP.md" "$output/licenses/"
 python3 "$repository/scripts/record-ubuntu-component-source.py" "$output" \
-    --output libmutter-xwayland.so --output libmutter-cogl-alpha.so --output wsx-input-guest
+    --output libmutter-xwayland.so --output libmutter-cogl-alpha.so --output wsx-input-guest \
+    --output libmutter-clutter-18.so.0.0.0 --output libmutter-mtk-18.so.0.0.0 \
+    --output mutter-display.py --output native-session.py
 (cd "$output"
  find sources licenses -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > SHA256SUMS
  sha256sum component-evidence.json libmutter-xwayland.so libmutter-cogl-alpha.so wsx-input-guest \
+    libmutter-clutter-18.so.0.0.0 libmutter-mtk-18.so.0.0.0 mutter-display.py native-session.py \
     build-packages.tsv >> SHA256SUMS)
