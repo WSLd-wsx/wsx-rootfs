@@ -178,15 +178,15 @@ the same rootfs archive as a pre-release. If the evidence is missing or does
 not match, the private candidate remains available. No local audit invocation
 is required.
 
-The private `ubuntu-r3-native-build-inputs` release supplies
-`ubuntu-r3-graphics-evidence.tar`. It contains original build receipts with
-`outputs`, `sources` and `licenses` mappings as documented below and the
-referenced files. The component producer lists the evidence archive alongside its binaries in
-the existing `BUILD-INPUTS.sha256`. CI reads that checksum automatically. The
-same evidence can be reused while the matching binaries are unchanged. Only
-include material reviewed for public source delivery. Missing evidence, a
-checksum mismatch or incomplete coverage blocks the public pre-release.
-\n## Audit the reused r3 graphics locally
+Component builders now capture their actual inputs and build records next to
+their outputs. The cache retains these materials and the generated
+`component-evidence.json`. The pre-release step reads those receipts from the
+same run, matches the installed hashes, and publishes the shared source bundle
+only after the full closure is covered. The legacy input release supplies the
+base and seed. Files still inherited from the seed require their own matching
+evidence; an unresolved file blocks public publication and is named in the log.
+
+## Audit the reused r3 graphics locally
 
 On Linux, install Python 3.11 or newer and `zstd`. Download all attachments
 from an Ubuntu 26.04.1 candidate into one directory, then run:

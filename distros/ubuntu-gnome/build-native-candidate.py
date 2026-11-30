@@ -46,7 +46,9 @@ def select_overlay(overlay, built_mutter, built_graphics=False):
         recorded = {}
         for line in (built_mutter / 'SHA256SUMS').read_text().splitlines():
             checksum, name = line.split('  ', 1)
-            if name not in names or name in recorded:
+            if name not in names:
+                continue
+            if name in recorded:
                 raise ValueError('Invalid source-built Mutter checksum manifest')
             path = built_mutter / name
             if path.is_symlink() or not path.is_file() or digest(path) != checksum:

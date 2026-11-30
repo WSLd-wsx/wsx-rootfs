@@ -90,4 +90,23 @@ mkdir -- "$output"
 install -m 0644 "$root"/tmp/libmutter-{xwayland,cogl-alpha}.so "$output/"
 install -m 0755 "$root/tmp/wsx-input-guest" "$output/wsx-input-guest"
 guest dpkg-query -W -f='${binary:Package}\t${Version}\n' > "$output/build-packages.tsv"
-(cd "$output" && sha256sum -- libmutter-xwayland.so libmutter-cogl-alpha.so wsx-input-guest build-packages.tsv > SHA256SUMS)
+mkdir "$output/sources" "$output/licenses"
+cp "$inputs/mutter_50.1-0ubuntu2.5.dsc" "$inputs/mutter_50.1.orig.tar.xz" \
+    "$inputs/mutter_50.1-0ubuntu2.5.debian.tar.xz" "$output/build-packages.tsv" \
+    "$repository/distros/ubuntu-gnome/build-mutter-components.sh" "$output/sources/"
+tar -C "$recipe" -czf "$output/sources/mutter-patches.tar.gz" \
+    prepare-source.sh opaque-framebuffer.patch opaque-wayland.patch opaque-alpha.patch xwayland-display.patch
+tar -C "$patch_checkout/prototypes/venus-rutabaga/guest-opaque" -czf "$output/sources/mutter-helpers.tar.gz" \
+    gbm-descriptor.c gbm-descriptor.h kwin-framebuffer.c kwin-framebuffer.h \
+    wsx-opaque-uapi.h wayland/wsx-opaque-buffer-v1.xml
+tar -C "$repository" -czf "$output/sources/input-source.tar.gz" \
+    guest/input.c vendor/rvgpu/include
+install -m 0644 "$work/upstream/COPYING" "$output/licenses/mutter-COPYING"
+install -m 0644 "$work/upstream/debian/copyright" "$output/licenses/mutter-debian-copyright"
+cp "$repository/LICENSE" "$repository/LICENSE-MAP.md" "$output/licenses/"
+python3 "$repository/scripts/record-ubuntu-component-source.py" "$output" \
+    --output libmutter-xwayland.so --output libmutter-cogl-alpha.so --output wsx-input-guest
+(cd "$output"
+ find sources licenses -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > SHA256SUMS
+ sha256sum component-evidence.json libmutter-xwayland.so libmutter-cogl-alpha.so wsx-input-guest \
+    build-packages.tsv >> SHA256SUMS)

@@ -111,7 +111,9 @@ def finalize(candidate, audit, evidence_dir, output, bundle, publish_sources):
         'distros/ubuntu-gnome', 'guest/adapter-store.py', 'guest/bootstrap-v2.py',
         'scripts/archive.py', 'scripts/configure-native-wsl.sh', 'scripts/sanitize-rootfs.py',
         'scripts/audit-ubuntu-r3-graphics.py', 'scripts/finalize-ubuntu-prerelease.py',
-        'scripts/select-ubuntu-build.py'], cwd=ROOT)
+        'scripts/select-ubuntu-build.py', 'scripts/record-ubuntu-component-source.py',
+        'guest/input.c', 'vendor/rvgpu/include', 'vendor/wsx-guest-sources/guest-compat',
+        'vendor/wsx-guest-sources/guest-opaque', 'components/sources.json'], cwd=ROOT)
     entries = []
     with shared.deterministic_tar(output / 'image-recipe.tar.gz') as recipe:
         for name in sorted(set(tracked.decode().rstrip('\0').split('\0'))):
@@ -143,13 +145,21 @@ def main():
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='wsx-ubuntu-source-') as temporary:
         work = Path(temporary)
-        evidence = work / 'evidence'
-        evidence.mkdir()
-        extract_evidence(args.source_evidence, recorded_digest(args.source_evidence), evidence)
+        if args.source_evidence.is_dir():
+            evidence = args.source_evidence.resolve()
+            roots = [evidence / 'mutter-components', evidence / 'rendering-components']
+        else:
+            evidence = work / 'evidence'
+            evidence.mkdir()
+            extract_evidence(args.source_evidence, recorded_digest(args.source_evidence), evidence)
+            roots = [evidence]
         audit = AUDIT['inventory'](args.candidate)
-        AUDIT['discover'](audit, [evidence], work / 'unused')
+        AUDIT['discover'](audit, roots, work / 'unused')
         if not audit['evidence_complete'] or audit['discovery_errors']:
             missing = {item['group'] for item in audit['missing']}
+            for item in audit['missing'][:12]:
+                print(f'Unmatched component file: {item["component"]}/{item["path"]} {item["sha256"]}',
+                      flush=True)
             raise ValueError('Incomplete Ubuntu source evidence for: ' + ', '.join(sorted(missing))
                              + f'; invalid matched receipts: {len(audit["discovery_errors"])}')
         publisher = runpy.run_path(str(ROOT / 'scripts/prepare-shared-sources.py'))['publish_public']

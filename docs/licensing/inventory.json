@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "d8695d3310e368618096fd431801c54fbb17f591",
+  "head": "f0299250651b0765c4df9738157a1e233ce52b6c",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -214,7 +214,7 @@
     },
     {
       "path": ".github/workflows/wsx-ubuntu-native-rootfs.yml",
-      "sha256": "de54612c532147436bbae6d09d793e79791c16f9f897cd078af5ea28c7526533",
+      "sha256": "8b73c8cdfb9e5f7283501599cc96b518093e3ecab7d7bc1831aa894e1c253fd9",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -223,6 +223,7 @@
       "source_index": [],
       "first_local_commit": "9484d7518cabe852940af03c13f51ab6d984e366",
       "local_change_commits": [
+        "f0299250651b0765c4df9738157a1e233ce52b6c",
         "d8695d3310e368618096fd431801c54fbb17f591",
         "411d66d87f7764ebcdfbaf2b9262709e0bb1e8a2",
         "9590b53ebb4944a552eaed31fa4544e19f3f32ec",
@@ -247,6 +248,31 @@
           "text": "          python3 scripts/audit-licenses.py --check"
         },
         {
+          "line": 81,
+          "kind": "mention",
+          "text": "          key: ubuntu-26.04.1-mutter-x86_64-${{ env.PROTOTYPE_COMMIT }}-${{ hashFiles('distros/ubuntu-gnome/build-mutter-components.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'guest/input.c', 'vendor/rvgpu/include/**') }}"
+        },
+        {
+          "line": 124,
+          "kind": "mention",
+          "text": "          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}"
+        },
+        {
+          "line": 129,
+          "kind": "mention",
+          "text": "          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}"
+        },
+        {
+          "line": 134,
+          "kind": "mention",
+          "text": "          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}"
+        },
+        {
+          "line": 139,
+          "kind": "mention",
+          "text": "          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}"
+        },
+        {
           "line": 186,
           "kind": "mention",
           "text": "              print('Paths missing matched build, source or license evidence:')"
@@ -257,7 +283,7 @@
           "text": "              print('Matched build, source and license evidence covers all listed paths.')"
         },
         {
-          "line": 255,
+          "line": 247,
           "kind": "mention",
           "text": "          python3 scripts/audit-license-modules.py"
         }
@@ -1573,7 +1599,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/README.md",
-      "sha256": "e0254c2f1b23ba981a27ab18e7ebe5ca1e9ea65ac65ce57af91b6a20e3885075",
+      "sha256": "79ecfcb10392a5330b002008b9b3e261c9c232a326e4ec3e5c57b084168461f3",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1582,6 +1608,7 @@
       "source_index": [],
       "first_local_commit": "f23a313db3237e207d39c0b2d9f6e2a72940ff1a",
       "local_change_commits": [
+        "f0299250651b0765c4df9738157a1e233ce52b6c",
         "411d66d87f7764ebcdfbaf2b9262709e0bb1e8a2",
         "2fad9faec3584132a62c0bbe9d85ff54e40e0a62",
         "6ba29ca2f6ee5f1161ead1203ed3cf11a45ea6aa",
@@ -1601,11 +1628,6 @@
           "line": 124,
           "kind": "mention",
           "text": "shared graphics sources, image recipe and corresponding license materials."
-        },
-        {
-          "line": 183,
-          "kind": "mention",
-          "text": "`outputs`, `sources` and `licenses` mappings as documented below and the"
         },
         {
           "line": 206,
@@ -1631,7 +1653,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/build-mesa-components.sh",
-      "sha256": "dd9820d9a05345d01526da70ab7723dc6a07913fef1c4f48f5018a065bb15ee4",
+      "sha256": "26a69bc6e2c7350a636a3b650a5642987ede14ec97a354371c5aae67b47f07ef",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1648,12 +1670,32 @@
           "line": 2,
           "kind": "declaration-observation",
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        },
+        {
+          "line": 102,
+          "kind": "mention",
+          "text": "mkdir \"$output/sources\" \"$output/licenses\""
+        },
+        {
+          "line": 109,
+          "kind": "mention",
+          "text": "install -m 0644 \"$source_dir/docs/license.rst\" \"$output/licenses/mesa-license.rst\""
+        },
+        {
+          "line": 110,
+          "kind": "mention",
+          "text": "cp \"$repository/LICENSE\" \"$repository/LICENSE-MAP.md\" \"$output/licenses/\""
+        },
+        {
+          "line": 113,
+          "kind": "mention",
+          "text": " find prefix sources licenses \\( -type f -o -type l \\) -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > SHA256SUMS"
         }
       ]
     },
     {
       "path": "distros/ubuntu-gnome/build-mutter-components.sh",
-      "sha256": "af7585e5021921b01517cee0ab2639c207702b6273ebc7dad6840805b51741b1",
+      "sha256": "24ab74e30b106f3754a32c7f5080d8340cd0a9b97faeef7d226c90fe8d5a817c",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1669,12 +1711,37 @@
           "line": 2,
           "kind": "declaration-observation",
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        },
+        {
+          "line": 93,
+          "kind": "mention",
+          "text": "mkdir \"$output/sources\" \"$output/licenses\""
+        },
+        {
+          "line": 104,
+          "kind": "mention",
+          "text": "install -m 0644 \"$work/upstream/COPYING\" \"$output/licenses/mutter-COPYING\""
+        },
+        {
+          "line": 105,
+          "kind": "declaration-observation",
+          "text": "install -m 0644 \"$work/upstream/debian/copyright\" \"$output/licenses/mutter-debian-copyright\""
+        },
+        {
+          "line": 106,
+          "kind": "mention",
+          "text": "cp \"$repository/LICENSE\" \"$repository/LICENSE-MAP.md\" \"$output/licenses/\""
+        },
+        {
+          "line": 110,
+          "kind": "mention",
+          "text": " find sources licenses -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > SHA256SUMS"
         }
       ]
     },
     {
       "path": "distros/ubuntu-gnome/build-native-candidate.py",
-      "sha256": "c92aaec718346a82b30897a14920cb8475e8b9897f359151a2ec6228943cebab",
+      "sha256": "5bebda1c1f5d5cf137dc06ffde6929dac3dfa9a532df1d47a157d506eeb45ec7",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10429,7 +10496,7 @@
     },
     {
       "path": "scripts/finalize-ubuntu-prerelease.py",
-      "sha256": "ef19e91f4bbf3ecbab14852cc0a95069b7785ec991c9513aca9b1540995c3273",
+      "sha256": "eb52787a2b5d4cd19673e294480dd92e8219f6f9d33d9afdabad09f58971a12a",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11435,6 +11502,30 @@
           "line": 2,
           "kind": "declaration-observation",
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        }
+      ]
+    },
+    {
+      "path": "scripts/record-ubuntu-component-source.py",
+      "sha256": "c6f2752c4f580e8b5bd660df0d6c2fb6420bf8a8fe6ee6663f0619d2ab677de1",
+      "group": "conditional-future-license",
+      "rule": "gpl-tools",
+      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
+      "limitation": "Existing third-party expression excluded.",
+      "next_step": "Preserve source and reconstruction permissions.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 2,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        },
+        {
+          "line": 23,
+          "kind": "mention",
+          "text": "                   sources=refs('sources'), licenses=refs('licenses'))"
         }
       ]
     },

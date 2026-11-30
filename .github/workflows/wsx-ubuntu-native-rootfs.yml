@@ -78,7 +78,7 @@ jobs:
         uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4
         with:
           path: out/mutter-components
-          key: ubuntu-26.04.1-mutter-x86_64-${{ env.PROTOTYPE_COMMIT }}-${{ hashFiles('distros/ubuntu-gnome/build-mutter-components.sh', 'guest/input.c', 'vendor/rvgpu/include/**') }}
+          key: ubuntu-26.04.1-mutter-x86_64-${{ env.PROTOTYPE_COMMIT }}-${{ hashFiles('distros/ubuntu-gnome/build-mutter-components.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'guest/input.c', 'vendor/rvgpu/include/**') }}
       - name: Build Mutter, Cogl and the Guest input receiver
         if: ${{ steps.mutter-cache.outputs.cache-hit != 'true' }}
         run: |
@@ -121,22 +121,22 @@ jobs:
         uses: ./.github/actions/build-ubuntu-rendering-target
         with:
           component: mesa
-          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
+          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
       - name: Build or restore Ubuntu venus
         uses: ./.github/actions/build-ubuntu-rendering-target
         with:
           component: venus
-          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
+          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
       - name: Build or restore Ubuntu venus-wayland
         uses: ./.github/actions/build-ubuntu-rendering-target
         with:
           component: venus-wayland
-          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
+          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
       - name: Build or restore Ubuntu venus-xwayland
         uses: ./.github/actions/build-ubuntu-rendering-target
         with:
           component: venus-xwayland
-          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
+          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
       - name: Clean compiler source downloads
         if: ${{ always() }}
         run: |
@@ -238,14 +238,6 @@ jobs:
               print('Verified the uploaded payload and completion marker. '
                     'The Community installer requires a separately published Ubuntu pre-release.', file=summary)
           PYTHON
-      - name: Fetch the matching public graphics source evidence
-        if: ${{ inputs.pre_release }}
-        env:
-          GH_TOKEN: ${{ secrets.WSX_UBUNTU_NATIVE_BUILD_TOKEN || secrets.WSLD_TOKEN }}
-        run: |
-          set -euo pipefail
-          gh release download ubuntu-r3-native-build-inputs --repo "$PRIVATE_REPOSITORY" \
-            --dir out/inputs --pattern ubuntu-r3-graphics-evidence.tar
       - name: Audit, prepare shared sources and publish Ubuntu pre-release
         if: ${{ inputs.pre_release }}
         env:
@@ -254,6 +246,6 @@ jobs:
           set -euo pipefail
           python3 scripts/audit-license-modules.py
           python3 scripts/finalize-ubuntu-prerelease.py out/release \
-            out/inputs/ubuntu-r3-graphics-evidence.tar out/public
+            out out/public
           python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/public --public-prerelease
           printf '%s\n' 'Ubuntu rootfs pre-release passed source and payload verification.' >> "$GITHUB_STEP_SUMMARY"

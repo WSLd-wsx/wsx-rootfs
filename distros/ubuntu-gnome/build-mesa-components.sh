@@ -99,5 +99,16 @@ mkdir -- "$output"
 cp -a "$root/tmp/wsx/build/prefix" "$output/"
 install -m 0644 "$root/tmp/wsx/build/result.json" "$output/result.json"
 guest dpkg-query -W -f='${binary:Package}\t${Version}\n' > "$output/build-packages.tsv"
-(cd "$output" && find prefix \( -type f -o -type l \) -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > SHA256SUMS
- sha256sum result.json build-packages.tsv >> SHA256SUMS)
+mkdir "$output/sources" "$output/licenses"
+install -m 0644 "$source_archive" "$output/sources/${component%%-*}.archive"
+cp "$output/result.json" "$output/build-packages.tsv" "$repository/components/sources.json" \
+    "$repository/distros/ubuntu-gnome/build-mesa-components.sh" "$output/sources/"
+tar -C "$root/tmp/wsx/recipes" -czf "$output/sources/applied-recipes.tar.gz" guest-compat guest-opaque
+source_dir=$(find "$root/tmp/wsx/build" -maxdepth 1 -type d -name 'mesa-*' -print -quit)
+test -n "$source_dir"
+install -m 0644 "$source_dir/docs/license.rst" "$output/licenses/mesa-license.rst"
+cp "$repository/LICENSE" "$repository/LICENSE-MAP.md" "$output/licenses/"
+python3 "$repository/scripts/record-ubuntu-component-source.py" "$output" --prefix
+(cd "$output"
+ find prefix sources licenses \( -type f -o -type l \) -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > SHA256SUMS
+ sha256sum component-evidence.json result.json build-packages.tsv >> SHA256SUMS)
