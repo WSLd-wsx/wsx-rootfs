@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "9590b53ebb4944a552eaed31fa4544e19f3f32ec",
+  "head": "411d66d87f7764ebcdfbaf2b9262709e0bb1e8a2",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -35,8 +35,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "411d66d87f7764ebcdfbaf2b9262709e0bb1e8a2",
+      "local_change_commits": [
+        "411d66d87f7764ebcdfbaf2b9262709e0bb1e8a2"
+      ],
       "observations": [
         {
           "line": 1,
@@ -221,6 +223,7 @@
       "source_index": [],
       "first_local_commit": "9484d7518cabe852940af03c13f51ab6d984e366",
       "local_change_commits": [
+        "411d66d87f7764ebcdfbaf2b9262709e0bb1e8a2",
         "9590b53ebb4944a552eaed31fa4544e19f3f32ec",
         "2fad9faec3584132a62c0bbe9d85ff54e40e0a62",
         "6ba29ca2f6ee5f1161ead1203ed3cf11a45ea6aa",
@@ -1578,6 +1581,7 @@
       "source_index": [],
       "first_local_commit": "f23a313db3237e207d39c0b2d9f6e2a72940ff1a",
       "local_change_commits": [
+        "411d66d87f7764ebcdfbaf2b9262709e0bb1e8a2",
         "2fad9faec3584132a62c0bbe9d85ff54e40e0a62",
         "6ba29ca2f6ee5f1161ead1203ed3cf11a45ea6aa",
         "6ff678bd258ad2c8c35d1ea50da103ac4b8e74a8",
@@ -1635,6 +1639,7 @@
       "source_index": [],
       "first_local_commit": "2fad9faec3584132a62c0bbe9d85ff54e40e0a62",
       "local_change_commits": [
+        "411d66d87f7764ebcdfbaf2b9262709e0bb1e8a2",
         "2fad9faec3584132a62c0bbe9d85ff54e40e0a62"
       ],
       "observations": [
@@ -1668,7 +1673,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/build-native-candidate.py",
-      "sha256": "a246be0ed9d0d76482e62e296ba6ccbe7d944be5b4b812beebe2e0beefb95310",
+      "sha256": "c92aaec718346a82b30897a14920cb8475e8b9897f359151a2ec6228943cebab",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",

@@ -163,6 +163,7 @@ def main():
             for platform in ('wayland', 'xwayland'):
                 for name in ('libvulkan_virtio.so', 'virtio_icd.json'):
                     target = consumer_root / 'venus' / platform / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(graphics[f'venus-{platform}'] / name, target)
         if args.built_mutter:
             receiver = consumer_root / 'bin/wsx-input-guest'
