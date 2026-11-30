@@ -102,10 +102,25 @@ jobs:
         run: |
           set -euo pipefail
           mkdir out/mutter-source
-          source_url=https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/mutter/50.1-0ubuntu2.5
+          sources=(
+            https://archive.ubuntu.com/ubuntu/pool/main/m/mutter
+            https://security.ubuntu.com/ubuntu/pool/main/m/mutter
+            https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/mutter/50.1-0ubuntu2.5
+          )
           for file in mutter_50.1-0ubuntu2.5.dsc mutter_50.1.orig.tar.xz mutter_50.1-0ubuntu2.5.debian.tar.xz; do
-            curl --fail --silent --show-error --location --retry 3 \
-              "$source_url/$file" --output "out/mutter-source/$file"
+            fetched=false
+            for source in "${sources[@]}"; do
+              if curl --fail --silent --show-error --location --retry 1 --connect-timeout 10 --max-time 60 \
+                  "$source/$file" --output "out/mutter-source/$file.part"; then
+                mv -- "out/mutter-source/$file.part" "out/mutter-source/$file"
+                fetched=true
+                break
+              fi
+            done
+            if [[ "$fetched" != true ]]; then
+              echo "::error::Pinned Mutter source unavailable from all configured mirrors: $file"
+              exit 1
+            fi
           done
           sudo bash distros/ubuntu-gnome/build-mutter-components.sh \
             out/base/WSX-Ubuntu-26.04.1-desktop.wsl out/mutter-source prototype-input out/mutter-components
