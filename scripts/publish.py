@@ -109,9 +109,13 @@ def main():
     parser.add_argument('--private-prerelease', action='store_true')
     parser.add_argument('--private-draft', action='store_true')
     parser.add_argument('--public-prerelease', action='store_true')
+    parser.add_argument('--notes-file', type=Path, help='Markdown notes for a public prerelease')
     parser.add_argument('--existing-draft-id', type=int,
                         help='Recovery only: require this existing Draft and never create a replacement')
     args = parser.parse_args()
+    if args.notes_file is not None and not args.public_prerelease:
+        parser.error('--notes-file requires --public-prerelease')
+    notes = ['--notes-file', args.notes_file] if args.notes_file is not None else []
     if sum((args.private_prerelease, args.public_prerelease, args.private_draft)) > 1:
         raise ValueError('Conflicting publication modes')
     if args.private_prerelease or args.private_draft:
@@ -201,7 +205,7 @@ def main():
             require_public_candidate(args.repo,m)
             check_public_source_delivery(directory,sources)
         try:
-            gh('release', 'edit', tag, '--repo', args.repo, '--prerelease', '--latest=false', '--draft=false')
+            gh('release', 'edit', tag, '--repo', args.repo, '--prerelease', '--latest=false', '--draft=false', *notes)
         except subprocess.CalledProcessError:
             # A transient response may arrive after GitHub committed the edit.
             # Never retry a mutation until the actual release state is known.

@@ -242,10 +242,39 @@ jobs:
         if: ${{ inputs.pre_release }}
         env:
           GH_TOKEN: ${{ github.token }}
+          WSX_REVISION: ${{ steps.version.outputs.revision }}
         run: |
           set -euo pipefail
           python3 scripts/audit-license-modules.py
           python3 scripts/finalize-ubuntu-prerelease.py out/release \
             out out/public
-          python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/public --public-prerelease
-          printf '%s\n' 'Ubuntu rootfs pre-release passed source and payload verification.' >> "$GITHUB_STEP_SUMMARY"
+          tag="WSX-ubuntu-26.04.1-r${WSX_REVISION}"
+          release_notes="$RUNNER_TEMP/ubuntu-release-notes.md"
+          cat > "$release_notes" <<EOF
+          Ubuntu 26.04.1 GNOME rootfs for WSX Community Edition (x86_64).
+          The build passed offline checks and source and payload verification. Complete the Windows validation below before approving stable promotion.
+
+          ## Install on Windows
+
+          \`\`\`powershell
+          .\wsx.exe --install --pre-release $tag
+          \`\`\`
+
+          ## Validate on Windows
+
+          - [ ] Install this exact tag and verify that WSL boots and first-run account setup completes.
+          - [ ] Verify that GNOME opens and the WSX GPU path presents its first frame.
+          - [ ] Verify that mouse and keyboard input work in GNOME.
+          - [ ] Stop the desktop normally and verify that it exits cleanly.
+
+          ## Promote to stable
+
+          After all checks pass, open [Promote verified rootfs prerelease](https://github.com/$GITHUB_REPOSITORY/actions/workflows/promote-rootfs.yml) and select **Run workflow** on \`main\`.
+          Enter \`$tag\` for \`release_tag\`, select \`authorize_promotion\`, and run the workflow.
+          The workflow verifies the release assets and audits their provenance before promoting the same tag.
+
+          [Build and offline verification](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)
+          EOF
+          python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/public \
+            --public-prerelease --notes-file "$release_notes"
+          cat "$release_notes" >> "$GITHUB_STEP_SUMMARY"

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "a5030c6e2fa31cd3b08390440284608dd1ed8b56",
+  "head": "3d96757b44ee64f13bd8db34cbe28a05cf58f683",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -214,7 +214,7 @@
     },
     {
       "path": ".github/workflows/wsx-ubuntu-native-rootfs.yml",
-      "sha256": "c9754fb26cb40fff9a8d63c3f5d17faeeba426478b77d321d2ca20042575e2b7",
+      "sha256": "22c1e5dc2a31e565dcf9ac4008f009d92bbf01ead0bcde6264a6880aca0d58e7",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -223,6 +223,7 @@
       "source_index": [],
       "first_local_commit": "9484d7518cabe852940af03c13f51ab6d984e366",
       "local_change_commits": [
+        "3d96757b44ee64f13bd8db34cbe28a05cf58f683",
         "a5030c6e2fa31cd3b08390440284608dd1ed8b56",
         "f0299250651b0765c4df9738157a1e233ce52b6c",
         "d8695d3310e368618096fd431801c54fbb17f591",
@@ -284,7 +285,7 @@
           "text": "              print('Matched build, source and license evidence covers all listed paths.')"
         },
         {
-          "line": 247,
+          "line": 248,
           "kind": "mention",
           "text": "          python3 scripts/audit-license-modules.py"
         }
@@ -1707,6 +1708,7 @@
       "source_index": [],
       "first_local_commit": "2fad9faec3584132a62c0bbe9d85ff54e40e0a62",
       "local_change_commits": [
+        "3d96757b44ee64f13bd8db34cbe28a05cf58f683",
         "a5030c6e2fa31cd3b08390440284608dd1ed8b56",
         "2fad9faec3584132a62c0bbe9d85ff54e40e0a62"
       ],
@@ -1754,6 +1756,7 @@
       "source_index": [],
       "first_local_commit": "41e5ff7e28330ecec88ba1b09bc39d0995c746ee",
       "local_change_commits": [
+        "3d96757b44ee64f13bd8db34cbe28a05cf58f683",
         "a5030c6e2fa31cd3b08390440284608dd1ed8b56",
         "d11b4e56df154d1ce85e33459df119175936f35e",
         "2fad9faec3584132a62c0bbe9d85ff54e40e0a62",
@@ -11483,7 +11486,7 @@
     },
     {
       "path": "scripts/publish.py",
-      "sha256": "088b222126906af4d19446e1e3b6fdf05c9f0afbbd5caa5e31148260016ae223",
+      "sha256": "edbf0b30707752f037b930d4b074b1a5ad0bf5bcb4baeb6e04598921328ad865",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
