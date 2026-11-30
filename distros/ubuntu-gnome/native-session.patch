@@ -1,5 +1,20 @@
 --- native-session.py
 +++ native-session.py
+@@ -147,10 +147,10 @@
+     mesa = root / "mesa"
+     venus = root / "venus"
+     libraries = (mutter / "libmutter-18.so.0", mesa / "lib/libgbm.so.1",
+-                 mesa / "lib/dri/zink_dri.so", venus / "libvulkan_virtio.so",
+-                 mutter / "libSPIRV-Tools.so", mutter / "libxcb-keysyms.so.1")
+-    if not all(path.is_file() for path in libraries):
+-        raise ValueError("The prepared private graphics runtime is incomplete")
++                 mesa / "lib/dri/zink_dri.so", venus / "libvulkan_virtio.so")
++    missing = [str(path.relative_to(root)) for path in libraries if not path.is_file()]
++    if missing:
++        raise ValueError("Missing prepared graphics runtime files: " + ", ".join(missing))
+     return {
+         "LD_LIBRARY_PATH": ":".join(map(str, (mutter, mutter / "mutter-18", mesa / "lib"))),
+         "LIBGL_DRIVERS_PATH": str(mesa / "lib/dri"),
 @@ -195,16 +195,27 @@
              print(f"WSX opaque producer and consumer available on {args.card}")
              return

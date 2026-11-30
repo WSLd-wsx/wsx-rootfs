@@ -241,13 +241,24 @@ def main():
         if audit.strip():
             raise ValueError('Ubuntu package audit failed: ' + audit.strip())
         runtime_path = '/' + runtime.relative_to(root).as_posix()
+        subprocess.run([
+            'chroot', root, '/usr/bin/python3', '-I', '-c',
+            'import runpy, sys; from pathlib import Path; '
+            'runtime = Path(sys.argv[1]); '
+            'session = runpy.run_path(str(runtime / "mutter-opaque/bin/native-session.py")); '
+            'session["graphics_environment"](runtime, Path("/dev/dri/card0"), '
+            '"00000000-0000-0000-0000-000000000001")',
+            runtime_path,
+        ], check=True)
         mutter_lib = runtime_path + '/mutter-opaque/lib'
         loader = ['chroot', root, '/usr/bin/env', '-i', 'PATH=/usr/bin:/bin', 'LD_BIND_NOW=1',
                   'LD_LIBRARY_PATH=' + ':'.join((mutter_lib, mutter_lib + '/mutter-18',
                                                 runtime_path + '/mesa/lib'))]
         if graphics:
             variants = ('venus', 'mutter-opaque/venus/wayland', 'mutter-opaque/venus/xwayland')
-            for library in [runtime_path + '/mesa/lib/libEGL_mesa.so.0',
+            for library in [mutter_lib + '/libmutter-18.so.0',
+                            runtime_path + '/mesa/lib/libEGL_mesa.so.0',
+                            runtime_path + '/mesa/lib/dri/zink_dri.so',
                             *(f'{runtime_path}/{variant}/libvulkan_virtio.so' for variant in variants)]:
                 linkage = subprocess.check_output([*loader, '/usr/bin/ldd', library], text=True)
                 if 'not found' in linkage:

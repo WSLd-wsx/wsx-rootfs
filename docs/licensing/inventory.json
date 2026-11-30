@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "3d96757b44ee64f13bd8db34cbe28a05cf58f683",
+  "head": "d3d1c9c3747970b2bc6a2f1867f34030f1535f0e",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -223,6 +223,7 @@
       "source_index": [],
       "first_local_commit": "9484d7518cabe852940af03c13f51ab6d984e366",
       "local_change_commits": [
+        "d3d1c9c3747970b2bc6a2f1867f34030f1535f0e",
         "3d96757b44ee64f13bd8db34cbe28a05cf58f683",
         "a5030c6e2fa31cd3b08390440284608dd1ed8b56",
         "f0299250651b0765c4df9738157a1e233ce52b6c",
@@ -1747,7 +1748,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/build-native-candidate.py",
-      "sha256": "29d69a9656407bd646846f4331a7d5d686f2fc8209b85639d9b6e62d3c31015d",
+      "sha256": "7feb4a99a81b68cbda3297f3878c51208d8c2132a31a89932da508dc741fa0cc",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1799,7 +1800,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/native-session.patch",
-      "sha256": "bde1d21614bd19709816c184fe6df144c80aa24028fca0fc77db37edb7f2db75",
+      "sha256": "361f6334eb0cb653da5ce5af94b0e99d9c9bcc352d96b717083ab1dc2d4acb09",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11495,6 +11496,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "d3d1c9c3747970b2bc6a2f1867f34030f1535f0e",
         "6ff678bd258ad2c8c35d1ea50da103ac4b8e74a8",
         "c5f9dd527f5ba1168a1bf68c1d40d73c5e08282b",
         "d11f7606a5811db24bc0b990c369f887f24b7f8c",
