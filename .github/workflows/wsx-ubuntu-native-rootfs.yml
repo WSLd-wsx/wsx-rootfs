@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-name: Build native WSX Ubuntu validation rootfs
+name: Build WSX Ubuntu r3 (private candidate)
+run-name: WSX Ubuntu r3 private candidate
 on:
   workflow_dispatch:
 
@@ -87,6 +88,9 @@ jobs:
           repo = os.environ['PRIVATE_REPOSITORY']
           directory = Path('out/release')
           manifest = json.loads((directory / 'manifest.json').read_text())
+          if (manifest['distribution_id'], manifest['image_version'], manifest['asset_name']) != (
+                  'WSX-ubuntu', '26.04.1-r3', 'WSX-ubuntu-26.04.1-r3-x86_64.rootfs.tar.zst'):
+              raise ValueError('The candidate is not the pinned Ubuntu r3 image')
           marker = directory / 'completion.json'
           completion = json.loads(marker.read_text())
           validate_completion(manifest, completion)
@@ -103,4 +107,10 @@ jobs:
           if not final['draft']:
               raise ValueError('Ubuntu validation candidate must remain private and in draft')
           print(f'Candidate stored in the configured private repository as draft {tag}.')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              print('### WSX Ubuntu r3 private candidate', file=summary)
+              print(f'Draft tag: {tag}', file=summary)
+              print(f'Rootfs asset: {manifest["asset_name"]}', file=summary)
+              print('Verified the uploaded payload and completion marker. '
+                    'The Community installer requires a separately published Ubuntu pre-release.', file=summary)
           PYTHON

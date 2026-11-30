@@ -1,31 +1,29 @@
-# Ubuntu GNOME validation image
+# Ubuntu GNOME base validation
 
-The **Build Ubuntu GNOME validation rootfs** workflow builds a fresh amd64 WSL
-image from Canonical Ubuntu 26.04.1. The recipe checks the WSL image and Desktop
-manifest against pinned SHA-256 hashes and installs the curated desktop
-packages from signed Ubuntu repositories. The downloadable workflow artifact
-contains the image, SHA-256 checksums, the installed package inventory, a build
-receipt identifying the source commit and workflow run, and the archive
-verification report. The build uses the shared rootfs hygiene checks and
-compares file contents and metadata after a complete extraction.
+The base recipe builds a fresh amd64 WSL image from Canonical Ubuntu 26.04.1.
+It checks the WSL image and Desktop manifest against pinned SHA-256 hashes,
+installs the curated desktop packages from signed Ubuntu repositories, and
+verifies the archive against a complete extraction. The build writes the image,
+checksums and installed package inventory. This base uses Ubuntu Mesa and
+registers as `WSX-Ubuntu-26.04.1-Validation`.
 
-This artifact verifies the Ubuntu base, package selection and WSL boot
-independently. It uses Ubuntu Mesa and does not include the WSX private graphics
-runtime or native desktop admission. Its WSL registration is
-`WSX-Ubuntu-26.04.1-Validation`. It is not a WSX desktop release.
+## Rebuild and validate the base
 
-## Validate the remote build
+1. Run the base recipe from the repository root in an amd64 Linux build environment.
 
-1. Run the workflow and download the artifact from the successful run. Compare
-   `Get-FileHash -Algorithm SHA256 .\WSX-Ubuntu-26.04.1-desktop.wsl` with
-   `SHA256SUMS`.
+   ```sh
+   sudo bash distros/ubuntu-gnome/build.sh \
+     ubuntu-26.04.1-wsl-amd64.wsl ubuntu-26.04.1-desktop-amd64.manifest out/ubuntu-validation
+   (cd out/ubuntu-validation && sha256sum --check --strict SHA256SUMS)
+   ```
+
 2. Install a fresh registration with
    `wsl.exe --install --from-file .\WSX-Ubuntu-26.04.1-desktop.wsl`. After first
    boot, check `wsl.exe --list --verbose` for the validation name and WSL 2.
 3. In the guest, check `cat /etc/os-release`, `dpkg --audit`,
    `gnome-shell --version`, and
    `test -s /usr/share/wayland-sessions/ubuntu.desktop`.
-   Retain the workflow run URL and report the first failure, if any.
+   Record the recipe revision and the first failure, if any.
 4. For an optional nested WSLg smoke test, install `mutter-dev-bin` in
    the validation guest with `sudo apt install mutter-dev-bin`. Copy the
    artifact's `wsx-ubuntu-gnome-smoke` into the guest and run
@@ -76,19 +74,18 @@ behavior depends on the WSL kernel and desktop session.
 
 | Stage | Omarchy and CachyOS | Ubuntu validation |
 | --- | --- | --- |
-| Source identity | Resolved release inputs and commit | Canonical input hashes, workflow commit and run |
+| Source identity | Resolved release inputs and commit | Canonical input hashes and local recipe revision |
 | Package build | Pinned Arch builder and signed packages | Isolated Ubuntu chroot and signed APT packages |
 | Guest and graphics components | Profile-specific reuse and compatibility pins | Ubuntu Mesa until a matching GNOME closure is published |
 | Archive integrity | Sanitized rootfs and archive verification | Shared hygiene and inventory checks, full gzip WSL extraction |
-| Delivery | Candidate finalizer, artifact gate and Release policy | Checksummed Actions artifact |
+| Delivery | Candidate finalizer, artifact gate and Release policy | Checksummed local validation image |
 
-Reuse the production component admission and candidate release gates when the
-Ubuntu profile, pinned Mutter closure and Core support are available. The
-validation workflow deliberately requests read-only repository permissions.
+The native candidate workflow consumes an accepted base snapshot from its pinned
+input release. Rebuilding the base is independent of assembling that candidate.
 
 ## Native validation workflow
 
-The manual **Build native WSX Ubuntu validation rootfs** workflow reuses the
+The manual **Build WSX Ubuntu r3 (private candidate)** workflow reuses the
 accepted Ubuntu base and native r3 input assets. It uses this repository's
 packager, shared Guest bootstrap, and archive verification. It obtains the
 pinned Ubuntu session and display helpers and accepts only the reviewed
@@ -122,9 +119,9 @@ The private candidate uses the shared WSX asset contract: a
 the shared release verifier to read back the draft assets before uploading
 the completion marker. The source receipt records Ubuntu package versions
 and the archive verification report. This
-candidate uses the local-prototype importer; public pre-release delivery
-also needs Ubuntu admission in Core, a registered Ubuntu component profile,
-and the shared reviewed source and license payload.
+candidate can be used by the prototype importer. The Community installer
+requires an exact public Ubuntu pre-release with the reviewed component profile,
+shared graphics sources, image recipe and corresponding license materials.
 
 ## Native desktop integration
 
