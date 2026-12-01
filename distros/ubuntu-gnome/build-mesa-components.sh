@@ -84,12 +84,14 @@ if variant == 'venus-wayland':
     if text.count(platforms) != 1:
         raise ValueError('Unexpected Venus platform selection')
     builder.write_text(text.replace(platforms, "'-Dplatforms=wayland'"))
-    patch = root / 'venus-opaque-swapchain-images.patch'
-    text = patch.read_text()
-    usage = 'VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;'
-    if text.count(usage) != 1:
-        raise ValueError('Unexpected Wayland opaque-image usage')
-    patch.write_text(text.replace(usage, usage[:-1] + ' | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;'))
+# The desktop ICD supports both backends. Its Wayland opaque images need the
+# same color-attachment usage as those in the Wayland-only build.
+patch = root / 'venus-opaque-swapchain-images.patch'
+text = patch.read_text()
+usage = 'VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;'
+if text.count(usage) != 1:
+    raise ValueError('Unexpected Wayland opaque-image usage')
+patch.write_text(text.replace(usage, usage[:-1] + ' | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;'))
 PY
     fi
     guest python3 "$recipe/build-venus.py" /tmp/wsx/build --archive /tmp/wsx/source.archive \

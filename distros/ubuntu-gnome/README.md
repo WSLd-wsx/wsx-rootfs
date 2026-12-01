@@ -99,11 +99,13 @@ and supply a token with access to read its source and input release and write
 its draft release. The workflow prefers `WSX_UBUNTU_NATIVE_BUILD_TOKEN` and
 otherwise uses the existing `WSLD_TOKEN`. The workflow checks the destination's
 visibility before fetching source and before uploading output. The GNOME
-session publishes its verified Xwayland ICD in `VK_DRIVER_FILES` and the
-verified native Wayland ICD in `WSX_WAYLAND_VK_DRIVER_FILES`. Native Vulkan
-clients that require the Wayland variant can select it with
-`VK_DRIVER_FILES="$WSX_WAYLAND_VK_DRIVER_FILES"`. The private component and
-patched libraries are scoped to Ubuntu's session.
+session publishes the verified Vulkan ICD with Wayland and Xwayland support
+in `VK_DRIVER_FILES` and the Wayland-only ICD in
+`WSX_WAYLAND_VK_DRIVER_FILES`. GNOME, the user service manager, and D-Bus
+activation receive the WSX graphics environment. The service manager and D-Bus
+receive the Mesa client libraries without adding the private Mutter libraries
+to their search path. When the Community Host provides an audio relay, GNOME
+and activated apps receive its session-specific PulseAudio settings.
 
 The native Ubuntu recipe shares the WSL boot policy with Omarchy and CachyOS.
 It disables WSLg for this registration with `[general] guiApplications=false`,

@@ -175,6 +175,8 @@ def main():
             receiver.chmod(0o755)
         if not (root / 'usr/bin/Xwayland').is_file():
             raise ValueError('The accepted Ubuntu base must include Xwayland')
+        if not (root / 'usr/bin/dbus-update-activation-environment').is_file():
+            raise ValueError('The Ubuntu base must include D-Bus activation environment support')
 
         helpers = args.built_mutter or args.prototype / 'images/ubuntu-26.04.1/mutter'
         for name in ('mutter-display.py', 'native-session.py'):

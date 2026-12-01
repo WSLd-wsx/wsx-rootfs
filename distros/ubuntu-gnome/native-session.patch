@@ -15,10 +15,12 @@
      return {
          "LD_LIBRARY_PATH": ":".join(map(str, (mutter, mutter / "mutter-18", mesa / "lib"))),
          "LIBGL_DRIVERS_PATH": str(mesa / "lib/dri"),
-@@ -195,16 +195,27 @@
+@@ -195,17 +195,37 @@
              print(f"WSX opaque producer and consumer available on {args.card}")
              return
          env.update(login_environment())
++        audio_keys = ("PULSE_SERVER", "PULSE_CLIENTCONFIG")
++        env.update({key: os.environ[key] for key in audio_keys if os.environ.get(key)})
 +        subprocess.run(["/usr/bin/xdg-user-dirs-update"], env=env, check=True, timeout=10)
 +        variants = args.runtime.resolve(strict=True) / "mutter-opaque/venus"
 +        wayland_icd = variants / "wayland/virtio_icd.json"
@@ -30,18 +32,28 @@
 +        if args.xwayland or xwayland_icd.is_file():
              env["WSX_MUTTER_XWAYLAND"] = "1"
 +            exported = ["VK_DRIVER_FILES", "WSX_VENUS_DIRECT_WSI", "WSX_VENUS_OPAQUE_IMPORT"]
++            client_env = env
 +            if xwayland_icd.is_file():
 +                if not wayland_icd.is_file():
 +                    raise ValueError("The Ubuntu native Wayland Vulkan ICD is missing")
 +                env["VK_DRIVER_FILES"] = str(xwayland_icd)
 +                env["WSX_WAYLAND_VK_DRIVER_FILES"] = str(wayland_icd)
-+                exported.append("WSX_WAYLAND_VK_DRIVER_FILES")
++                # Desktop clients need Mesa, but not Mutter's private libraries.
++                client_env = dict(env, LD_LIBRARY_PATH=str(variants.parent.parent / "mesa/lib"))
++                exported.extend((
++                    "WSX_WAYLAND_VK_DRIVER_FILES", "LIBGL_DRIVERS_PATH",
++                    "__EGL_VENDOR_LIBRARY_FILENAMES", "__GLX_VENDOR_LIBRARY_NAME",
++                    "MESA_LOADER_DRIVER_OVERRIDE", "GALLIUM_DRIVER", "LD_LIBRARY_PATH",
++                ))
++            exported.extend(key for key in audio_keys if key in env)
              # D-Bus and desktop launchers may start applications through the
              # user manager instead of inheriting the compositor environment.
              subprocess.run(
-                 ["/usr/bin/systemctl", "--user", "import-environment",
+-                ["/usr/bin/systemctl", "--user", "import-environment",
 -                 "VK_DRIVER_FILES", "WSX_VENUS_DIRECT_WSI", "WSX_VENUS_OPAQUE_IMPORT"],
-+                 *exported],
-                 env=env, check=True, timeout=10,
+-                env=env, check=True, timeout=10,
++                ["/usr/bin/dbus-update-activation-environment", "--systemd", *exported],
++                env=client_env, check=True, timeout=10,
              )
          else:
+             command.append("--no-x11")

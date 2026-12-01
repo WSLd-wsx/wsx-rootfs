@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "d3d1c9c3747970b2bc6a2f1867f34030f1535f0e",
+  "head": "d272713e0c79ee50ebcbfc8960bf3bafc5ef697f",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -1602,7 +1602,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/README.md",
-      "sha256": "79ecfcb10392a5330b002008b9b3e261c9c232a326e4ec3e5c57b084168461f3",
+      "sha256": "e594d7b60043fd409a30639ccaa6143a2efc5cb59c02819e4f2409b12ae365b8",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1629,27 +1629,27 @@
       ],
       "observations": [
         {
-          "line": 124,
+          "line": 126,
           "kind": "mention",
           "text": "shared graphics sources, image recipe and corresponding license materials."
         },
         {
-          "line": 206,
+          "line": 208,
           "kind": "mention",
           "text": "`missing` lists paths that still lack verified source and license evidence."
         },
         {
-          "line": 213,
+          "line": 215,
           "kind": "mention",
           "text": "`licenses` lists. Each list entry has `path` relative to the receipt and"
         },
         {
-          "line": 221,
+          "line": 223,
           "kind": "mention",
           "text": "`outputs` map and the `sources` and `licenses` references above. In a manual"
         },
         {
-          "line": 232,
+          "line": 234,
           "kind": "mention",
           "text": "evidence; license review and authorization for public delivery remain separate."
         }
@@ -1657,7 +1657,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/build-mesa-components.sh",
-      "sha256": "26a69bc6e2c7350a636a3b650a5642987ede14ec97a354371c5aae67b47f07ef",
+      "sha256": "c0632422dc4e657272e362e215d3b6d9a000f847ded548b1bb69bfc238dc8bfb",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1677,22 +1677,22 @@
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         },
         {
-          "line": 102,
+          "line": 104,
           "kind": "mention",
           "text": "mkdir \"$output/sources\" \"$output/licenses\""
         },
         {
-          "line": 109,
+          "line": 111,
           "kind": "mention",
           "text": "install -m 0644 \"$source_dir/docs/license.rst\" \"$output/licenses/mesa-license.rst\""
         },
         {
-          "line": 110,
+          "line": 112,
           "kind": "mention",
           "text": "cp \"$repository/LICENSE\" \"$repository/LICENSE-MAP.md\" \"$output/licenses/\""
         },
         {
-          "line": 113,
+          "line": 115,
           "kind": "mention",
           "text": " find prefix sources licenses \\( -type f -o -type l \\) -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > SHA256SUMS"
         }
@@ -1748,7 +1748,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/build-native-candidate.py",
-      "sha256": "7feb4a99a81b68cbda3297f3878c51208d8c2132a31a89932da508dc741fa0cc",
+      "sha256": "dfefa612c2b94ac846f2240b1b23dfd45b3a571d596466819b9d79286938c656",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1757,6 +1757,7 @@
       "source_index": [],
       "first_local_commit": "41e5ff7e28330ecec88ba1b09bc39d0995c746ee",
       "local_change_commits": [
+        "d272713e0c79ee50ebcbfc8960bf3bafc5ef697f",
         "3d96757b44ee64f13bd8db34cbe28a05cf58f683",
         "a5030c6e2fa31cd3b08390440284608dd1ed8b56",
         "d11b4e56df154d1ce85e33459df119175936f35e",
@@ -1800,7 +1801,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/native-session.patch",
-      "sha256": "361f6334eb0cb653da5ce5af94b0e99d9c9bcc352d96b717083ab1dc2d4acb09",
+      "sha256": "a52c2dd666575ddca2462789478e08eb54d977f8206121d106856fb9df069cb0",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1809,6 +1810,7 @@
       "source_index": [],
       "first_local_commit": "41e5ff7e28330ecec88ba1b09bc39d0995c746ee",
       "local_change_commits": [
+        "d272713e0c79ee50ebcbfc8960bf3bafc5ef697f",
         "41e5ff7e28330ecec88ba1b09bc39d0995c746ee"
       ],
       "observations": []
