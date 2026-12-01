@@ -276,6 +276,7 @@ jobs:
           python3 scripts/audit-license-modules.py
           python3 scripts/finalize-ubuntu-prerelease.py out/release \
             out out/public
+          upstream_tag=$(python3 -c 'import json, sys; print(next(row["release_tag"] for row in json.load(open(sys.argv[1]))["files"] if "release_tag" in row))' out/public/graphics-sources.json)
           tag="WSX-ubuntu-26.04.1-r${WSX_REVISION}"
           release_notes="$RUNNER_TEMP/ubuntu-release-notes.md"
           cat > "$release_notes" <<EOF
@@ -302,6 +303,11 @@ jobs:
           The workflow verifies the release assets and audits their provenance before promoting the same tag.
 
           [Build and offline verification](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)
+
+          [Source and build workflow at this revision](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA)
+
+          [Matching upstream graphics archive](https://github.com/$GITHUB_REPOSITORY/releases/download/$upstream_tag/graphics-retained-sources.tar.gz)
+          This release carries its graphics source index and build evidence.
           EOF
           python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/public \
             --public-prerelease --notes-file "$release_notes"

@@ -15,7 +15,7 @@ class DraftDiscovery(unittest.TestCase):
     def test_publication_only_promotes_verified_matching_draft(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary); (root/prepare.INDEX).write_bytes(b'index')
-            index={'tag':'graphics-sources-omarchy-test','profile':'omarchy'}
+            index={'tag':'graphics-sources-omarchy-test','profile':'omarchy','files':[]}
             pin={'tag':index['tag'],'manifest_sha256':prepare.sha(root/prepare.INDEX)}
             result=dict(pin,draft=True)
             with patch.object(prepare,'verify_bundle',return_value=index), \

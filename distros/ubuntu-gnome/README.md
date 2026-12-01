@@ -175,8 +175,9 @@ Ubuntu follows the [shared rootfs release procedure](../../components/SOURCE-DEL
 Both modes build or restore the same source-built graphics components, audit
 the image and save the private candidate. With `pre_release` enabled the
 workflow then verifies the source evidence archive against the installed
-component bytes, publishes or reuses the shared graphics sources, and publishes
-the same rootfs archive as a pre-release. If the evidence is missing or does
+component bytes and publishes or reuses a SHA-256-addressed upstream archive.
+The rootfs release carries its own graphics index, patches, build evidence
+and notices in its existing source assets. If the evidence is missing or does
 not match, the private candidate remains available. No local audit invocation
 is required.
 

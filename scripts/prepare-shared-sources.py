@@ -12,7 +12,7 @@ import time
 import component_registry as registry
 from operations_provenance import repositories
 from component_materials import sha
-from shared_sources import ROOT, REPOSITORY, INDEX, ARCHIVES, make_bundle, verify_bundle, download_index
+from shared_sources import ROOT, REPOSITORY, INDEX, make_bundle, verify_bundle, download_index
 
 
 def gh(*args):
@@ -87,7 +87,13 @@ def acquire(profile, directory, pin=None, *, reference=None):
 
 def publish_draft(bundle):
     index = verify_bundle(bundle)
-    tag = index['tag']
+    if any('recipe_member' in r for r in index['files']):
+        raise ValueError('Ubuntu inline source evidence is published with the rootfs')
+    names = [r['name'] for r in index['files']] + [INDEX]
+    return publish_assets(bundle, index['tag'], names, 'Shared graphics sources: '+index['profile'])
+
+
+def publish_assets(bundle, tag, names, title, *, reuse_published=False):
     matches = [r for r in releases() if r['tag_name']==tag]
     if len(matches)>1:
         raise ValueError('Duplicate shared source release')
@@ -99,12 +105,11 @@ def publish_draft(bundle):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'notes.txt';path.write_text(notes)
             gh('release','create',tag,'--repo',REPOSITORY,'--draft','--target',subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
-               '--title','Shared graphics sources: '+index['profile'],'--notes-file',path)
+               '--title',title,'--notes-file',path)
     release = find_release(tag)
     assets = {a['name']:a for a in release['assets']}
     if len(assets) != len(release['assets']):
         raise ValueError('Duplicate shared source release assets')
-    names = list(ARCHIVES)+[INDEX]
     if set(assets)-set(names):
         raise ValueError('Unexpected shared source release assets')
     # Preflight all existing assets before uploading; never overwrite public bytes.
@@ -114,6 +119,8 @@ def publish_draft(bundle):
             raise ValueError('Existing shared source asset differs: '+name)
     if not release['draft'] and set(assets)!=set(names):
         raise ValueError('Incomplete public shared source release; do not mutate')
+    if reuse_published and not release['draft']:
+        return release
     for name in names:
         if name not in assets:
             gh('release','upload',tag,bundle/name,'--repo',REPOSITORY)
@@ -130,6 +137,8 @@ def publish_draft(bundle):
                     f'repos/{REPOSITORY}/releases/assets/{assets[name]["id"]}'],stdout=stream,check=True)
             if sha(path)!=sha(bundle/name):
                 raise ValueError('Shared source read-back mismatch: '+name)
+    if INDEX not in names:
+        return release
     return dict(tag=tag,manifest_sha256=sha(bundle/INDEX),draft=release['draft'],
                 release_id=release['id'],url=release['html_url'])
 
@@ -140,6 +149,16 @@ def publish_public(bundle):
     repo = api('repos/' + REPOSITORY)
     if repo.get('full_name') != REPOSITORY or repo.get('private') is not False:
         raise ValueError('Public source publication requires the approved public repository')
+    for row in index['files']:
+        if 'release_tag' in row:
+            upstream = publish_assets(bundle, row['release_tag'], [row['name']],
+                                      'Shared upstream graphics archives: Ubuntu GNOME',
+                                      reuse_published=True)
+            if upstream['draft']:
+                gh('release', 'edit', row['release_tag'], '--repo', REPOSITORY,
+                   '--draft=false', '--prerelease', '--latest=false')
+    if any('recipe_member' in row for row in index['files']):
+        return dict(tag=index['tag'], manifest_sha256=sha(bundle/INDEX))
     result = publish_draft(bundle)
     if result['tag'] != index['tag'] or result['manifest_sha256'] != sha(bundle/INDEX):
         raise ValueError('Published source identity differs from verified bundle')

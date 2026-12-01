@@ -155,6 +155,29 @@ class SharedSources(unittest.TestCase):
         with patch.object(shared,'public_json',side_effect=[metadata,release]):
             with self.assertRaisesRegex(ValueError,'missing or changed'):shared.verify_public(pin,index)
 
+    def test_ubuntu_inline_evidence_verifies_only_the_shared_upstream_release(self):
+        _, index, _ = self.prepared()
+        index['profile'] = 'ubuntu-gnome'
+        for row in index['files'][:2]:
+            row['recipe_member'] = shared.inline_recipe_member(row['name'])
+        retained = index['files'][2]
+        retained['release_tag'] = shared.retained_tag(retained['sha256'])
+        unsigned = {k: v for k, v in index.items() if k not in ('tag', 'bundle_id')}
+        index['bundle_id'] = hashlib.sha256(shared.canonical(unsigned)).hexdigest()
+        index['tag'] = 'graphics-sources-ubuntu-gnome-' + index['bundle_id'][:20]
+        pin = dict(tag=index['tag'], manifest_sha256='0' * 64)
+        metadata = dict(full_name=shared.REPOSITORY, private=False)
+        asset = dict(name=retained['name'], state='uploaded', size=retained['size'],
+                     digest='sha256:' + retained['sha256'],
+                     browser_download_url=shared.asset_url(pin['tag'], retained))
+        release = dict(tag_name=retained['release_tag'], draft=False, assets=[asset])
+        with patch.object(shared, 'public_json', side_effect=[metadata, release]) as reader:
+            shared.verify_public(pin, index)
+        self.assertTrue(reader.call_args.args[0].endswith('/releases/tags/' + retained['release_tag']))
+        with patch.object(shared, 'public_json', side_effect=[metadata, dict(release, draft=True)]):
+            with self.assertRaisesRegex(ValueError, 'publicly accessible'):
+                shared.verify_public(pin, index)
+
     def test_public_download_falls_back_only_to_verified_anonymous_asset(self):
         bundle, index, pin = self.prepared()
         content = (bundle/shared.INDEX).read_bytes()

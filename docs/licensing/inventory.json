@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "31b8506904bca59e6926175d5129ebb2f3773ede",
+  "head": "d509f65ec743c30c9a3f55c2bc98a634d3789f74",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -215,7 +215,7 @@
     },
     {
       "path": ".github/workflows/wsx-ubuntu-native-rootfs.yml",
-      "sha256": "6693c8157770a915c4c82c51698e8e4c1ebf564ad99d8f6cdab15d6dd2944c56",
+      "sha256": "f6ddfbae3690d833b80a33f23065026b897ea19a77ccc21e128b96d9866624e2",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1604,7 +1604,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/README.md",
-      "sha256": "e594d7b60043fd409a30639ccaa6143a2efc5cb59c02819e4f2409b12ae365b8",
+      "sha256": "99d1c0554965ae8d61b29b1bc0116988db2b268baac6560778657c2a91553ab5",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1637,22 +1637,22 @@
           "text": "shared graphics sources, image recipe and corresponding license materials."
         },
         {
-          "line": 208,
+          "line": 209,
           "kind": "mention",
           "text": "`missing` lists paths that still lack verified source and license evidence."
         },
         {
-          "line": 215,
+          "line": 216,
           "kind": "mention",
           "text": "`licenses` lists. Each list entry has `path` relative to the receipt and"
         },
         {
-          "line": 223,
+          "line": 224,
           "kind": "mention",
           "text": "`outputs` map and the `sources` and `licenses` references above. In a manual"
         },
         {
-          "line": 234,
+          "line": 235,
           "kind": "mention",
           "text": "evidence; license review and authorization for public delivery remain separate."
         }
@@ -1763,6 +1763,7 @@
       "source_index": [],
       "first_local_commit": "41e5ff7e28330ecec88ba1b09bc39d0995c746ee",
       "local_change_commits": [
+        "d509f65ec743c30c9a3f55c2bc98a634d3789f74",
         "79ec62cfc78a5d922807f47a6e43cf3c30205044",
         "d272713e0c79ee50ebcbfc8960bf3bafc5ef697f",
         "3d96757b44ee64f13bd8db34cbe28a05cf58f683",
@@ -1836,8 +1837,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "d509f65ec743c30c9a3f55c2bc98a634d3789f74",
+      "local_change_commits": [
+        "d509f65ec743c30c9a3f55c2bc98a634d3789f74"
+      ],
       "observations": [
         {
           "line": 1,
@@ -1857,6 +1860,7 @@
       "source_index": [],
       "first_local_commit": "41e5ff7e28330ecec88ba1b09bc39d0995c746ee",
       "local_change_commits": [
+        "d509f65ec743c30c9a3f55c2bc98a634d3789f74",
         "79ec62cfc78a5d922807f47a6e43cf3c30205044",
         "d272713e0c79ee50ebcbfc8960bf3bafc5ef697f",
         "41e5ff7e28330ecec88ba1b09bc39d0995c746ee"
@@ -10555,7 +10559,7 @@
     },
     {
       "path": "scripts/finalize-ubuntu-prerelease.py",
-      "sha256": "eb52787a2b5d4cd19673e294480dd92e8219f6f9d33d9afdabad09f58971a12a",
+      "sha256": "ef1beb37000991a008d72f229f48e6f373632278ca78fc1c889d782b2e23399a",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10576,12 +10580,12 @@
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         },
         {
-          "line": 70,
+          "line": 74,
           "kind": "mention",
-          "text": "                                  ('licenses', 'graphics-notices.tar.gz')):"
+          "text": "        for reference in mapping['licenses']:"
         },
         {
-          "line": 110,
+          "line": 124,
           "kind": "mention",
           "text": "    tracked = subprocess.check_output(['git', 'ls-files', '-z', '--', 'LICENSE', 'LICENSE-MAP.md',"
         }
@@ -11130,7 +11134,7 @@
     },
     {
       "path": "scripts/prepare-shared-sources.py",
-      "sha256": "b9807852fa8c49ab901e298f4ab1f3e84bc8ae24c66b929a6d00c257fabb9092",
+      "sha256": "6549ebd9cadf45f105a814b28680dec34e53533a727c24bda79c83f63b76b98c",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11735,7 +11739,7 @@
     },
     {
       "path": "scripts/review-release-licenses.py",
-      "sha256": "9094bf8b1d1f749aeffe7e8ff39ee6ccaf5fa32727f7ce466d04fc865baa707a",
+      "sha256": "afeffeaca9ac4b93cd7c916b03f0064093747a1917c88aae2b03c7c5b4f075d4",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11789,102 +11793,102 @@
           "text": "                capture = (name.startswith('usr/share/licenses/') or"
         },
         {
-          "line": 137,
+          "line": 144,
           "kind": "mention",
           "text": "        with urlopen(Request(url,headers={'User-Agent':'WSX-license-review'}),timeout=120) as stream:"
         },
         {
-          "line": 178,
+          "line": 188,
           "kind": "mention",
           "text": "    materials=dict(notice_files=notices,license_review='evidence checked; legal conclusions remain scoped',"
         },
         {
-          "line": 192,
+          "line": 202,
           "kind": "mention",
           "text": "    names=('MODULE-LICENSES.json','MODULE-NOTICES.txt')"
         },
         {
-          "line": 200,
+          "line": 210,
           "kind": "mention",
           "text": "        image_policy={'LICENSE':'rootfs-recipe/LICENSE',"
         },
         {
-          "line": 201,
+          "line": 211,
           "kind": "mention",
           "text": "                      'LICENSE-MAP.md':'rootfs-recipe/LICENSE-MAP.md',"
         },
         {
-          "line": 202,
+          "line": 212,
           "kind": "mention",
           "text": "                      'OUTPUT-LICENSES.md':'rootfs-recipe/docs/licensing/OUTPUT-LICENSES.md',"
         },
         {
-          "line": 236,
+          "line": 246,
           "kind": "mention",
           "text": "    prefix = 'usr/share/licenses/wsx-components/'"
         },
         {
-          "line": 237,
+          "line": 247,
           "kind": "mention",
           "text": "    image_map = json.loads(texts[prefix+'IMAGE-LICENSES.json'])"
         },
         {
-          "line": 238,
+          "line": 248,
           "kind": "mention",
           "text": "    module_map = json.loads(texts[prefix+'MODULE-LICENSES.json'])"
         },
         {
-          "line": 239,
+          "line": 249,
           "kind": "mention",
           "text": "    require(image_map['module_map_sha256'] == hashes[prefix+'MODULE-LICENSES.json'],"
         },
         {
-          "line": 241,
+          "line": 251,
           "kind": "mention",
           "text": "    require(image_map['license_grant'] is True and module_map['license_grant'] is True,"
         },
         {
-          "line": 256,
+          "line": 266,
           "kind": "mention",
           "text": "    for row in evidence['installed_license_files']:"
         },
         {
-          "line": 267,
+          "line": 277,
           "kind": "mention",
           "text": "    packages = [dict(name=p['name'], version=p['version'], declared_licenses=p['declared_licenses'])"
         },
         {
-          "line": 273,
+          "line": 283,
           "kind": "mention",
           "text": "        mapped_image_files=len(image_map['files']), system_notice_entries=len(evidence['installed_license_files']),"
         },
         {
-          "line": 275,
+          "line": 285,
           "kind": "mention",
           "text": "        outputs=[dict(id=o['id'], treatment=o['license_treatment']) for o in module_map['outputs']],"
         },
         {
-          "line": 283,
+          "line": 293,
           "kind": "mention",
           "text": "        packages=packages, packages_without_license_declaration=[p for p in packages if not p['declared_licenses']],"
         },
         {
-          "line": 284,
+          "line": 294,
           "kind": "mention",
           "text": "        declared_legal_status={k:materials[k] for k in ('license_review','distribution_allowed','corresponding_source_complete')},"
         },
         {
-          "line": 286,
+          "line": 296,
           "kind": "mention",
           "text": "        limitations=['Package license declarations are evidence, not permission conclusions.',"
         },
         {
-          "line": 303,
+          "line": 313,
           "kind": "mention",
           "text": "        print('LICENSE_REVIEW_CHUNK ' + payload[offset:offset+2000])"
         },
         {
-          "line": 304,
+          "line": 314,
           "kind": "mention",
           "text": "    print('LICENSE_REVIEW_SHA256 ' + digest(args.report))"
         }
@@ -12081,7 +12085,7 @@
     },
     {
       "path": "scripts/shared_sources.py",
-      "sha256": "47e8af94c338b6e542c38d6eeed54f7dc1c2890cf22f94d9f0e8379223a5a428",
+      "sha256": "b154610d952080cb486a64baa3f19cc66676eaf33ee323cbf0d831f696ac837f",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12114,7 +12118,7 @@
           "text": "\"\"\"Project immutable component evidence into reusable, separately licensed sources.\"\"\""
         },
         {
-          "line": 27,
+          "line": 28,
           "kind": "mention",
           "text": "# compiled-source license review justifies reference-only delivery."
         }
@@ -12142,7 +12146,7 @@
     },
     {
       "path": "scripts/source_delivery.py",
-      "sha256": "143f25fd02ebbab512d638d895b7e75217293a76a6dd59cd7835b6a3ea6d6c54",
+      "sha256": "c4fecba9ead626871d7014a122769dc2883a3c4242f84630232682c22f13804b",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -13912,7 +13916,7 @@
     },
     {
       "path": "tests/test_shared_source_draft.py",
-      "sha256": "3c68e9dfe5a5bd173302a73b290f444a86435578422fdd287db485db459fd9ab",
+      "sha256": "bec199ee274e1aa884762c1f105787c843139a642fe9399f43910eb08acd3edb",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -13935,7 +13939,7 @@
     },
     {
       "path": "tests/test_shared_sources.py",
-      "sha256": "b59493cf44c0eb13aba3099d78587dd16690e572aff49aa6b89027cb9ce8f502",
+      "sha256": "68ffd092176c3544750835e265b9f4081052ee8c5a80c8eabe5376dd9c85155b",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -13973,12 +13977,12 @@
           "text": "            notice_files={'LICENSE':sha(self.material/'notices/LICENSE')})"
         },
         {
-          "line": 265,
+          "line": 288,
           "kind": "mention",
           "text": "        spec=importlib.util.spec_from_file_location('release_review',Path(__file__).resolve().parents[1]/'scripts/review-release-licenses.py')"
         },
         {
-          "line": 278,
+          "line": 301,
           "kind": "mention",
           "text": "            self.assertEqual(material['notice_files'],{'LICENSE':sha(self.material/'notices/LICENSE')})"
         }

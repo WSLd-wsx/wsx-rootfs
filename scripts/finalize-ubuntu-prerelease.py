@@ -61,15 +61,23 @@ def prepare_sources(audit, evidence_dir, bundle):
     archive_records = {name: {} for name in shared.ARCHIVES}
 
     def add(archive_name, path):
-        archive_records[archive_name][path.relative_to(evidence_dir).as_posix()] = path
+        files = archive_records[archive_name]
+        name = ('upstream/' + path.name if archive_name == shared.RETAINED
+                else path.relative_to(evidence_dir).as_posix())
+        previous = files.setdefault(name, path)
+        if previous != path and shared.sha(previous) != shared.sha(path):
+            raise ValueError('Conflicting upstream graphics source: ' + name)
 
     for mapping in audit['mappings']:
         build = Path(mapping['build_receipt'])
         add('graphics-changes.tar.gz', build)
-        for key, archive_name in (('sources', 'graphics-retained-sources.tar.gz'),
-                                  ('licenses', 'graphics-notices.tar.gz')):
-            for reference in mapping[key]:
-                add(archive_name, AUDIT['evidence_file'](build.parent, reference))
+        for reference in mapping['licenses']:
+            add('graphics-notices.tar.gz', AUDIT['evidence_file'](build.parent, reference))
+        for reference in mapping['sources']:
+            path = AUDIT['evidence_file'](build.parent, reference)
+            upstream = (path.name in ('mesa.archive', 'venus.archive')
+                        or re.fullmatch(r'mutter_[\w.+~-]+(?:\.dsc|\.(?:orig|debian)\.tar\.xz)', path.name))
+            add(shared.RETAINED if upstream else 'graphics-changes.tar.gz', path)
 
     records = []
     for archive_name, files in archive_records.items():
@@ -82,6 +90,12 @@ def prepare_sources(audit, evidence_dir, bundle):
                                                        path.stat().st_size, shared.sha(path)))
         records.append(dict(name=archive_name, sha256=shared.sha(target),
                             size=target.stat().st_size, entries=entries))
+        if archive_name == shared.RETAINED:
+            if not entries:
+                raise ValueError('Ubuntu upstream graphics sources are missing')
+            records[-1]['release_tag'] = shared.retained_tag(records[-1]['sha256'])
+        else:
+            records[-1]['recipe_member'] = shared.inline_recipe_member(archive_name)
     index = dict(schema_version=1, projection_version=shared.PROJECTION_VERSION,
                  profile=receipt['profile'], component_receipt=receipt,
                  source_receipt_sha256=hashlib.sha256(shared.canonical(receipt) + b'\n').hexdigest(),
@@ -119,6 +133,10 @@ def finalize(candidate, audit, evidence_dir, output, bundle, publish_sources):
         for name in sorted(set(tracked.decode().rstrip('\0').split('\0'))):
             path = ROOT / name
             entries.append(shared.add_bytes(recipe, 'rootfs-recipe/' + name, path.read_bytes()))
+        for row in json.loads((bundle / shared.INDEX).read_bytes())['files']:
+            if 'recipe_member' in row:
+                with (bundle / row['name']).open('rb') as stream:
+                    entries.append(shared.add_stream(recipe, row['recipe_member'], stream, row['size'], row['sha256']))
     source_index = bundle / shared.INDEX
     pin = dict(tag=json.loads(source_index.read_bytes())['tag'], manifest_sha256=shared.sha(source_index))
     delivery = dict(schema_version=2, shared_source=pin, recipe_entries=entries,

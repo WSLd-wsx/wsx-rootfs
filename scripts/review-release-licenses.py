@@ -125,7 +125,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def fetch_shared(pin, index, destination):
+def fetch_shared(pin, index, destination, recipe=None):
     """Fetch only verified public source assets; never require package credentials."""
     def metadata(url):
         # Authenticated metadata avoids shared-runner anonymous API rate limits.
@@ -133,14 +133,21 @@ def fetch_shared(pin, index, destination):
         return json.loads(subprocess.check_output(['gh','api',url],text=True))
     shared_sources.verify_public(pin,index,metadata_reader=metadata if os.environ.get('GH_TOKEN') else None)
     for row in index['files']:
-        url=f'https://github.com/{shared_sources.REPOSITORY}/releases/download/{pin["tag"]}/{row["name"]}'
+        if 'recipe_member' in row:
+            if recipe is None:
+                raise ValueError('Missing Ubuntu image recipe for inline source evidence')
+            with tarfile.open(recipe, 'r:gz') as archive:
+                with archive.extractfile(row['recipe_member']) as stream, (destination/row['name']).open('wb') as output:
+                    shutil.copyfileobj(stream,output)
+            continue
+        url=shared_sources.asset_url(pin['tag'],row)
         with urlopen(Request(url,headers={'User-Agent':'WSX-license-review'}),timeout=120) as stream:
             with (destination/row['name']).open('wb') as output:
                 shutil.copyfileobj(stream,output)
 
 
 def check_profile_sources(index, manifest):
-    profiles={'WSX-omarchy':'omarchy','WSX-cachyos-plasma':'cachyos-plasma'}
+    profiles={'WSX-omarchy':'omarchy','WSX-cachyos-plasma':'cachyos-plasma','WSX-ubuntu':'ubuntu-gnome'}
     require(index['profile']==profiles.get(manifest['distribution_id']), 'Image/shared source profile mismatch')
     if index['profile']!='cachyos-plasma':
         return
@@ -170,7 +177,10 @@ def source_evidence(directory, source, manifest):
     with tempfile.TemporaryDirectory(prefix='wsx-shared-review-') as temporary:
         bundle=Path(temporary)
         shutil.copy2(directory/'graphics-sources.json',bundle/shared_sources.INDEX)
-        fetch_shared(pin,index,bundle)
+        if any('recipe_member' in row for row in index['files']):
+            fetch_shared(pin,index,bundle,directory/'image-recipe.tar.gz')
+        else:
+            fetch_shared(pin,index,bundle)
         shared_sources.verify_bundle(bundle)
     hashes={r['path']:r['sha256'] for f in index['files'] for r in f['entries']}
     hashes.update({r['path']:r['sha256'] for r in delivery['recipe_entries']})
@@ -180,7 +190,7 @@ def source_evidence(directory, source, manifest):
     return materials,hashes,dict(schema_version=2,tag=pin['tag'],index_sha256=pin['manifest_sha256'],
         shared_archive_bytes=sum(f['size'] for f in index['files']),public_source_assets_verified=True,
         component_receipt_sha256=index['source_receipt_sha256'],
-        components={c:dict(delivery=v['delivery'],url=v.get('url'),sha256=v.get('sha256')) for c,v in index['upstream'].items()})
+        components={c:dict(delivery=v['delivery'],url=v.get('url'),sha256=v.get('sha256')) for c,v in index.get('upstream',{}).items()})
 
 
 def expected_image_notices(directory, source, original):

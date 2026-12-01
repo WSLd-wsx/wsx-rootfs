@@ -20,13 +20,26 @@ from source_support import component_pins, PROFILE_COMPONENTS
 REPOSITORY = 'WSLd-wsx/wsx-rootfs'
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = 'graphics-sources.json'
-ARCHIVES = ('graphics-notices.tar.gz', 'graphics-changes.tar.gz', 'graphics-retained-sources.tar.gz')
+RETAINED = 'graphics-retained-sources.tar.gz'
+ARCHIVES = ('graphics-notices.tar.gz', 'graphics-changes.tar.gz', RETAINED)
 PROFILES = PROFILE_COMPONENTS
 REFERENCE_ONLY = {'aquamarine', 'hyprland', 'udis86', 'glaze'}
 # Mesa has mixed per-file terms. Keep its pinned archives until a narrower
 # compiled-source license review justifies reference-only delivery.
 RETAIN_ARCHIVE = {'mesa', 'venus', 'kwin'}
 PROJECTION_VERSION = 1
+
+
+def retained_tag(digest):
+    return 'graphics-upstream-ubuntu-gnome-' + digest
+
+
+def asset_url(tag, record):
+    return f'https://github.com/{REPOSITORY}/releases/download/{record.get("release_tag", tag)}/{record["name"]}'
+
+
+def inline_recipe_member(name):
+    return 'rootfs-recipe/graphics-evidence/' + name
 
 
 def canonical(document):
@@ -106,6 +119,15 @@ def validate_index(index, receipt=None):
     for f in index['files']:
         if not re.fullmatch(r'[0-9a-f]{64}', f.get('sha256', '')) or type(f.get('size')) is not int or f['size'] <= 0:
             raise ValueError('Invalid shared source asset digest/size')
+        if 'release_tag' in f and (index['profile'] != 'ubuntu-gnome' or f['name'] != RETAINED
+                                   or f['release_tag'] != retained_tag(f['sha256'])):
+            raise ValueError('Invalid shared upstream archive location')
+    if any('recipe_member' in f or 'release_tag' in f for f in index['files']):
+        if (index['profile'] != 'ubuntu-gnome'
+                or any(f.get('recipe_member') != inline_recipe_member(f['name']) or 'release_tag' in f
+                       for f in index['files'][:2])
+                or 'recipe_member' in index['files'][2] or 'release_tag' not in index['files'][2]):
+            raise ValueError('Invalid Ubuntu inline graphics evidence layout')
     if receipt is not None and (receipt.get('profile') != index['profile'] or receipt != index.get('component_receipt')):
         raise ValueError('Shared source does not match the exact component receipt')
     return index
@@ -260,19 +282,25 @@ def _verify_release(pin, index, read_metadata, private):
     if pin['tag'] != index['tag']:
         raise ValueError('Shared source release differs from pinned index')
     repo = read_metadata('https://api.github.com/repos/'+REPOSITORY)
-    release = read_metadata('https://api.github.com/repos/'+REPOSITORY+'/releases/tags/'+pin['tag'])
+    inline = any('recipe_member' in f for f in index['files'])
+    if inline and private:
+        raise ValueError('Inline graphics evidence requires public source delivery')
+    records = [f for f in index['files'] if 'recipe_member' not in f]
+    if not inline:
+        records.append(dict(name=INDEX, sha256=pin['manifest_sha256']))
+    release_tag = records[0].get('release_tag', pin['tag'])
+    release = read_metadata('https://api.github.com/repos/'+REPOSITORY+'/releases/tags/'+release_tag)
     if repo.get('full_name') != REPOSITORY or repo.get('private') is not private or release.get('draft') is not False:
         raise ValueError('Shared source must be publicly accessible' if not private else 'Shared source must be an accessible private release')
-    if release.get('tag_name') != pin['tag']:
+    if release.get('tag_name') != release_tag:
         raise ValueError('Shared source release identity mismatch')
     asset_list = release.get('assets', [])
     assets = {a['name']:a for a in asset_list}
     if len(assets) != len(asset_list):
         raise ValueError('Duplicate shared source asset names')
-    records = list(index['files']) + [dict(name=INDEX, sha256=pin['manifest_sha256'])]
     for record in records:
         asset = assets.get(record['name'], {})
-        url = f'https://github.com/{REPOSITORY}/releases/download/{pin["tag"]}/{record["name"]}'
+        url = asset_url(pin['tag'], record)
         if (asset.get('browser_download_url') != url or asset.get('state') != 'uploaded'
                 or asset.get('digest') != 'sha256:'+record['sha256']
                 or ('size' in record and asset.get('size') != record['size'])):
@@ -292,11 +320,11 @@ def verify_public(pin, index, metadata_reader=None):
                 or not os.environ.get('GH_TOKEN')):
             raise
         release = _verify_release(pin, index, private_json, False)
-        names = {entry['name'] for entry in index['files']} | {INDEX}
-        for asset in release['assets']:
-            if asset['name'] not in names:
-                continue
-            request = Request(asset['browser_download_url'],
+        records = [f for f in index['files'] if 'recipe_member' not in f]
+        if len(records) == len(index['files']):
+            records.append({'name': INDEX})
+        for record in records:
+            request = Request(asset_url(pin['tag'], record),
                               headers={'User-Agent':'WSX-source-delivery/2'}, method='HEAD')
             public_read(request, 1)
         return release

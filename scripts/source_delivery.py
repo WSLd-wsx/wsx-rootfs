@@ -253,6 +253,11 @@ def required_shared_assets(directory, sources):
     records = {r['path']:r for r in delivery.get('recipe_entries',[])}
     if not records or len(records) != len(delivery['recipe_entries']):
         raise ValueError('Missing or duplicate image recipe inventory')
+    for row in index['files']:
+        if 'recipe_member' in row:
+            member = records.get(row['recipe_member'], {})
+            if member.get('sha256') != row['sha256'] or member.get('size') != row['size']:
+                raise ValueError('Inline graphics evidence differs from the shared source index')
     seen = set()
     with tarfile.open(directory/'image-recipe.tar.gz','r:gz') as archive:
         for member in archive:
