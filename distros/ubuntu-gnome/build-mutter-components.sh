@@ -55,6 +55,8 @@ mount -t proc -o nosuid,nodev,noexec proc "$root/proc"
 
 dpkg-source --no-check -x "$inputs/mutter_50.1-0ubuntu2.5.dsc" "$work/upstream"
 bash "$recipe/prepare-source.sh" "$work/upstream" "$root/tmp/wsx-mutter"
+patch --batch --forward --fuzz=0 -d "$root/tmp/wsx-mutter" -p1 \
+    < "$repository/distros/ubuntu-gnome/mutter-dmabuf-feedback.patch"
 rm -f -- "$root/etc/resolv.conf"
 cp -L /etc/resolv.conf "$root/etc/resolv.conf"
 printf '#!/bin/sh\nexit 101\n' > "$root/usr/sbin/policy-rc.d"
@@ -99,7 +101,7 @@ mkdir "$output/sources" "$output/licenses"
 cp "$inputs/mutter_50.1-0ubuntu2.5.dsc" "$inputs/mutter_50.1.orig.tar.xz" \
     "$inputs/mutter_50.1-0ubuntu2.5.debian.tar.xz" "$output/build-packages.tsv" \
     "$repository/distros/ubuntu-gnome/"{build-mutter-components,compiler-cache}.sh \
-    "$repository/distros/ubuntu-gnome/native-session.patch" "$recipe"/{mutter-display,native-session}.py \
+    "$repository/distros/ubuntu-gnome/"{native-session,mutter-dmabuf-feedback}.patch "$recipe"/{mutter-display,native-session}.py \
     "$output/sources/"
 tar -C "$recipe" -czf "$output/sources/mutter-patches.tar.gz" \
     prepare-source.sh opaque-framebuffer.patch opaque-wayland.patch opaque-alpha.patch xwayland-display.patch

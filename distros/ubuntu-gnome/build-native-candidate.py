@@ -146,10 +146,15 @@ def main():
             if graphics:
                 shutil.rmtree(runtime / name)
                 shutil.copytree(graphics[name], runtime / name, symlinks=True)
+        system_drirc = root / 'usr/share/drirc.d'
+        system_drirc.mkdir(parents=True, exist_ok=True)
+        device_policy = system_drirc / '98-wsx-virtio-zink.conf'
+        shutil.copyfile(HERE / 'virtio-zink.drirc', device_policy)
+        device_policy.chmod(0o644)
         # The shipped Mesa accepts one DRIRC_CONFIGDIR directory.
         drirc_dir = root / 'etc/wsx/drirc.d'
         drirc_dir.mkdir(parents=True, exist_ok=True)
-        for directory in (root / 'usr/share/drirc.d', runtime / 'mesa/share/drirc.d'):
+        for directory in (system_drirc, runtime / 'mesa/share/drirc.d'):
             for config in sorted(directory.glob('*.conf')):
                 shutil.copyfile(config, drirc_dir / config.name)
         drirc = drirc_dir / '99-wsx-legacy-glsl.conf'

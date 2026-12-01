@@ -1,0 +1,37 @@
+--- a/src/wayland/meta-wayland-dma-buf.c
++++ b/src/wayland/meta-wayland-dma-buf.c
+@@ -1718,6 +1718,14 @@
+   MetaContext *context = dma_buf_manager->compositor->context;
+   MetaBackend *backend = meta_context_get_backend (context);
+   MetaEgl *egl = meta_backend_get_egl (backend);
++  /* The WSX device shares standard buffers through explicit modifiers.
++   * Its opaque descriptor is negotiated on a separate protocol.
++   */
++  gboolean explicit_modifiers_only =
++    dma_buf_manager->main_device_id &&
++    g_strcmp0 (g_getenv ("WSX_OPAQUE_COMPOSITOR"), "1") == 0 &&
++    meta_egl_has_extensions (egl, egl_display, NULL,
++                             "EGL_WSX_opaque_image", NULL);
+   EGLint num_modifiers;
+   g_autofree EGLuint64KHR *modifiers = NULL;
+   g_autoptr (GError) error = NULL;
+@@ -1748,6 +1756,9 @@
+
+   for (i = 0; i < num_modifiers; i++)
+     {
++      if (explicit_modifiers_only && modifiers[i] == DRM_FORMAT_MOD_INVALID)
++        continue;
++
+       format = (MetaWaylandDmaBufFormat) {
+         .drm_format = drm_format,
+         .drm_modifier = modifiers[i],
+@@ -1757,6 +1768,9 @@
+     }
+
+ add_fallback:
++  if (explicit_modifiers_only)
++    return;
++
+   format = (MetaWaylandDmaBufFormat) {
+     .drm_format = drm_format,
+     .drm_modifier = DRM_FORMAT_MOD_INVALID,

@@ -88,11 +88,11 @@ input release. Rebuilding the base is independent of assembling that candidate.
 The manual **Build WSX Ubuntu 26.04.1 rootfs** workflow reuses the
 accepted Ubuntu 26.04.1 base and native r3 seed assets. It uses this repository's
 packager, shared Guest bootstrap, and archive verification. It obtains the
-pinned Ubuntu session and display helpers and accepts only the reviewed
-Mutter, Cogl, and Venus overlay bytes recorded in
-`runtime-overlay-sha256.json`. The overlays are installed in the private
-Guest runtime before the component manifests and rootfs digest are finalized.
-The default mode stores the candidate in the private input repository.
+pinned Ubuntu session and display helpers and compiles Mutter, Cogl and
+the selected Mesa and Venus variants using their pinned source inputs.
+It verifies the checksummed component outputs and installs them before
+finalizing the Guest profile and rootfs digest. The default mode stores
+the candidate in the private input repository.
 
 Configure `WSX_UBUNTU_NATIVE_INPUT_REPOSITORY` with the private input repository
 and supply a token with access to read its source and input release and write
@@ -102,10 +102,14 @@ visibility before fetching source and before uploading output. The GNOME
 session publishes the verified Vulkan ICD with Wayland and Xwayland support
 in `VK_DRIVER_FILES` and the Wayland-only ICD in
 `WSX_WAYLAND_VK_DRIVER_FILES`. GNOME, the user service manager, and D-Bus
-activation receive the WSX graphics environment. The service manager and D-Bus
-receive the Mesa client libraries without adding the private Mutter libraries
-to their search path. When the Community Host provides an audio relay, GNOME
-and activated apps receive its session-specific PulseAudio settings.
+activation receive the WSX graphics environment and the Wayland session type.
+The service manager and D-Bus receive the Mesa client libraries without adding
+the private Mutter libraries to their search path. The Mesa DRI configuration
+selects Zink for the Virtio GPU at the device level. On the WSX opaque consumer
+path, Mutter advertises explicit layouts for standard Wayland DMA-BUF clients
+and negotiates opaque buffers separately. When the Community Host provides an
+audio relay, GNOME and activated apps receive its session-specific PulseAudio
+settings.
 
 The native Ubuntu recipe shares the WSL boot policy with Omarchy and CachyOS.
 It disables WSLg for this registration with `[general] guiApplications=false`,

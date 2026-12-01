@@ -31,7 +31,7 @@
 -        if args.xwayland:
 +        if args.xwayland or xwayland_icd.is_file():
              env["WSX_MUTTER_XWAYLAND"] = "1"
-+            exported = ["VK_DRIVER_FILES", "WSX_VENUS_DIRECT_WSI", "WSX_VENUS_OPAQUE_IMPORT"]
++            exported = ["XDG_SESSION_TYPE", "VK_DRIVER_FILES", "WSX_VENUS_DIRECT_WSI", "WSX_VENUS_OPAQUE_IMPORT"]
 +            client_env = env
 +            if xwayland_icd.is_file():
 +                if not wayland_icd.is_file():
@@ -44,7 +44,7 @@
 +                exported.extend((
 +                    "WSX_WAYLAND_VK_DRIVER_FILES", "LIBGL_DRIVERS_PATH",
 +                    "__EGL_VENDOR_LIBRARY_FILENAMES", "__GLX_VENDOR_LIBRARY_NAME",
-+                    "MESA_LOADER_DRIVER_OVERRIDE", "GALLIUM_DRIVER", "LD_LIBRARY_PATH",
++                    "LD_LIBRARY_PATH",
 +                    "DRIRC_CONFIGDIR",
 +                ))
 +            exported.extend(key for key in audio_keys if key in env)
