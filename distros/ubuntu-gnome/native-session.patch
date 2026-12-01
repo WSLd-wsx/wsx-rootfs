@@ -15,7 +15,7 @@
      return {
          "LD_LIBRARY_PATH": ":".join(map(str, (mutter, mutter / "mutter-18", mesa / "lib"))),
          "LIBGL_DRIVERS_PATH": str(mesa / "lib/dri"),
-@@ -195,17 +195,37 @@
+@@ -195,17 +195,39 @@
              print(f"WSX opaque producer and consumer available on {args.card}")
              return
          env.update(login_environment())
@@ -38,12 +38,14 @@
 +                    raise ValueError("The Ubuntu native Wayland Vulkan ICD is missing")
 +                env["VK_DRIVER_FILES"] = str(xwayland_icd)
 +                env["WSX_WAYLAND_VK_DRIVER_FILES"] = str(wayland_icd)
++                env["DRIRC_CONFIGDIR"] = "/etc/wsx/drirc.d"
 +                # Desktop clients need Mesa, but not Mutter's private libraries.
 +                client_env = dict(env, LD_LIBRARY_PATH=str(variants.parent.parent / "mesa/lib"))
 +                exported.extend((
 +                    "WSX_WAYLAND_VK_DRIVER_FILES", "LIBGL_DRIVERS_PATH",
 +                    "__EGL_VENDOR_LIBRARY_FILENAMES", "__GLX_VENDOR_LIBRARY_NAME",
 +                    "MESA_LOADER_DRIVER_OVERRIDE", "GALLIUM_DRIVER", "LD_LIBRARY_PATH",
++                    "DRIRC_CONFIGDIR",
 +                ))
 +            exported.extend(key for key in audio_keys if key in env)
              # D-Bus and desktop launchers may start applications through the

@@ -1,0 +1,8 @@
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<driconf>
+  <device>
+    <application name="WSX legacy GLSL compatibility">
+      <option name="allow_glsl_extension_directive_midshader" value="true" />
+    </application>
+  </device>
+</driconf>

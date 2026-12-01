@@ -146,6 +146,15 @@ def main():
             if graphics:
                 shutil.rmtree(runtime / name)
                 shutil.copytree(graphics[name], runtime / name, symlinks=True)
+        # The shipped Mesa accepts one DRIRC_CONFIGDIR directory.
+        drirc_dir = root / 'etc/wsx/drirc.d'
+        drirc_dir.mkdir(parents=True, exist_ok=True)
+        for directory in (root / 'usr/share/drirc.d', runtime / 'mesa/share/drirc.d'):
+            for config in sorted(directory.glob('*.conf')):
+                shutil.copyfile(config, drirc_dir / config.name)
+        drirc = drirc_dir / '99-wsx-legacy-glsl.conf'
+        shutil.copyfile(HERE / 'legacy-glsl.drirc', drirc)
+        drirc.chmod(0o644)
         consumer_root = runtime / 'mutter-opaque'
         patched_files = {
             'libmutter-xwayland.so': 'lib/libmutter-18.so.0.0.0',
