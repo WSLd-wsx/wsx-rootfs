@@ -73,12 +73,19 @@ jobs:
           tar -xf out/inputs/ubuntu-base.tar -C out/base
           tar -xf out/inputs/ubuntu-r3-seed.tar -C out/seed
           rm -- out/inputs/ubuntu-base.tar out/inputs/ubuntu-r3-seed.tar
+      - name: Restore Ubuntu compiler cache
+        id: compiler-cache
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4
+        with:
+          path: out/compiler-cache
+          key: ubuntu-26.04.1-x86_64-ccache-c6d4dbf1-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ubuntu-26.04.1-x86_64-ccache-c6d4dbf1-v1-
       - name: Restore Ubuntu Mutter build cache
         id: mutter-cache
         uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4
         with:
           path: out/mutter-components
-          key: ubuntu-26.04.1-mutter-x86_64-${{ env.PROTOTYPE_COMMIT }}-${{ hashFiles('distros/ubuntu-gnome/build-mutter-components.sh', 'distros/ubuntu-gnome/native-session.patch', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'guest/input.c', 'vendor/rvgpu/include/**') }}
+          key: ubuntu-26.04.1-mutter-x86_64-${{ env.PROTOTYPE_COMMIT }}-${{ hashFiles('distros/ubuntu-gnome/build-mutter-components.sh', 'distros/ubuntu-gnome/compiler-cache.sh', 'distros/ubuntu-gnome/native-session.patch', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'guest/input.c', 'vendor/rvgpu/include/**') }}
       - name: Build Mutter, Cogl and the Guest input receiver
         if: ${{ steps.mutter-cache.outputs.cache-hit != 'true' }}
         run: |
@@ -104,7 +111,10 @@ jobs:
               exit 1
             fi
           done
-          sudo bash distros/ubuntu-gnome/build-mutter-components.sh \
+          mkdir -p out/compiler-cache
+          touch out/compiler-cache.used
+          sudo env WSX_UBUNTU_CCACHE_DIR="$PWD/out/compiler-cache" \
+            bash distros/ubuntu-gnome/build-mutter-components.sh \
             out/base/WSX-Ubuntu-26.04.1-desktop.wsl out/mutter-source prototype-input out/mutter-components
       - name: Verify cached Ubuntu desktop components
         run: (cd out/mutter-components && sha256sum --check --strict SHA256SUMS)
@@ -121,26 +131,44 @@ jobs:
         uses: ./.github/actions/build-ubuntu-rendering-target
         with:
           component: mesa
-          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
+          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'distros/ubuntu-gnome/compiler-cache.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
       - name: Build or restore Ubuntu venus
         uses: ./.github/actions/build-ubuntu-rendering-target
         with:
           component: venus
-          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
+          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'distros/ubuntu-gnome/compiler-cache.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
       - name: Build or restore Ubuntu venus-wayland
         uses: ./.github/actions/build-ubuntu-rendering-target
         with:
           component: venus-wayland
-          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
+          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'distros/ubuntu-gnome/compiler-cache.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
       - name: Build or restore Ubuntu venus-xwayland
         uses: ./.github/actions/build-ubuntu-rendering-target
         with:
           component: venus-xwayland
-          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
-      - name: Clean compiler source downloads
+          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'distros/ubuntu-gnome/compiler-cache.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}
+      - name: Prepare Ubuntu compiler cache for export
+        if: ${{ !cancelled() }}
+        id: compiler-export
+        run: |
+          set -euo pipefail
+          if [[ -f out/compiler-cache.used && -d out/compiler-cache ]] &&
+             [[ $(sudo du -sk out/compiler-cache | cut -f1) -gt 4 ]]; then
+            sudo chown -R "$(id -u):$(id -g)" -- out/compiler-cache
+            du -sh out/compiler-cache >> "$GITHUB_STEP_SUMMARY"
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save Ubuntu compiler cache
+        if: ${{ !cancelled() && steps.compiler-export.outputs.ready == 'true' }}
+        uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809 # v4
+        with:
+          path: out/compiler-cache
+          key: ${{ steps.compiler-cache.outputs.cache-primary-key }}
+      - name: Clean compiler cache and source downloads
         if: ${{ always() }}
         run: |
-          rm -rf -- out/rendering-source
+          sudo rm -rf -- out/compiler-cache
+          rm -rf -- out/rendering-source out/compiler-cache.used
           df -h . "$RUNNER_TEMP"
       - name: Assemble and verify native candidate
         env:

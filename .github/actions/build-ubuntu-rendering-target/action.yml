@@ -38,7 +38,10 @@ runs:
         fi
         printf '%s  %s\n' "$hash" "$file" | sha256sum --check --strict
         df -h . "$RUNNER_TEMP"
-        sudo bash distros/ubuntu-gnome/build-mesa-components.sh \
+        mkdir -p out/compiler-cache
+        touch out/compiler-cache.used
+        sudo env WSX_UBUNTU_CCACHE_DIR="$PWD/out/compiler-cache" \
+          bash distros/ubuntu-gnome/build-mesa-components.sh \
           out/base/WSX-Ubuntu-26.04.1-desktop.wsl "$file" \
           "$COMPONENT" "out/rendering-components/$COMPONENT"
     - name: Verify component output

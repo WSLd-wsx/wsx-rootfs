@@ -36,7 +36,7 @@ SUMS
 work=$(mktemp -d)
 root="$work/root"
 cleanup() {
-    for path in "$root/proc" "$root/dev"; do
+    for path in "$root/var/cache/wsx-ccache" "$root/proc" "$root/dev"; do
         if mountpoint -q "$path"; then umount "$path" || return; fi
     done
     rm -rf -- "$work"
@@ -62,13 +62,10 @@ chmod 755 "$root/usr/sbin/policy-rc.d"
 sed -i -E 's@http://(archive|security)\.ubuntu\.com/ubuntu/?@https://archive.ubuntu.com/ubuntu@g' \
     "$root/etc/apt/sources.list.d/ubuntu.sources"
 
-guest() {
-    env PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LC_ALL=C DEBIAN_FRONTEND=noninteractive \
-        chroot "$root" "$@"
-}
+source "$repository/distros/ubuntu-gnome/compiler-cache.sh"
 
 guest apt-get -o Acquire::Languages=none -o APT::Update::Error-Mode=any update
-guest apt-get -y --no-install-recommends install build-essential
+guest apt-get -y --no-install-recommends install build-essential "${compiler_cache_packages[@]}"
 mkdir "$root/tmp/wsx-input"
 install -m 0644 "$repository/guest/input.c" "$root/tmp/wsx-input/input.c"
 cp -a "$repository/vendor/rvgpu/include" "$root/tmp/wsx-input/include"
@@ -87,6 +84,7 @@ guest bash -eu -c '
     objcopy --strip-unneeded "$build/src/libmutter-18.so.0.0.0" /tmp/libmutter-xwayland.so
     objcopy --strip-unneeded "$build/cogl/cogl/libmutter-cogl-18.so.0.0.0" /tmp/libmutter-cogl-alpha.so
 '
+if (( ${#compiler_cache_packages[@]} )); then guest ccache --show-stats; fi
 
 grep -aq wsx_opaque_buffer_manager_v1 "$root/tmp/libmutter-xwayland.so"
 mkdir -- "$output"
@@ -100,7 +98,7 @@ guest dpkg-query -W -f='${binary:Package}\t${Version}\n' > "$output/build-packag
 mkdir "$output/sources" "$output/licenses"
 cp "$inputs/mutter_50.1-0ubuntu2.5.dsc" "$inputs/mutter_50.1.orig.tar.xz" \
     "$inputs/mutter_50.1-0ubuntu2.5.debian.tar.xz" "$output/build-packages.tsv" \
-    "$repository/distros/ubuntu-gnome/build-mutter-components.sh" \
+    "$repository/distros/ubuntu-gnome/"{build-mutter-components,compiler-cache}.sh \
     "$repository/distros/ubuntu-gnome/native-session.patch" "$recipe"/{mutter-display,native-session}.py \
     "$output/sources/"
 tar -C "$recipe" -czf "$output/sources/mutter-patches.tar.gz" \
