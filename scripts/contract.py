@@ -35,6 +35,14 @@ def identity(inputs):
                                      ensure_ascii=True).encode()).hexdigest()
 
 
+def ubuntu_system_graphics(manifest):
+    return (manifest.get('distribution_id') == 'WSX-ubuntu'
+            and manifest.get('graphics_stack') == 'ubuntu-system'
+            and 'source_delivery_schema' not in manifest
+            and manifest.get('desktop_compatibility', {}).get('guest_bootstrap_major') == 2
+            and 'graphics.linear-only-v1' in manifest['desktop_compatibility'].get('required_capabilities', []))
+
+
 def validate(manifest):
     asset_names(manifest)  # Reject unknown source-delivery versions.
     if type(manifest['schema_version']) is not int or manifest['schema_version'] != 1:

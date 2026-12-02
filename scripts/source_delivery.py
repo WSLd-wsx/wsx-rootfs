@@ -278,11 +278,39 @@ def required_shared_assets(directory, sources):
     return list(SHARED_SOURCE_ASSETS)
 
 
+def ubuntu_source_links(commit):
+    return {
+        'wsx_recipe': f'https://github.com/WSLd-wsx/wsx-rootfs/tree/{commit}',
+        'canonical_release': 'https://releases.ubuntu.com/26.04/',
+        'gnome-shell': 'https://launchpad.net/ubuntu/+source/gnome-shell',
+        'mutter': 'https://launchpad.net/ubuntu/+source/mutter',
+        'mesa': 'https://launchpad.net/ubuntu/+source/mesa',
+        'xwayland': 'https://launchpad.net/ubuntu/+source/xwayland',
+    }
+
+
 def check_public_source_delivery(directory, sources):
+    from contract import ubuntu_system_graphics
+    manifest = json.loads((directory/'manifest.json').read_text())
+    if ubuntu_system_graphics(manifest):
+        inputs = sources.get('build_inputs', {})
+        packages = sources.get('rootfs_packages', {})
+        contract = manifest['desktop_compatibility']
+        if (sources.get('source_links') != ubuntu_source_links(manifest['build_commit'])
+                or inputs.get('build_commit') != manifest['build_commit']
+                or inputs.get('build_identity') != manifest['build_identity']
+                or inputs.get('guest_profile_sha256') != contract['guest_profile_sha256']
+                or inputs.get('runtime_receipt_sha256') != contract['runtime_receipt_sha256']
+                or {row['name'] for row in manifest['graphics_components']} !=
+                   {'gnome-shell', 'libmutter-18-0', 'mesa-vulkan-drivers', 'xwayland'}
+                or any(row['version'] != packages.get(row['name'] + ':amd64', packages.get(row['name']))
+                       or row['inputs_sha256'] != inputs.get('package_inventory_sha256')
+                       for row in manifest['graphics_components'])):
+            raise ValueError('Ubuntu system graphics sources differ from the image contract')
+        return
     delivery = sources.get('component_source_delivery',{})
     if delivery.get('schema_version') == 2:
         required_shared_assets(directory, sources)
-        manifest = json.loads((directory/'manifest.json').read_text())
         if manifest['distribution_id'] == 'WSX-ubuntu':
             receipt = sources['component_source']
             if (receipt.get('profile') != 'ubuntu-gnome'

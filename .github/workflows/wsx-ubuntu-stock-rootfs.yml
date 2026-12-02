@@ -6,10 +6,17 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ubuntu-native-rootfs-manual
+  cancel-in-progress: false
+
 jobs:
   build:
+    if: ${{ github.repository == 'WSLd-wsx/wsx-rootfs' && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -18,9 +25,16 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/check-provenance.py
+          python3 scripts/audit-licenses.py --check
+          python3 scripts/audit-license-modules.py
           bash scripts/prepare-runner.sh
           sudo apt-get update
-          sudo apt-get install -y acl
+          sudo apt-get install -y acl zstd
+      - name: Select next Ubuntu 26.04.1 revision
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/select-ubuntu-build.py
       - name: Download Ubuntu 26.04.1 inputs
         run: |
           set -euo pipefail
@@ -42,3 +56,34 @@ jobs:
           path: out/stock/
           if-no-files-found: error
           compression-level: 0
+      - name: Publish the verified WSX prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WSX_REVISION: ${{ steps.version.outputs.revision }}
+        run: |
+          set -euo pipefail
+          contract=$(python3 -c 'import json; print(json.load(open("components/desktop-runtime/contract.json"))["runtime_receipt_sha256"])')
+          python3 scripts/bundle-ubuntu-system-graphics.py out/stock out/release "$WSX_REVISION" "$contract" --public
+          tag="WSX-ubuntu-26.04.1-r$WSX_REVISION"
+          notes="$RUNNER_TEMP/ubuntu-release-notes.md"
+          cat > "$notes" <<EOF
+          Ubuntu 26.04.1 GNOME with Ubuntu's graphics packages. Requires a WSX Community Edition build with the stock graphics Mutter Guest adapter and staging-copy Host runtime.
+
+          ## Install on Windows
+
+          \`\`\`powershell
+          .\wsx.exe --install --pre-release $tag
+          \`\`\`
+
+          ## Validate before promotion
+
+          - [ ] Install this tag and complete account setup.
+          - [ ] Verify GNOME first frame, keyboard, pointer, and clean shutdown.
+          - [ ] Verify hardware-accelerated Vulkan in a Wayland app and an Xwayland app.
+
+          After validation, run [Promote verified rootfs prerelease](https://github.com/$GITHUB_REPOSITORY/actions/workflows/promote-rootfs.yml) with \`$tag\` and \`authorize_promotion\` selected.
+
+          [Build and offline audit](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [WSX source and recipe](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA) · [Ubuntu upstream release](https://releases.ubuntu.com/26.04/)
+          EOF
+          python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/release --public-prerelease --notes-file "$notes"
+          cat "$notes" >> "$GITHUB_STEP_SUMMARY"

@@ -9,8 +9,10 @@ registers as `WSX-Ubuntu-26.04.1`.
 
 ## Rebuild and validate the base
 
-Run **Build WSX Ubuntu 26.04.1 rootfs** in GitHub Actions to
-download the audited image and its package inventory from the
+Run **Build WSX Ubuntu 26.04.1 rootfs** on GitHub Actions on `main` to publish the next `WSX-ubuntu-26.04.1-rN`
+pre-release. Install it with `wsx.exe --install --pre-release WSX-ubuntu-26.04.1-rN`
+using the paired Community Edition Host and Core. The workflow also retains the
+audited WSL image and its package inventory in the
 `ubuntu-26.04.1-stock-graphics-amd64` artifact. The image includes the WSX
 Guest bootstrap and the shared WSX boot policy. The versioned Mutter Guest
 adapter supplies the input receiver.
@@ -96,7 +98,7 @@ behavior depends on the WSL kernel and desktop session.
 | Package build | Pinned Arch builder and signed packages | Isolated Ubuntu chroot and signed APT packages |
 | Guest and graphics components | Profile-specific reuse and compatibility pins | Ubuntu graphics packages and a separate Mutter adapter |
 | Archive integrity | Sanitized rootfs and archive verification | Shared hygiene and inventory checks, full gzip WSL extraction |
-| Delivery | Candidate finalizer, artifact gate and Release policy | Checksummed WSL image and package inventory |
+| Delivery | Candidate finalizer, artifact gate and Release policy | Installer-ready pre-release plus checksummed WSL image and package inventory |
 
 The native candidate workflow consumes an accepted base snapshot from its pinned
 input release. Rebuilding the base is independent of assembling that candidate.

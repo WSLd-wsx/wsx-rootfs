@@ -36,7 +36,8 @@ def used_tags(repo, prefixes):
 
 def main():
     public = used_tags(REPOSITORY, (PREFIX,))
-    private = used_tags(os.environ['PRIVATE_REPOSITORY'], (PREFIX, 'ubuntu-native-validation-'))
+    private_repo = os.environ.get('PRIVATE_REPOSITORY')
+    private = used_tags(private_repo, (PREFIX, 'ubuntu-native-validation-')) if private_repo else ()
     revision = choose_revision((*public, *private))
     with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
         print(f'revision={revision}', file=output)

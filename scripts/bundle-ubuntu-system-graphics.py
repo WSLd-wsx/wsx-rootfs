@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Package the audited Ubuntu WSL archive for the local WSX importer."""
+"""Package the audited Ubuntu WSL archive for the WSX installer."""
 import argparse
 import gzip
 import hashlib
@@ -10,6 +10,8 @@ import re
 import subprocess
 import tarfile
 
+from contract import validate
+from source_delivery import ubuntu_source_links
 from payload_contract import asset_names, validate_completion
 
 
@@ -64,7 +66,8 @@ def bundle(args):
         asset_name=target.name, sha256=digest(target), compressed_size=target.stat().st_size,
         unpacked_size=size, installation_space_required=size * 3 + target.stat().st_size + 1024**3,
         build_commit=commit, build_identity=identity, guest_interface_abi=1, minimum_wsx_core_version='0.2.1',
-        local_ubuntu_system_graphics=True, validation=validation,
+        validation=validation,
+        **({"graphics_stack": "ubuntu-system"} if args.public else {"local_ubuntu_system_graphics": True}),
         graphics_components=[
             dict(name=name, version=packages[name + ':amd64'] if name + ':amd64' in packages else packages[name],
                  inputs_sha256=source['package_inventory_sha256'])
@@ -82,8 +85,12 @@ def bundle(args):
                                    'display.query', 'display.apply', 'lifecycle.cli-v1',
                                    'graphics.linear-only-v1']),
     )
+    validate(manifest)
     write(args.output / 'manifest.json', manifest)
-    write(args.output / 'sources.json', dict(build_inputs=source, rootfs_packages=packages))
+    sources = dict(build_inputs=source, rootfs_packages=packages)
+    if args.public:
+        sources['source_links'] = ubuntu_source_links(commit)
+    write(args.output / 'sources.json', sources)
     write(args.output / 'validation.json', validation)
     assets = {}
     for name in asset_names(manifest):
@@ -106,6 +113,7 @@ if __name__ == '__main__':
     parser.add_argument('output', type=Path)
     parser.add_argument('revision', type=int)
     parser.add_argument('runtime_receipt_sha256', help='runtime contract digest from the paired Host')
+    parser.add_argument('--public', action='store_true', help='Build a public release payload')
     args = parser.parse_args()
     if args.revision < 1:
         parser.error('revision must be positive')
