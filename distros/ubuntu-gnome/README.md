@@ -9,6 +9,11 @@ registers as `WSX-Ubuntu-26.04.1-Validation`.
 
 ## Rebuild and validate the base
 
+Run **Build Ubuntu 26.04.1 stock graphics rootfs** in GitHub Actions to
+download the audited image and its package inventory from the
+`ubuntu-26.04.1-stock-graphics-amd64` artifact. This is a WSL import baseline
+for testing the Ubuntu-provided graphics stack before integrating the WSX desktop.
+
 1. Run the base recipe from the repository root in an amd64 Linux build environment.
 
    ```sh

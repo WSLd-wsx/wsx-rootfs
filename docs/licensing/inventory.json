@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "cfc393f0d675197257c8f86e1a146a497b5f5589",
+  "head": "c0565ed5834defe9aa6eb0b54c53242d444065d7",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -224,6 +224,7 @@
       "source_index": [],
       "first_local_commit": "9484d7518cabe852940af03c13f51ab6d984e366",
       "local_change_commits": [
+        "c0565ed5834defe9aa6eb0b54c53242d444065d7",
         "cfc393f0d675197257c8f86e1a146a497b5f5589",
         "3f39c1fac948a0f4c0284d890cd9eca317267c16",
         "31b8506904bca59e6926175d5129ebb2f3773ede",
@@ -293,6 +294,25 @@
           "line": 276,
           "kind": "mention",
           "text": "          python3 scripts/audit-license-modules.py"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/wsx-ubuntu-stock-rootfs.yml",
+      "sha256": "45d77a2d6f94a1d15ac02f153dc20c6d43880306ebb112cf333f0745387bf623",
+      "group": "conditional-future-license",
+      "rule": "gpl-tools",
+      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
+      "limitation": "Existing third-party expression excluded.",
+      "next_step": "Preserve source and reconstruction permissions.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 1,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         }
       ]
     },
@@ -1606,7 +1626,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/README.md",
-      "sha256": "1e2a17fe9138786a5b44c7abc7f42b9837ca6251496f173b4f683155589dc8eb",
+      "sha256": "ab0f38edf56dcbc0cc30ee60575d15a0ae8e6ece863255299fc21ff30ce56331",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1636,27 +1656,27 @@
       ],
       "observations": [
         {
-          "line": 130,
+          "line": 135,
           "kind": "mention",
           "text": "shared graphics sources, image recipe and corresponding license materials."
         },
         {
-          "line": 213,
+          "line": 218,
           "kind": "mention",
           "text": "`missing` lists paths that still lack verified source and license evidence."
         },
         {
-          "line": 220,
+          "line": 225,
           "kind": "mention",
           "text": "`licenses` lists. Each list entry has `path` relative to the receipt and"
         },
         {
-          "line": 228,
+          "line": 233,
           "kind": "mention",
           "text": "`outputs` map and the `sources` and `licenses` references above. In a manual"
         },
         {
-          "line": 239,
+          "line": 244,
           "kind": "mention",
           "text": "evidence; license review and authorization for public delivery remain separate."
         }
@@ -1671,8 +1691,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "c0565ed5834defe9aa6eb0b54c53242d444065d7",
+      "local_change_commits": [
+        "c0565ed5834defe9aa6eb0b54c53242d444065d7"
+      ],
       "observations": [
         {
           "line": 2,
@@ -1692,6 +1714,7 @@
       "source_index": [],
       "first_local_commit": "2fad9faec3584132a62c0bbe9d85ff54e40e0a62",
       "local_change_commits": [
+        "c0565ed5834defe9aa6eb0b54c53242d444065d7",
         "31b8506904bca59e6926175d5129ebb2f3773ede",
         "79ec62cfc78a5d922807f47a6e43cf3c30205044",
         "a5030c6e2fa31cd3b08390440284608dd1ed8b56",
@@ -1737,6 +1760,7 @@
       "source_index": [],
       "first_local_commit": "2fad9faec3584132a62c0bbe9d85ff54e40e0a62",
       "local_change_commits": [
+        "c0565ed5834defe9aa6eb0b54c53242d444065d7",
         "cfc393f0d675197257c8f86e1a146a497b5f5589",
         "31b8506904bca59e6926175d5129ebb2f3773ede",
         "3d96757b44ee64f13bd8db34cbe28a05cf58f683",
@@ -1809,7 +1833,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/build.sh",
-      "sha256": "4560cb86b5c1f6c2819d86a5d2f98660c077b7e62f0072f543fda52ff24bbecf",
+      "sha256": "a31cc33608a8153636de497a2fb4d89dfc35450568549b109f1cf7fcd3a72fc8",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -14204,8 +14228,10 @@
       "limitation": "Directory is not ownership proof; embedded or upstream-derived fragments excluded.",
       "next_step": "Apply the active map; preserve exceptions and review new imported expression.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "c0565ed5834defe9aa6eb0b54c53242d444065d7",
+      "local_change_commits": [
+        "c0565ed5834defe9aa6eb0b54c53242d444065d7"
+      ],
       "observations": []
     },
     {
@@ -14254,7 +14280,7 @@
     },
     {
       "path": "tests/test_workflow_migration.py",
-      "sha256": "560982acb2da77cec2227725075c4c07256fec8d36d92009f497feacfe8aee4a",
+      "sha256": "b6519797f1c3e5f775171f26be2641ffe71726430e3c483312dcdea0bf788517",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",

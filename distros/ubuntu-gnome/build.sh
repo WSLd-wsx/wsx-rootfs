@@ -85,6 +85,18 @@ fi
 guest apt-get -o APT::Update::Error-Mode=any -o Acquire::Languages=none update
 # Keep the curated desktop scope and resolve current signed Ubuntu updates.
 guest apt-get -y --no-install-recommends install "${packages[@]}"
+graphics_packages=(gnome-shell libmutter-18-0 libegl-mesa0 libgbm1 libgl1-mesa-dri
+    mesa-vulkan-drivers xwayland)
+guest apt-get -y --no-install-recommends install "${graphics_packages[@]}"
+guest dpkg --verify "${graphics_packages[@]}" > "$stage/graphics-verification"
+if [[ -s "$stage/graphics-verification" ]]; then
+    cat "$stage/graphics-verification" >&2
+    exit 1
+fi
+test -s "$root/usr/share/vulkan/icd.d/virtio_icd.json"
+test ! -e "$root/opt/wsx-ubuntu-proto"
+test ! -e "$root/usr/lib/wsx"
+guest apt-cache policy "${graphics_packages[@]}" > "$output/graphics-packages.txt"
 bash -n "$recipe/wsx-ubuntu-gnome-smoke"
 install -m0644 "$recipe/wsx-ubuntu-gnome-smoke" "$output/wsx-ubuntu-gnome-smoke"
 # Match the paths used by the common WSX module and DRM access helpers.
@@ -159,5 +171,5 @@ tar --create --gzip --format=pax --file="$output/$archive.partial" --directory="
 python3 "$scripts/verify-wsl-archive.py" "$root" "$output/$archive.partial" \
     > "$output/archive-verification.json"
 mv -- "$output/$archive.partial" "$output/$archive"
-(cd "$output" && sha256sum "$archive" *.tsv archive-verification.json wsx-ubuntu-gnome-smoke > SHA256SUMS)
+(cd "$output" && sha256sum "$archive" *.tsv archive-verification.json graphics-packages.txt wsx-ubuntu-gnome-smoke > SHA256SUMS)
 chown --reference="$output" "$output"/*

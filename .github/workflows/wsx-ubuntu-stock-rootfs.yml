@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Build Ubuntu 26.04.1 stock graphics rootfs
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check source and prepare runner
+        run: |
+          set -euo pipefail
+          python3 scripts/check-provenance.py
+          bash scripts/prepare-runner.sh
+          sudo apt-get update
+          sudo apt-get install -y acl
+      - name: Download Ubuntu 26.04.1 inputs
+        run: |
+          set -euo pipefail
+          mkdir -p out/inputs
+          for asset in ubuntu-26.04.1-wsl-amd64.wsl ubuntu-26.04.1-desktop-amd64.manifest; do
+            curl --fail --location --retry 4 --output "out/inputs/$asset" \
+              "https://releases.ubuntu.com/26.04/$asset"
+          done
+      - name: Build and audit the stock graphics rootfs
+        run: |
+          set -euo pipefail
+          sudo bash distros/ubuntu-gnome/build.sh out/inputs/ubuntu-26.04.1-wsl-amd64.wsl \
+            out/inputs/ubuntu-26.04.1-desktop-amd64.manifest out/stock
+          (cd out/stock && sha256sum --check --strict SHA256SUMS)
+          printf '### Ubuntu 26.04.1 stock graphics\nUbuntu package versions and archive verification are included in the artifact.\n' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ubuntu-26.04.1-stock-graphics-amd64
+          path: out/stock/
+          if-no-files-found: error
+          compression-level: 0
