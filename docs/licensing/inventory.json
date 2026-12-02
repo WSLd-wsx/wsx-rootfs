@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "3f39c1fac948a0f4c0284d890cd9eca317267c16",
+  "head": "cfc393f0d675197257c8f86e1a146a497b5f5589",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -215,7 +215,7 @@
     },
     {
       "path": ".github/workflows/wsx-ubuntu-native-rootfs.yml",
-      "sha256": "6583bd6ebb38eeaf1aa293a696e602fdeb8b6f3f83a7c5b92390d00b0e11c2d7",
+      "sha256": "7d65866ca6ec1455d6e85d43f6a672e4b2b1aa8c9580822bb477dfba0bc739b1",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -224,6 +224,7 @@
       "source_index": [],
       "first_local_commit": "9484d7518cabe852940af03c13f51ab6d984e366",
       "local_change_commits": [
+        "cfc393f0d675197257c8f86e1a146a497b5f5589",
         "3f39c1fac948a0f4c0284d890cd9eca317267c16",
         "31b8506904bca59e6926175d5129ebb2f3773ede",
         "d3d1c9c3747970b2bc6a2f1867f34030f1535f0e",
@@ -256,27 +257,27 @@
         {
           "line": 88,
           "kind": "mention",
-          "text": "          key: ubuntu-26.04.1-mutter-x86_64-${{ env.PROTOTYPE_COMMIT }}-${{ hashFiles('distros/ubuntu-gnome/build-mutter-components.sh', 'distros/ubuntu-gnome/compiler-cache.sh', 'distros/ubuntu-gnome/native-session.patch', 'distros/ubuntu-gnome/mutter-dmabuf-feedback.patch', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'guest/input.c', 'vendor/rvgpu/include/**') }}"
+          "text": "          key: ubuntu-26.04.1-mutter-x86_64-${{ env.PROTOTYPE_COMMIT }}-${{ hashFiles('distros/ubuntu-gnome/build-mutter-components.sh', 'distros/ubuntu-gnome/compiler-cache.sh', 'distros/ubuntu-gnome/build-apt.sh', 'distros/ubuntu-gnome/native-session.patch', 'distros/ubuntu-gnome/mutter-dmabuf-feedback.patch', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'guest/input.c', 'vendor/rvgpu/include/**') }}"
         },
         {
           "line": 134,
           "kind": "mention",
-          "text": "          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'distros/ubuntu-gnome/compiler-cache.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}"
+          "text": "          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'distros/ubuntu-gnome/compiler-cache.sh', 'distros/ubuntu-gnome/build-apt.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}"
         },
         {
           "line": 139,
           "kind": "mention",
-          "text": "          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'distros/ubuntu-gnome/compiler-cache.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}"
+          "text": "          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'distros/ubuntu-gnome/compiler-cache.sh', 'distros/ubuntu-gnome/build-apt.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}"
         },
         {
           "line": 144,
           "kind": "mention",
-          "text": "          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'distros/ubuntu-gnome/compiler-cache.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}"
+          "text": "          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'distros/ubuntu-gnome/compiler-cache.sh', 'distros/ubuntu-gnome/build-apt.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}"
         },
         {
           "line": 149,
           "kind": "mention",
-          "text": "          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'distros/ubuntu-gnome/compiler-cache.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}"
+          "text": "          recipe_digest: ${{ hashFiles('distros/ubuntu-gnome/build-mesa-components.sh', 'distros/ubuntu-gnome/compiler-cache.sh', 'distros/ubuntu-gnome/build-apt.sh', 'scripts/record-ubuntu-component-source.py', 'LICENSE', 'LICENSE-MAP.md', 'components/sources.json', 'vendor/wsx-guest-sources/guest-compat/**', 'vendor/wsx-guest-sources/guest-opaque/**') }}"
         },
         {
           "line": 214,
@@ -1614,6 +1615,7 @@
       "source_index": [],
       "first_local_commit": "f23a313db3237e207d39c0b2d9f6e2a72940ff1a",
       "local_change_commits": [
+        "cfc393f0d675197257c8f86e1a146a497b5f5589",
         "3f39c1fac948a0f4c0284d890cd9eca317267c16",
         "79ec62cfc78a5d922807f47a6e43cf3c30205044",
         "a5030c6e2fa31cd3b08390440284608dd1ed8b56",
@@ -1661,8 +1663,27 @@
       ]
     },
     {
+      "path": "distros/ubuntu-gnome/build-apt.sh",
+      "sha256": "e37baa9606d0b10705cbb7c90baf48efc13c61a4380eba2e53cdccabd3ce1b2b",
+      "group": "conditional-future-license",
+      "rule": "gpl-tools",
+      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
+      "limitation": "Existing third-party expression excluded.",
+      "next_step": "Preserve source and reconstruction permissions.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 2,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        }
+      ]
+    },
+    {
       "path": "distros/ubuntu-gnome/build-mesa-components.sh",
-      "sha256": "d5128e622fca32a881baf82b22c7bba25070cbdc0fc53a1480ffac78b8d6bb50",
+      "sha256": "17a207e125f95510bfc56c9e12cbc4459552ed8be1e2e5dfa1bf79d760be85b5",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1684,22 +1705,22 @@
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         },
         {
-          "line": 102,
+          "line": 103,
           "kind": "mention",
           "text": "mkdir \"$output/sources\" \"$output/licenses\""
         },
         {
-          "line": 109,
+          "line": 110,
           "kind": "mention",
           "text": "install -m 0644 \"$source_dir/docs/license.rst\" \"$output/licenses/mesa-license.rst\""
         },
         {
-          "line": 110,
+          "line": 111,
           "kind": "mention",
           "text": "cp \"$repository/LICENSE\" \"$repository/LICENSE-MAP.md\" \"$output/licenses/\""
         },
         {
-          "line": 113,
+          "line": 114,
           "kind": "mention",
           "text": " find prefix sources licenses \\( -type f -o -type l \\) -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > SHA256SUMS"
         }
@@ -1707,7 +1728,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/build-mutter-components.sh",
-      "sha256": "e2dc0dcc7b6eecf747ee4999d40e30c32bfac55ad5c80652eb048259a728e6e6",
+      "sha256": "15ac4420770d06de88b257c0388c493982b8a1a0882be6abdf7847133051c7ab",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1716,6 +1737,7 @@
       "source_index": [],
       "first_local_commit": "2fad9faec3584132a62c0bbe9d85ff54e40e0a62",
       "local_change_commits": [
+        "cfc393f0d675197257c8f86e1a146a497b5f5589",
         "31b8506904bca59e6926175d5129ebb2f3773ede",
         "3d96757b44ee64f13bd8db34cbe28a05cf58f683",
         "a5030c6e2fa31cd3b08390440284608dd1ed8b56",
@@ -1728,27 +1750,27 @@
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         },
         {
-          "line": 100,
+          "line": 99,
           "kind": "mention",
           "text": "mkdir \"$output/sources\" \"$output/licenses\""
         },
         {
-          "line": 113,
+          "line": 112,
           "kind": "mention",
           "text": "install -m 0644 \"$work/upstream/COPYING\" \"$output/licenses/mutter-COPYING\""
         },
         {
-          "line": 114,
+          "line": 113,
           "kind": "declaration-observation",
           "text": "install -m 0644 \"$work/upstream/debian/copyright\" \"$output/licenses/mutter-debian-copyright\""
         },
         {
-          "line": 115,
+          "line": 114,
           "kind": "mention",
           "text": "cp \"$repository/LICENSE\" \"$repository/LICENSE-MAP.md\" \"$output/licenses/\""
         },
         {
-          "line": 121,
+          "line": 120,
           "kind": "mention",
           "text": " find sources licenses -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > SHA256SUMS"
         }
@@ -1765,6 +1787,7 @@
       "source_index": [],
       "first_local_commit": "41e5ff7e28330ecec88ba1b09bc39d0995c746ee",
       "local_change_commits": [
+        "cfc393f0d675197257c8f86e1a146a497b5f5589",
         "d509f65ec743c30c9a3f55c2bc98a634d3789f74",
         "79ec62cfc78a5d922807f47a6e43cf3c30205044",
         "d272713e0c79ee50ebcbfc8960bf3bafc5ef697f",
@@ -1860,8 +1883,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "cfc393f0d675197257c8f86e1a146a497b5f5589",
+      "local_change_commits": [
+        "cfc393f0d675197257c8f86e1a146a497b5f5589"
+      ],
       "observations": []
     },
     {
@@ -1875,6 +1900,7 @@
       "source_index": [],
       "first_local_commit": "41e5ff7e28330ecec88ba1b09bc39d0995c746ee",
       "local_change_commits": [
+        "cfc393f0d675197257c8f86e1a146a497b5f5589",
         "d509f65ec743c30c9a3f55c2bc98a634d3789f74",
         "79ec62cfc78a5d922807f47a6e43cf3c30205044",
         "d272713e0c79ee50ebcbfc8960bf3bafc5ef697f",
@@ -1922,8 +1948,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "cfc393f0d675197257c8f86e1a146a497b5f5589",
+      "local_change_commits": [
+        "cfc393f0d675197257c8f86e1a146a497b5f5589"
+      ],
       "observations": [
         {
           "line": 1,
@@ -14165,6 +14193,19 @@
         "eac1764aab996d8f8529c97a017238a95fcfce93",
         "5580e069100eadb038852ce653a184271a54c87a"
       ],
+      "observations": []
+    },
+    {
+      "path": "tests/test_ubuntu_build_apt.py",
+      "sha256": "2598a53146297354af5c4c0de119505e64b2cbfcabbac28fda43c8e53e425e7d",
+      "group": "conditional-future-license",
+      "rule": "independent-candidates",
+      "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
+      "limitation": "Directory is not ownership proof; embedded or upstream-derived fragments excluded.",
+      "next_step": "Apply the active map; preserve exceptions and review new imported expression.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
       "observations": []
     },
     {

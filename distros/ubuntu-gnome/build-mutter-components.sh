@@ -61,19 +61,18 @@ rm -f -- "$root/etc/resolv.conf"
 cp -L /etc/resolv.conf "$root/etc/resolv.conf"
 printf '#!/bin/sh\nexit 101\n' > "$root/usr/sbin/policy-rc.d"
 chmod 755 "$root/usr/sbin/policy-rc.d"
-sed -i -E 's@http://(archive|security)\.ubuntu\.com/ubuntu/?@https://archive.ubuntu.com/ubuntu@g' \
-    "$root/etc/apt/sources.list.d/ubuntu.sources"
 
 source "$repository/distros/ubuntu-gnome/compiler-cache.sh"
 
-guest apt-get -o Acquire::Languages=none -o APT::Update::Error-Mode=any update
-guest apt-get -y --no-install-recommends install build-essential "${compiler_cache_packages[@]}"
+source "$repository/distros/ubuntu-gnome/build-apt.sh"
+update_build_apt
+build_apt -y --no-install-recommends install build-essential "${compiler_cache_packages[@]}"
 mkdir "$root/tmp/wsx-input"
 install -m 0644 "$repository/guest/input.c" "$root/tmp/wsx-input/input.c"
 cp -a "$repository/vendor/rvgpu/include" "$root/tmp/wsx-input/include"
 guest cc -std=c11 -O2 -Wall -Wextra -Werror -I/tmp/wsx-input/include \
     /tmp/wsx-input/input.c -o /tmp/wsx-input-guest
-guest apt-get -y --no-install-recommends --build-profiles=nocheck build-dep /tmp/wsx-mutter
+build_apt -y --no-install-recommends --build-profiles=nocheck build-dep /tmp/wsx-mutter
 guest bash -eu -c '
     cd /tmp/wsx-mutter
     export DEB_BUILD_OPTIONS="nocheck parallel=6" DEB_BUILD_PROFILES=nocheck
@@ -100,7 +99,7 @@ guest dpkg-query -W -f='${binary:Package}\t${Version}\n' > "$output/build-packag
 mkdir "$output/sources" "$output/licenses"
 cp "$inputs/mutter_50.1-0ubuntu2.5.dsc" "$inputs/mutter_50.1.orig.tar.xz" \
     "$inputs/mutter_50.1-0ubuntu2.5.debian.tar.xz" "$output/build-packages.tsv" \
-    "$repository/distros/ubuntu-gnome/"{build-mutter-components,compiler-cache}.sh \
+    "$repository/distros/ubuntu-gnome/"{build-mutter-components,compiler-cache,build-apt}.sh \
     "$repository/distros/ubuntu-gnome/"{native-session,mutter-dmabuf-feedback}.patch "$recipe"/{mutter-display,native-session}.py \
     "$output/sources/"
 tar -C "$recipe" -czf "$output/sources/mutter-patches.tar.gz" \

@@ -43,17 +43,18 @@ rm -f -- "$root/etc/resolv.conf"
 cp -L /etc/resolv.conf "$root/etc/resolv.conf"
 printf '#!/bin/sh\nexit 101\n' > "$root/usr/sbin/policy-rc.d"
 chmod 755 "$root/usr/sbin/policy-rc.d"
-sed -i -E 's@http://(archive|security)\.ubuntu\.com/ubuntu/?@https://archive.ubuntu.com/ubuntu@g; s/^Types: deb$/Types: deb deb-src/' \
+sed -i -E 's/^Types: deb$/Types: deb deb-src/' \
     "$root/etc/apt/sources.list.d/ubuntu.sources"
 mkdir "$root/tmp/wsx"
 cp -a "$repository/vendor/wsx-guest-sources" "$root/tmp/wsx/recipes"
 install -m 0644 "$repository/components/sources.json" "$root/tmp/wsx/sources.json"
 install -m 0644 "$source_archive" "$root/tmp/wsx/source.archive"
 source "$repository/distros/ubuntu-gnome/compiler-cache.sh"
-guest apt-get -o Acquire::Languages=none -o APT::Update::Error-Mode=any update
-guest apt-get -y --no-install-recommends install build-essential meson ninja-build python3-mako \
+source "$repository/distros/ubuntu-gnome/build-apt.sh"
+update_build_apt
+build_apt -y --no-install-recommends install build-essential meson ninja-build python3-mako \
     python3-yaml python3-packaging glslang-tools libglvnd-dev "${compiler_cache_packages[@]}"
-guest apt-get -y --no-install-recommends build-dep mesa
+build_apt -y --no-install-recommends build-dep mesa
 
 recipe=/tmp/wsx/recipes/guest-compat
 if [[ "$component" == mesa ]]; then
@@ -102,7 +103,7 @@ guest dpkg-query -W -f='${binary:Package}\t${Version}\n' > "$output/build-packag
 mkdir "$output/sources" "$output/licenses"
 install -m 0644 "$source_archive" "$output/sources/${component%%-*}.archive"
 cp "$output/result.json" "$output/build-packages.tsv" "$repository/components/sources.json" \
-    "$repository/distros/ubuntu-gnome/"{build-mesa-components,compiler-cache}.sh "$output/sources/"
+    "$repository/distros/ubuntu-gnome/"{build-mesa-components,compiler-cache,build-apt}.sh "$output/sources/"
 tar -C "$root/tmp/wsx/recipes" -czf "$output/sources/applied-recipes.tar.gz" guest-compat guest-opaque
 source_dir=$(find "$root/tmp/wsx/build" -maxdepth 1 -type d -name 'mesa-*' -print -quit)
 test -n "$source_dir"
