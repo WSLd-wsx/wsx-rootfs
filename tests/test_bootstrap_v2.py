@@ -15,14 +15,16 @@ bootstrap = importlib.util.module_from_spec(spec); spec.loader.exec_module(boots
 
 class BootstrapTests(unittest.TestCase):
     def test_mutter_dispatch_requires_its_own_profile_and_bundle(self):
-        payload = b'import sys\n'
+        elf = b'\x7fELF\x02\x01' + bytes(12) + b'\x3e\0'
+        payloads = {name: elf if name == 'wsx-input-guest' else b'import sys\n'
+                    for name in store.MUTTER_FILES}
         files = {name: {'bytes': len(payload), 'sha256': hashlib.sha256(payload).hexdigest()}
-                 for name in store.MUTTER_FILES}
+                 for name, payload in payloads.items()}
         manifest = dict(schema_version=1, kind='wsx-guest-adapter', protocol_major=2,
                         implementation='mutter', files=files)
         raw = json.dumps(manifest).encode()
         digest = hashlib.sha256(raw).hexdigest()
-        encoded = {name: base64.b64encode(payload).decode() for name in files}
+        encoded = {name: base64.b64encode(payload).decode() for name, payload in payloads.items()}
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             profile = root / 'profile.json'

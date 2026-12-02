@@ -143,11 +143,9 @@ bash "$scripts/configure-native-wsl.sh" "$root"
 python3 "$scripts/stage-ubuntu-system-graphics.py" "$root"
 guest dpkg --verify "${graphics_packages[@]}" > "$stage/graphics-verification"
 test ! -s "$stage/graphics-verification"
-test ! -e "$root/usr/lib/wsx/runtime/mesa"
-test ! -e "$root/usr/lib/wsx/runtime/venus"
-test ! -e "$root/usr/lib/wsx/runtime/mutter-opaque"
-sed -i "s/^defaultName = Ubuntu-26\.04$/defaultName = WSX-Ubuntu-26.04.1-Validation/" "$root/etc/wsl-distribution.conf"
-grep -Fx "defaultName = WSX-Ubuntu-26.04.1-Validation" "$root/etc/wsl-distribution.conf"
+test -z "$(find "$root/usr/lib/wsx/runtime" -mindepth 1 -print -quit)"
+sed -i "s/^defaultName = Ubuntu-26\.04$/defaultName = WSX-Ubuntu-26.04.1/" "$root/etc/wsl-distribution.conf"
+grep -Fx "defaultName = WSX-Ubuntu-26.04.1" "$root/etc/wsl-distribution.conf"
 
 awk -F '\t' '
     NR == FNR { upstream[$1] = $2; next }

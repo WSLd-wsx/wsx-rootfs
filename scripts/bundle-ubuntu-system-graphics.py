@@ -34,7 +34,7 @@ def bundle(args):
         profile_bytes = archive.extractfile(profile_path).read()
     profile = json.loads(profile_bytes)
     if (profile.get('graphics_stack') != 'ubuntu-system' or profile.get('implementation') != 'mutter'
-            or set(profile.get('component_manifests', {})) != {'session-tools'}):
+            or profile.get('component_manifests') != {}):
         raise ValueError('The image requires the Ubuntu system graphics Guest integration')
     profile_digest = hashlib.sha256(profile_bytes).hexdigest()
     source = dict(build_commit=commit, wsl_archive_sha256=digest(image),

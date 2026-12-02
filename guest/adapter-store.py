@@ -21,7 +21,7 @@ MAX_TOTAL = 16 * 1024 * 1024
 FILES = frozenset(('protocol.py', 'desktop.py', 'display.py', 'retirement.py', 'device-view.py', 'wsx-guest.py'))
 MUTTER_FILES = frozenset(('protocol.py', 'retirement.py', 'device-view.py',
                            'drm-access.py', 'mutter-display.py', 'native-session.py',
-                           'session-unit.py', 'wsx-guest.py'))
+                           'session-unit.py', 'wsx-guest.py', 'wsx-input-guest'))
 NATIVE_FILES = frozenset(('wsx-guest',))
 
 
@@ -91,7 +91,7 @@ def verify(directory, expected):
         data = _read_regular(directory / name, MAX_FILE)
         if len(data) != item['bytes'] or hashlib.sha256(data).hexdigest() != item['sha256']:
             raise ValueError('Adapter file differs from manifest: ' + name)
-        if manifest['schema_version'] == 2:
+        if manifest['schema_version'] == 2 or name == 'wsx-input-guest':
             if not (directory / name).stat().st_mode & stat.S_IXUSR:
                 raise ValueError('Native adapter is not executable')
             if len(data) < 20 or data[:5] != b'\x7fELF\x02' or data[5] != 1 or int.from_bytes(data[18:20], 'little') != 62:
@@ -125,7 +125,7 @@ def stage(store, manifest_raw, expected, encoded_files):
             for name, content in [('manifest.json', manifest_raw), *data.items()]:
                 fd = os.open(temporary / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
                 with os.fdopen(fd, 'wb') as output:
-                    if manifest['schema_version'] == 2 and name in NATIVE_FILES:
+                    if name in NATIVE_FILES or name == 'wsx-input-guest':
                         os.fchmod(output.fileno(), 0o700)
                     output.write(content); output.flush(); os.fsync(output.fileno())
             verify(temporary, expected)

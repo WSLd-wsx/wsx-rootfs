@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-name: Build Ubuntu 26.04.1 stock graphics rootfs
+name: Build WSX Ubuntu 26.04.1 rootfs
 on:
   workflow_dispatch:
 

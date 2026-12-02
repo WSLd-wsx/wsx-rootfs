@@ -1,18 +1,19 @@
-# Ubuntu GNOME base validation
+# Ubuntu 26.04.1 GNOME rootfs
 
 The base recipe builds a fresh amd64 WSL image from Canonical Ubuntu 26.04.1.
 It checks the WSL image and Desktop manifest against pinned SHA-256 hashes,
 installs the curated desktop packages from signed Ubuntu repositories, and
 verifies the archive against a complete extraction. The build writes the image,
 checksums and installed package inventory. This base uses Ubuntu Mesa and
-registers as `WSX-Ubuntu-26.04.1-Validation`.
+registers as `WSX-Ubuntu-26.04.1`.
 
 ## Rebuild and validate the base
 
-Run **Build Ubuntu 26.04.1 stock graphics rootfs** in GitHub Actions to
+Run **Build WSX Ubuntu 26.04.1 rootfs** in GitHub Actions to
 download the audited image and its package inventory from the
 `ubuntu-26.04.1-stock-graphics-amd64` artifact. The image includes the WSX
-Guest bootstrap, the existing input receiver, and the shared WSX boot policy.
+Guest bootstrap and the shared WSX boot policy. The versioned Mutter Guest
+adapter supplies the input receiver.
 The Mutter adapter uses the Ubuntu packages through the WSX DRM device.
 A direct WSL import verifies the image boots. WSX desktop launch also requires
 an admitted installation record and a Host/Core pair supporting this profile.
@@ -27,7 +28,7 @@ an admitted installation record and a Host/Core pair supporting this profile.
 
 2. Install a fresh registration with
    `wsl.exe --install --from-file .\WSX-Ubuntu-26.04.1-desktop.wsl`. After first
-   boot, check `wsl.exe --list --verbose` for the validation name and WSL 2.
+   boot, check `wsl.exe --list --verbose` for the registration name and WSL 2.
 3. In the guest, check `cat /etc/os-release`, `dpkg --audit`,
    `gnome-shell --version`, and
    `test -s /usr/share/wayland-sessions/ubuntu.desktop`.
@@ -89,20 +90,20 @@ behavior depends on the WSL kernel and desktop session.
 
 ## Workflow compatibility
 
-| Stage | Omarchy and CachyOS | Ubuntu validation |
+| Stage | Omarchy and CachyOS | Ubuntu system graphics |
 | --- | --- | --- |
 | Source identity | Resolved release inputs and commit | Canonical input hashes and local recipe revision |
 | Package build | Pinned Arch builder and signed packages | Isolated Ubuntu chroot and signed APT packages |
-| Guest and graphics components | Profile-specific reuse and compatibility pins | Ubuntu Mesa until a matching GNOME closure is published |
+| Guest and graphics components | Profile-specific reuse and compatibility pins | Ubuntu graphics packages and a separate Mutter adapter |
 | Archive integrity | Sanitized rootfs and archive verification | Shared hygiene and inventory checks, full gzip WSL extraction |
-| Delivery | Candidate finalizer, artifact gate and Release policy | Checksummed local validation image |
+| Delivery | Candidate finalizer, artifact gate and Release policy | Checksummed WSL image and package inventory |
 
 The native candidate workflow consumes an accepted base snapshot from its pinned
 input release. Rebuilding the base is independent of assembling that candidate.
 
-## Native validation workflow
+## Legacy patched image workflow
 
-The manual **Build WSX Ubuntu 26.04.1 rootfs** workflow reuses the
+The archived recipe behind **Build legacy patched Ubuntu 26.04.1 rootfs** reuses the
 accepted Ubuntu 26.04.1 base and native r3 seed assets. It uses this repository's
 packager, shared Guest bootstrap, and archive verification. It obtains the
 pinned Ubuntu session and display helpers and compiles Mutter, Cogl and

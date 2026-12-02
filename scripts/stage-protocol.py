@@ -22,12 +22,13 @@ def stage(root, implementation, system_graphics=False):
     state.mkdir(parents=True, exist_ok=True)
     state.chmod(0o700)
     consumer = {'hyprland':'opaque-consumer', 'plasma':'kwin-opaque', 'mutter':'mutter-opaque'}[implementation]
-    names = ('session-tools',) if system_graphics else ('mesa', 'venus', consumer)
+    names = () if system_graphics else ('mesa', 'venus', consumer)
     components = {name:hashlib.sha256((target/'runtime'/name/'manifest.json').read_bytes()).hexdigest()
                   for name in names}
     profile = dict(schema_version=1, implementation=implementation, consumer=consumer,
                    component_manifests=components)
     if system_graphics:
+        (target/'runtime').mkdir(exist_ok=True)
         profile.update(graphics_stack='ubuntu-system', consumer='mutter')
     (target/'guest-profile.json').write_text(json.dumps(profile,sort_keys=True,indent=2)+'\n')
     (target/'guest-profile.json').chmod(0o644)

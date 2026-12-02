@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-name: Build WSX Ubuntu 26.04.1 rootfs
-run-name: WSX Ubuntu 26.04.1 rootfs
+name: Build legacy patched Ubuntu 26.04.1 rootfs
+run-name: Legacy patched Ubuntu 26.04.1 rootfs
 on:
   workflow_dispatch:
     inputs:
