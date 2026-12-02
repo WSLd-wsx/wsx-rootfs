@@ -11,8 +11,11 @@ registers as `WSX-Ubuntu-26.04.1-Validation`.
 
 Run **Build Ubuntu 26.04.1 stock graphics rootfs** in GitHub Actions to
 download the audited image and its package inventory from the
-`ubuntu-26.04.1-stock-graphics-amd64` artifact. This is a WSL import baseline
-for testing the Ubuntu-provided graphics stack before integrating the WSX desktop.
+`ubuntu-26.04.1-stock-graphics-amd64` artifact. The image includes the WSX
+Guest bootstrap, the existing input receiver, and the shared WSX boot policy.
+The Mutter adapter uses the Ubuntu packages through the WSX DRM device.
+A direct WSL import verifies the image boots. WSX desktop launch also requires
+an admitted installation record and a Host/Core pair supporting this profile.
 
 1. Run the base recipe from the repository root in an amd64 Linux build environment.
 
@@ -29,13 +32,22 @@ for testing the Ubuntu-provided graphics stack before integrating the WSX deskto
    `gnome-shell --version`, and
    `test -s /usr/share/wayland-sessions/ubuntu.desktop`.
    Record the recipe revision and the first failure, if any.
-4. For an optional nested WSLg smoke test, install `mutter-dev-bin` in
-   the validation guest with `sudo apt install mutter-dev-bin`. Copy the
-   artifact's `wsx-ubuntu-gnome-smoke` into the guest and run
-   `bash wsx-ubuntu-gnome-smoke` in the foreground as a regular user.
-   The launcher prepares user desktop directories and runs the Wayland-only
-   Mutter Devkit. The Devkit package and launcher stay outside the rootfs;
-   native WSX startup uses its admitted Mutter runtime and Guest adapter.
+
+For a WSX desktop test, package the audited build with the paired Host runtime
+contract digest and a local image revision:
+
+```sh
+python3 scripts/bundle-ubuntu-system-graphics.py out/ubuntu-validation \
+  out/ubuntu-local IMAGE_REVISION HOST_RUNTIME_CONTRACT_SHA256
+```
+
+The command prints the exact tag and manifest SHA-256. On Windows, use the
+matching Core and Mutter Guest adapter to import the bundle and launch the desktop:
+
+```powershell
+.\wsld.exe import-local-ubuntu TAG DIRECTORY MANIFEST_SHA256
+.\wsld.exe -d "WSX-Local-TAG"
+```
 
 ## Desktop package coverage
 
@@ -121,8 +133,8 @@ It disables WSLg for this registration with `[general] guiApplications=false`,
 enables systemd and WSL-generated DNS and hosts, and keeps Windows interop
 enabled without appending the Windows PATH. WSL boots to `multi-user.target`
 as root for the guarded WSX account bootstrap. The Native Host starts GNOME
-as the initialized desktop user. The separate Ubuntu GNOME WSLg validation
-image keeps its Canonical WSL startup settings.
+as the initialized desktop user. The stock graphics recipe uses the same
+boot policy and the Ubuntu distribution's graphics packages.
 
 The private candidate uses the shared WSX asset contract: a
 `-x86_64.rootfs.tar.zst` archive, `manifest.json`, `sources.json`,

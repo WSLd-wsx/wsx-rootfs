@@ -88,6 +88,7 @@ guest apt-get -y --no-install-recommends install "${packages[@]}"
 graphics_packages=(gnome-shell libmutter-18-0 libegl-mesa0 libgbm1 libgl1-mesa-dri
     mesa-vulkan-drivers xwayland)
 guest apt-get -y --no-install-recommends install "${graphics_packages[@]}"
+guest apt-get -y --no-install-recommends install acl
 guest dpkg --verify "${graphics_packages[@]}" > "$stage/graphics-verification"
 if [[ -s "$stage/graphics-verification" ]]; then
     cat "$stage/graphics-verification" >&2
@@ -138,6 +139,13 @@ done
 umount "$root/proc" "$root/dev"
 find "$root/var/lib/apt/lists" -maxdepth 1 -type f -delete
 python3 "$scripts/sanitize-rootfs.py" "$root"
+bash "$scripts/configure-native-wsl.sh" "$root"
+python3 "$scripts/stage-ubuntu-system-graphics.py" "$root"
+guest dpkg --verify "${graphics_packages[@]}" > "$stage/graphics-verification"
+test ! -s "$stage/graphics-verification"
+test ! -e "$root/usr/lib/wsx/runtime/mesa"
+test ! -e "$root/usr/lib/wsx/runtime/venus"
+test ! -e "$root/usr/lib/wsx/runtime/mutter-opaque"
 sed -i "s/^defaultName = Ubuntu-26\.04$/defaultName = WSX-Ubuntu-26.04.1-Validation/" "$root/etc/wsl-distribution.conf"
 grep -Fx "defaultName = WSX-Ubuntu-26.04.1-Validation" "$root/etc/wsl-distribution.conf"
 
