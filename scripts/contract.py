@@ -5,6 +5,10 @@ import re
 from payload_contract import asset_names
 
 DISTRIBUTIONS = ('WSX-omarchy', 'WSX-cachyos-plasma', 'WSX-ubuntu')
+ARCH_GRAPHICS_PACKAGES = {
+    'WSX-omarchy': ('hyprland', 'aquamarine', 'mesa', 'vulkan-virtio', 'xorg-xwayland'),
+    'WSX-cachyos-plasma': ('kwin', 'plasma-workspace', 'mesa', 'vulkan-virtio', 'xorg-xwayland'),
+}
 SEMVER = r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
 IMAGE = re.compile(SEMVER + r'-r([1-9][0-9]*)\Z')
 UBUNTU_IMAGE = re.compile(r'([1-9][0-9])\.(04|10)\.(0|[1-9][0-9]*)-r([1-9][0-9]*)\Z')
@@ -43,6 +47,19 @@ def ubuntu_system_graphics(manifest):
             and 'graphics.linear-only-v1' in manifest['desktop_compatibility'].get('required_capabilities', []))
 
 
+def arch_system_graphics(manifest):
+    desktop = manifest.get('desktop_compatibility', {})
+    return (manifest.get('distribution_id') in ARCH_GRAPHICS_PACKAGES
+            and manifest.get('graphics_stack') == 'arch-system'
+            and 'source_delivery_schema' not in manifest
+            and desktop.get('guest_bootstrap_major') == 2
+            and 'graphics.linear-only-v1' in desktop.get('required_capabilities', []))
+
+
+def system_graphics(manifest):
+    return ubuntu_system_graphics(manifest) or arch_system_graphics(manifest)
+
+
 def validate(manifest):
     asset_names(manifest)  # Reject unknown source-delivery versions.
     if type(manifest['schema_version']) is not int or manifest['schema_version'] != 1:
@@ -78,6 +95,11 @@ def validate(manifest):
     for component in manifest['graphics_components']:
         if not component['name'] or not component['version'] or not HEX.fullmatch(component['inputs_sha256']):
             raise ValueError('Incomplete graphics component')
+    if manifest.get('graphics_stack') == 'arch-system':
+        if (not arch_system_graphics(manifest)
+                or tuple(row['name'] for row in manifest['graphics_components']) != ARCH_GRAPHICS_PACKAGES[distro]
+                or manifest['minimum_wsx_core_version'] is None):
+            raise ValueError('Invalid Arch system graphics contract')
     cpu = manifest.get('cpu_requirements')
     if distro == 'WSX-cachyos-plasma' and cpu != {'architecture_level': 'x86-64-v3'}:
         raise ValueError('Missing or unsupported CPU requirements')

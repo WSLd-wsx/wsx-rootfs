@@ -8,10 +8,12 @@ from archive import check_hygiene
 from image_paths import resolve
 from desktop_contract import declaration, CAPABILITIES
 from check_guest_bootstrap import check as check_guest_bootstrap
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('root',type=Path);p.add_argument('output',type=Path);a=p.parse_args()
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('root',type=Path);p.add_argument('output',type=Path)
+p.add_argument("--system-graphics", action="store_true")
+a=p.parse_args()
 root=a.root.resolve(strict=True)
 check_hygiene(root)
-protocol_contract = declaration(root)
+protocol_contract = declaration(root, system_graphics=a.system_graphics)
 bootstrap_reply = check_guest_bootstrap(root)
 (a.output/'guest-bootstrap-v2-check.json').write_text(json.dumps(dict(scope='offline bootstrap capabilities only; no session or GPU execution', response=bootstrap_reply), indent=2)+'\n')
 # Desktop protocol capability checks require the externally supplied adapter.
@@ -30,8 +32,18 @@ for name in built.keys() & installed.keys():
 required=['usr/share/applications/omarchy-browser.desktop','etc/skel/.config/mimeapps.list',
           'etc/skel/.config/hyprland-xdg-terminals.list','usr/lib/systemd/user/omarchy-fcitx5.service','usr/bin/omarchy','usr/bin/omarchy-launch-shell','usr/bin/localedef','usr/bin/systemctl','usr/bin/runuser','usr/bin/dbus-daemon',
           'usr/bin/pkexec','usr/bin/uwsm','usr/bin/Xwayland','usr/bin/foot',
-          'usr/bin/pipewire','usr/bin/wireplumber','usr/lib/wsx/runtime/mesa/manifest.json',
-          'usr/lib/wsx/runtime/venus/manifest.json','usr/lib/wsx/runtime/opaque-consumer/manifest.json']
+          'usr/bin/pipewire','usr/bin/wireplumber','usr/lib/wsx/runtime/wsx-input-guest']
+if not a.system_graphics:
+    required += ['usr/lib/wsx/runtime/mesa/manifest.json', 'usr/lib/wsx/runtime/venus/manifest.json',
+                 'usr/lib/wsx/runtime/opaque-consumer/manifest.json']
+if a.system_graphics:
+    from contract import ARCH_GRAPHICS_PACKAGES
+    required += ['usr/bin/Hyprland', 'usr/lib/libvulkan_virtio.so',
+                 'usr/share/vulkan/icd.d/virtio_icd.json']
+    with (a.output/'stock-graphics-package-check.txt').open('w') as report:
+        subprocess.run(['chroot', str(root), '/usr/bin/pacman', '-Qkk',
+                        *ARCH_GRAPHICS_PACKAGES['WSX-omarchy']],
+                       stdout=report, check=True)
 for name in required:
     if not resolve(root,name).is_file():raise ValueError('Missing required Guest file: '+name)
 links = {}
@@ -49,7 +61,7 @@ for path in (root/'usr/lib/wsx/runtime').rglob('*'):
         raise ValueError('Writable private runtime by group or others: '+str(path))
     if path.is_file() and not path.is_symlink() and path.open('rb').read(4)==b'\x7fELF':
         proc=subprocess.run(['chroot',str(root),'env',
-             'LD_LIBRARY_PATH=/usr/lib/wsx/runtime/opaque-consumer/lib:/usr/lib/wsx/runtime/mesa/lib',
+             *([] if a.system_graphics else ['LD_LIBRARY_PATH=/usr/lib/wsx/runtime/opaque-consumer/lib:/usr/lib/wsx/runtime/mesa/lib']),
              'ldd','/'+str(path.relative_to(root))],capture_output=True,text=True)
         if 'not found' in proc.stdout+proc.stderr:
             raise ValueError('Unresolved private ELF dependency: '+str(path))

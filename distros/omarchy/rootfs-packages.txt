@@ -14,6 +14,7 @@ wayland
 wayland-protocols
 vulkan-icd-loader
 mesa
+vulkan-virtio
 libglvnd
 quickshell
 qt6-wayland

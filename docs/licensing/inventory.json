@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "e88e109628865647ca52cd21f1ca3d5570ee38ab",
+  "head": "e45485b24506e2fcb7533d59f56b5f09ba811479",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -50,7 +50,7 @@
     },
     {
       "path": ".github/workflows/cachyos-plasma.yml",
-      "sha256": "e6b3e366910bb91e5cbfdb10689bfe289734947b1381edc1bf60fe617f5de311",
+      "sha256": "9e52131130b314d73275e89a338c7a551c049d206c7b3bfa5e9df1a9943a369c",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -78,14 +78,14 @@
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         },
         {
-          "line": 89,
+          "line": 49,
           "kind": "mention",
-          "text": "          python3 scripts/audit-licenses.py"
+          "text": "          python3 scripts/audit-licenses.py --check"
         },
         {
-          "line": 140,
+          "line": 50,
           "kind": "mention",
-          "text": "          python3 scripts/audit-licenses.py"
+          "text": "          python3 scripts/audit-license-modules.py"
         }
       ]
     },
@@ -134,7 +134,7 @@
     },
     {
       "path": ".github/workflows/omarchy.yml",
-      "sha256": "837ce934dd5fa14640c91da02ab3e5f327e4f8309e1042d7f2692f859149db98",
+      "sha256": "fbb34a4eaabb4f0e8798b2b2ab2b81cee99bdc64b809cf7238064a413d02986e",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -164,14 +164,14 @@
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         },
         {
-          "line": 102,
+          "line": 45,
           "kind": "mention",
-          "text": "          python3 scripts/audit-licenses.py"
+          "text": "          python3 scripts/audit-licenses.py --check"
         },
         {
-          "line": 172,
+          "line": 46,
           "kind": "mention",
-          "text": "          python3 scripts/audit-licenses.py"
+          "text": "          python3 scripts/audit-license-modules.py"
         }
       ]
     },
@@ -309,6 +309,7 @@
       "source_index": [],
       "first_local_commit": "b27b9986f2596758bb9a35b71bc60d35bb2a88c9",
       "local_change_commits": [
+        "e45485b24506e2fcb7533d59f56b5f09ba811479",
         "e88e109628865647ca52cd21f1ca3d5570ee38ab",
         "b27b9986f2596758bb9a35b71bc60d35bb2a88c9"
       ],
@@ -508,7 +509,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "7f602f358573337d108c78176dc1eb6aa0325ba13f3ec9d6caab5457ac96d607",
+      "sha256": "43d8ba502410aeca6f2bb9b3393bf154f8b56ca9c30bfb4c0835ef5657fe61f0",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -536,37 +537,37 @@
       ],
       "observations": [
         {
-          "line": 32,
+          "line": 35,
           "kind": "mention",
           "text": "record compiler inputs and retain source and license materials. Distribution"
         },
         {
-          "line": 194,
+          "line": 197,
           "kind": "mention",
           "text": "Source materials and license boundaries are documented in"
         },
         {
-          "line": 195,
+          "line": 198,
           "kind": "mention",
           "text": "[LICENSE-MAP.md](LICENSE-MAP.md) and [components/SOURCE-DELIVERY.md](components/SOURCE-DELIVERY.md)."
         },
         {
-          "line": 197,
+          "line": 200,
           "kind": "mention",
           "text": "MIT contributions and each upstream component retain their existing licenses."
         },
         {
-          "line": 199,
+          "line": 202,
           "kind": "mention",
           "text": "blanket WSX license. WSX recipe and Guest additions are identified separately."
         },
         {
-          "line": 201,
+          "line": 204,
           "kind": "mention",
           "text": "This repository uses multiple licenses. Prior grants remain intact."
         },
         {
-          "line": 202,
+          "line": 205,
           "kind": "mention",
           "text": "Individual third-party terms remain in force; source and license evidence is not"
         }
@@ -1184,7 +1185,7 @@
     },
     {
       "path": "distros/cachyos-plasma/README.md",
-      "sha256": "25ebb004361b374d515eb4b3cefc047ee34cb537d4a8d800855cb9968950a7c0",
+      "sha256": "1bdd7832325281d1fba29bb7fa307e7732f7d7a29ecb97bdb19e585df13e0dea",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1221,7 +1222,7 @@
     },
     {
       "path": "distros/cachyos-plasma/bootstrap-rootfs.sh",
-      "sha256": "44c1ae998ef963a259148151b3bc48759ff87e124936c30c4e87e648fe30e0ec",
+      "sha256": "409755f04f16eae265ca95eaaebf8e7b7d7b14aec4218aad25ab8663e251722d",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1291,7 +1292,7 @@
     },
     {
       "path": "distros/cachyos-plasma/configure-rootfs.sh",
-      "sha256": "66aa9b8ab79bd50eb240944cdbb2162d3227fa4e654661ed4c841495f4acce91",
+      "sha256": "3a9aff4f640978674fc83075a493c1878b8eef6e197b36941947662d885be33f",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1312,19 +1313,19 @@
       ],
       "observations": [
         {
-          "line": 12,
+          "line": 19,
           "kind": "mention",
-          "text": "mkdir -p \"$root/usr/share/licenses/wsx-components\""
+          "text": "  mkdir -p \"$root/usr/share/licenses/wsx-components\""
         },
         {
-          "line": 13,
+          "line": 20,
           "kind": "mention",
-          "text": "cp -a /output/image-materials/component-materials/notices/. \"$root/usr/share/licenses/wsx-components/\""
+          "text": "  cp -a /output/image-materials/component-materials/notices/. \"$root/usr/share/licenses/wsx-components/\""
         },
         {
-          "line": 34,
+          "line": 43,
           "kind": "mention",
-          "text": "python scripts/write-image-license-map.py /output"
+          "text": "  python scripts/write-image-license-map.py /output"
         }
       ]
     },
@@ -1345,7 +1346,7 @@
     },
     {
       "path": "distros/cachyos-plasma/packages.txt",
-      "sha256": "a6b91d511a3d258ef154d0a680bc8f338e29fc99df909805db4284ece9229f74",
+      "sha256": "a50923c6b5fb5eec4788f732dfc3177a8c95369e7bc894873bfbd0bcda48eb48",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1557,7 +1558,7 @@
     },
     {
       "path": "distros/omarchy/build-rootfs.sh",
-      "sha256": "bf1b8c54bdd5c41926fe29d74976af231ec4540e0ea8379d6f18a5ccd8f82ddc",
+      "sha256": "6813382fc7e96dffab51cd269fa405b4ea17336f3d4ea6a21d16bcd34151dfaa",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1578,19 +1579,19 @@
       ],
       "observations": [
         {
-          "line": 51,
+          "line": 58,
           "kind": "mention",
-          "text": "mkdir -p \"/output/rootfs/usr/share/licenses/wsx-components\""
+          "text": "  mkdir -p \"/output/rootfs/usr/share/licenses/wsx-components\""
         },
         {
-          "line": 52,
+          "line": 59,
           "kind": "mention",
-          "text": "cp -a /output/image-materials/component-materials/notices/. \"/output/rootfs/usr/share/licenses/wsx-components/\""
+          "text": "  cp -a /output/image-materials/component-materials/notices/. \"/output/rootfs/usr/share/licenses/wsx-components/\""
         },
         {
-          "line": 83,
+          "line": 92,
           "kind": "mention",
-          "text": "python scripts/write-image-license-map.py /output"
+          "text": "  python scripts/write-image-license-map.py /output"
         }
       ]
     },
@@ -1619,7 +1620,7 @@
     },
     {
       "path": "distros/omarchy/rootfs-packages.txt",
-      "sha256": "033dac30412cf4e78f4a815d8a57190404cef8c34b66093f0bf183001470da15",
+      "sha256": "f0c3f2b93ec1d804c7862b5c016516961467cf39f09bfdea12a2f2056ded565a",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1649,6 +1650,7 @@
       "source_index": [],
       "first_local_commit": "f23a313db3237e207d39c0b2d9f6e2a72940ff1a",
       "local_change_commits": [
+        "e45485b24506e2fcb7533d59f56b5f09ba811479",
         "e88e109628865647ca52cd21f1ca3d5570ee38ab",
         "60e7ea3be800541cc622ccfa9efaf47d87a740bf",
         "b27b9986f2596758bb9a35b71bc60d35bb2a88c9",
@@ -9815,7 +9817,7 @@
     },
     {
       "path": "schema/manifest-v1.schema.json",
-      "sha256": "4cea097b4e602f90ec8f63dee29bdf0af4a1d79ae76980f87de0728925011f3f",
+      "sha256": "d1c1cc6883c9c34c267dbfda2f843b79003647fd78d664b7de310f42f04e65a3",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10272,6 +10274,7 @@
       "source_index": [],
       "first_local_commit": "60e7ea3be800541cc622ccfa9efaf47d87a740bf",
       "local_change_commits": [
+        "e45485b24506e2fcb7533d59f56b5f09ba811479",
         "e88e109628865647ca52cd21f1ca3d5570ee38ab",
         "60e7ea3be800541cc622ccfa9efaf47d87a740bf"
       ],
@@ -10583,7 +10586,7 @@
     },
     {
       "path": "scripts/contract.py",
-      "sha256": "48d3886dc25204ee204ee14c433af2f309a6967d100daf7ffc034987262af514",
+      "sha256": "22027f59260349fed959a15ce34a0dca5e37930ed652d9b16c4fe19cdb0d2336",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10592,6 +10595,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "e45485b24506e2fcb7533d59f56b5f09ba811479",
         "6ff678bd258ad2c8c35d1ea50da103ac4b8e74a8",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
@@ -10606,7 +10610,7 @@
     },
     {
       "path": "scripts/desktop_contract.py",
-      "sha256": "f8fbbdf7988926b5b21478140d176d072595926e88755372830335d180884a47",
+      "sha256": "cbd87f3c1b339804e9f3b918aed3d1207744c32766f9fc4437cfa463cca06676",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10654,6 +10658,25 @@
         "5580e069100eadb038852ce653a184271a54c87a"
       ],
       "observations": []
+    },
+    {
+      "path": "scripts/finalize-arch-system-graphics.py",
+      "sha256": "953a5593e0addd733b85a70e902de635ebb7d91204ba039bce3a9d0e327a37d6",
+      "group": "conditional-future-license",
+      "rule": "gpl-tools",
+      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
+      "limitation": "Existing third-party expression excluded.",
+      "next_step": "Preserve source and reconstruction permissions.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 2,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        }
+      ]
     },
     {
       "path": "scripts/finalize-cachyos.py",
@@ -11163,7 +11186,7 @@
     },
     {
       "path": "scripts/prepare-build.py",
-      "sha256": "e684d997fa121ad4825a0b563fdc15450d90ed73158ee2cb326e8dfd910a7e41",
+      "sha256": "f2981801725606a5454c3e785c6f3d7723accdd0710b7a5e4dfdb2fcc384f96a",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11182,12 +11205,12 @@
       ],
       "observations": [
         {
-          "line": 35,
+          "line": 36,
           "kind": "mention",
           "text": "    # Hash tracked and non-ignored recipe inputs, including operational license metadata."
         },
         {
-          "line": 37,
+          "line": 38,
           "kind": "mention",
           "text": "              'LICENSE','LICENSE-MAP.md','components','vendor','schema','guest','docs/licensing/OUTPUT-LICENSES.md','docs/licensing/PRIVATE-ARTIFACTS.md','docs/licensing/modules.json','docs/licensing/rules.json','docs/licensing/license-text-sources.json','docs/licensing/licenses'], cwd=ROOT).decode().split('\\0')"
         }
@@ -11195,7 +11218,7 @@
     },
     {
       "path": "scripts/prepare-cachyos.py",
-      "sha256": "9a42fe65227c8b4b248ded4a1b435896921ed837e20345cd46cff0550cfd382f",
+      "sha256": "c62f44c5d4ba884feb29248e6224e81156348b8191aae12aecf10f551f9cf245",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11214,7 +11237,7 @@
       ],
       "observations": [
         {
-          "line": 31,
+          "line": 33,
           "kind": "mention",
           "text": "    'LICENSE', 'LICENSE-MAP.md', 'components', 'vendor', 'schema', 'guest', 'docs/licensing/OUTPUT-LICENSES.md','docs/licensing/PRIVATE-ARTIFACTS.md','docs/licensing/modules.json', 'docs/licensing/rules.json', 'docs/licensing/license-text-sources.json', 'docs/licensing/licenses'], cwd=ROOT).decode().split('\\0')"
         }
@@ -11629,7 +11652,7 @@
     },
     {
       "path": "scripts/promote-release.py",
-      "sha256": "49e7cb8f68937b258d2d94c7f3dd6b2de4b21eee408ce8beae6d59d03fee34a9",
+      "sha256": "28ae135f2e8346a454aad410e0a629417b0ba975bd56b90b888f45f172792284",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11638,6 +11661,7 @@
       "source_index": [],
       "first_local_commit": "4f26829299d5b63ded5762ced671cef91d81584a",
       "local_change_commits": [
+        "e45485b24506e2fcb7533d59f56b5f09ba811479",
         "d81e98de98113808a655ea49ea9f08abe6a6f424",
         "5227c66933e726003546cb65bef2515bbe353526",
         "4f26829299d5b63ded5762ced671cef91d81584a"
@@ -11672,7 +11696,7 @@
     },
     {
       "path": "scripts/publish.py",
-      "sha256": "842d71692964d5fb450a483300fcc8bcd42f7e09aa98383dd4d38047bf3dbbab",
+      "sha256": "96deac4c739bba3f6095913cd958c9869ca1eb96ac7137da2358b9b9f5350625",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11681,6 +11705,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "e45485b24506e2fcb7533d59f56b5f09ba811479",
         "d3d1c9c3747970b2bc6a2f1867f34030f1535f0e",
         "6ff678bd258ad2c8c35d1ea50da103ac4b8e74a8",
         "c5f9dd527f5ba1168a1bf68c1d40d73c5e08282b",
@@ -12180,6 +12205,7 @@
       "source_index": [],
       "first_local_commit": "6ba29ca2f6ee5f1161ead1203ed3cf11a45ea6aa",
       "local_change_commits": [
+        "e45485b24506e2fcb7533d59f56b5f09ba811479",
         "6ba29ca2f6ee5f1161ead1203ed3cf11a45ea6aa"
       ],
       "observations": [
@@ -12279,7 +12305,7 @@
     },
     {
       "path": "scripts/source_delivery.py",
-      "sha256": "28d4ca401e17abe4c3b2489f0fcc0ee52861f2aee56fce2d9f4216fd1fd24534",
+      "sha256": "ce4bae0cc26ce25d216cdac37ac64daa70a970aaf26e2195912ed25d37ba6fa6",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12288,6 +12314,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "e45485b24506e2fcb7533d59f56b5f09ba811479",
         "3f39c1fac948a0f4c0284d890cd9eca317267c16",
         "6ff678bd258ad2c8c35d1ea50da103ac4b8e74a8",
         "9063176f3ee386053e091d82209b6875df530549",
@@ -12375,7 +12402,7 @@
     },
     {
       "path": "scripts/stage-cachyos.py",
-      "sha256": "f3858c768b1fe681002a1568207fec230a3009a8b42054c6e10fbe615b02fe55",
+      "sha256": "89c589c17356d37a2866daf240ca7b05612269f43dfc9cc5812b56814b0468e7",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12408,7 +12435,7 @@
     },
     {
       "path": "scripts/stage-guest.py",
-      "sha256": "44fbbf87b33160a0cf7d0266c8c409e934280598791967ec72f790b4efe148b2",
+      "sha256": "9ec015bed50444642de38530a26cca794a5e7bf95e016d153621f195cbcc0040",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12441,7 +12468,7 @@
     },
     {
       "path": "scripts/stage-protocol.py",
-      "sha256": "a1f1b033aafe29bf2bae1c212abf2e5b1db4bce4114d8f362dfa5c08b427fe01",
+      "sha256": "22b6c61f731ac21e54f6a8ef85ef51f98c37547cd651ec7a97a98a67f02cfbe1",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12495,7 +12522,7 @@
     },
     {
       "path": "scripts/validate-cachyos.py",
-      "sha256": "49d3e3862ad3f6c18b8cecf1b87182bc43d04febd3c9574bb5fa91c021bbeaae",
+      "sha256": "c5f840cdcd6b5c7219206d33df4638c6c424cfda3fe27ffdd1bb47009c376204",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12519,7 +12546,7 @@
     },
     {
       "path": "scripts/validate-rootfs.py",
-      "sha256": "734c1cc1c2cc2b3571c7468fa8fec64cf19e01ea4f33a4991a7d3cb3d6a40b50",
+      "sha256": "2d83c43fc465004d00b5bb448801741b4821ba9ab13fa263ee0d7d56a5be6656",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",

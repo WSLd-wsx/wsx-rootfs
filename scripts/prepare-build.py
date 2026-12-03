@@ -18,6 +18,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--version')
     p.add_argument('--revision', type=int, default=0)
+    p.add_argument('--system-graphics', action='store_true')
     p.add_argument('--repo', required=True)
     p.add_argument('--output', type=Path, required=True)
     args = p.parse_args()
@@ -39,6 +40,8 @@ def main():
     inputs = dict(distribution_id='WSX-omarchy', architecture='x86_64', wsx_revision=args.revision,
                   upstream_release=upstream['upstream_release'], upstream_commit=upstream['upstream_commit'],
                   recipe_files=hashes)
+    if args.system_graphics:
+        inputs['graphics_stack'] = 'arch-system'
     inputs = attach_operations(inputs)
     build_id = identity(inputs)
     tag = 'WSX-omarchy-' + upstream['upstream_release'].removeprefix('v') + '-r' + str(args.revision)

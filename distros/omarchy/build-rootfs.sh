@@ -47,9 +47,17 @@ EOF
 mkdir -p /output/rootfs/usr/share/wsx/upstream
 cp /output/rootfs/usr/share/omarchy/bin/omarchy-provision-first-run /output/rootfs/usr/share/wsx/upstream/
 install -m 0755 guest/first-run.sh /output/rootfs/usr/share/omarchy/bin/omarchy-provision-first-run
-python scripts/stage-guest.py /output/rootfs /output/private
-mkdir -p "/output/rootfs/usr/share/licenses/wsx-components"
-cp -a /output/image-materials/component-materials/notices/. "/output/rootfs/usr/share/licenses/wsx-components/"
+components=()
+validation=(--system-graphics)
+if [[ ${1:-} != --system-graphics ]]; then
+  components=(/output/private)
+  validation=()
+fi
+python scripts/stage-guest.py /output/rootfs "${components[@]}"
+if (( ${#components[@]} )); then
+  mkdir -p "/output/rootfs/usr/share/licenses/wsx-components"
+  cp -a /output/image-materials/component-materials/notices/. "/output/rootfs/usr/share/licenses/wsx-components/"
+fi
 mkdir -p /output/rootfs/usr/share/fonts/omarchy
 cp -a /output/omarchy-source/default/fonts/omarchy/. /output/rootfs/usr/share/fonts/omarchy/
 cp /etc/pacman.conf /output/rootfs/etc/pacman.conf
@@ -80,5 +88,7 @@ arch-chroot /output/rootfs pacman -Qkk > /output/package-files-check.txt || true
 # A failed package-file check is evidence, not automatic acceptance: the offline
 # validator checks required executables, dependencies and intentional overlays.
 python scripts/sanitize-rootfs.py /output/rootfs
-python scripts/write-image-license-map.py /output
-python scripts/validate-rootfs.py /output/rootfs /output
+if (( ${#components[@]} )); then
+  python scripts/write-image-license-map.py /output
+fi
+python scripts/validate-rootfs.py /output/rootfs /output "${validation[@]}"

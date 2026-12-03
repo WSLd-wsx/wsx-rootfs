@@ -51,7 +51,7 @@ def runtime_pin():
     return pin, files
 
 
-def packaged_profile(rootfs, require_bootstrap=False):
+def packaged_profile(rootfs, require_bootstrap=False, system_graphics=False):
     rootfs = Path(rootfs)
     base = rootfs/'usr/lib/wsx'
     for name in (('guest-profile.json',) if require_bootstrap else FILES):
@@ -84,6 +84,15 @@ def packaged_profile(rootfs, require_bootstrap=False):
     raw = (base/'guest-profile.json').read_bytes()
     profile = json.loads(raw)
     consumer = {'hyprland':'opaque-consumer','plasma':'kwin-opaque', 'mutter':'mutter-opaque'}.get(profile.get('implementation'))
+    if system_graphics:
+        if (profile.get('schema_version') != 1 or profile.get('graphics_stack') != 'arch-system'
+                or profile.get('implementation') not in ('hyprland', 'plasma')
+                or profile.get('consumer') != profile['implementation']
+                or profile.get('component_manifests') != {}
+                or any((base/'runtime'/name).exists()
+                       for name in ('mesa', 'venus', 'opaque-consumer', 'kwin-opaque'))):
+            raise ValueError('Invalid system graphics Guest profile')
+        return hashlib.sha256(raw).hexdigest()
     if (profile.get('schema_version') != 1 or not consumer or profile.get('consumer') != consumer
             or set(profile.get('component_manifests',{})) != {'mesa','venus',consumer}):
         raise ValueError('Invalid packaged Guest profile')
@@ -94,7 +103,7 @@ def packaged_profile(rootfs, require_bootstrap=False):
     return hashlib.sha256(raw).hexdigest()
 
 
-def declaration(rootfs, runtime_receipt=None, minimum_core=None):
+def declaration(rootfs, runtime_receipt=None, minimum_core=None, *, system_graphics=False):
     pin, files = runtime_pin()
     if bool(runtime_receipt) != bool(minimum_core):
         raise ValueError('Desktop pairing and minimum Core must be supplied together')
@@ -111,7 +120,10 @@ def declaration(rootfs, runtime_receipt=None, minimum_core=None):
                 if hashlib.file_digest(stream,'sha256').hexdigest() != entry['sha256']:
                     raise ValueError('Runtime hash mismatch')
     result = {k:v for k,v in pin.items() if k != 'minimum_wsx_core_version'}
-    result.update(guest_profile_sha256=packaged_profile(rootfs, pin.get('guest_bootstrap_major') == 2), required_capabilities=CAPABILITIES)
+    result.update(
+        guest_profile_sha256=packaged_profile(rootfs, pin.get('guest_bootstrap_major') == 2, system_graphics),
+        required_capabilities=[*CAPABILITIES, 'graphics.linear-only-v1'] if system_graphics else CAPABILITIES,
+    )
     return result
 
 

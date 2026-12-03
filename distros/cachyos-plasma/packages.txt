@@ -57,6 +57,7 @@ wayland
 qt6-wayland
 vulkan-icd-loader
 mesa
+vulkan-virtio
 libglvnd
 seatd
 acl

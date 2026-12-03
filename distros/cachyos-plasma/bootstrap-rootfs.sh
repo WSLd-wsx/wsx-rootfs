@@ -2,8 +2,7 @@
 # Bootstrap a signed generic x86-64 CachyOS Plasma candidate inside CI.
 set -euo pipefail
 cd /workspace
-# Match the validated private KWin/Plasma 6.8.3 ABI using a signed Arch
-# repository snapshot. Restore normal rolling mirrors inside the final image.
+# Use a signed Arch repository snapshot. Restore rolling mirrors in the image.
 cp /etc/pacman.d/mirrorlist /tmp/wsx-rolling-mirrorlist
 read -r arch_snapshot < distros/cachyos-plasma/arch-snapshot
 printf 'Server = %s$repo/os/$arch\n' "$arch_snapshot" > /etc/pacman.d/mirrorlist
@@ -25,13 +24,15 @@ retry_package_operation() {
 download_config=/tmp/wsx-pacman-download.conf
 cp /etc/pacman.conf "$download_config"
 sed -i '/^\[options\]$/a DisableDownloadTimeout\nXferCommand = /usr/bin/curl --fail --location --connect-timeout 20 --max-time 120 --continue-at - --output %o %u' "$download_config"
-retry_package_operation pacman --config "$download_config" -Syu --noconfirm --needed archlinux-keyring aria2
+retry_package_operation pacman --config "$download_config" -Syu --noconfirm --needed archlinux-keyring aria2 gcc
 
 # Keep the download configuration in the builder. The finished system uses /etc/pacman.conf.
 aria2_xfer='XferCommand = /usr/bin/timeout --kill-after=15s 5m /usr/bin/aria2c --no-conf --continue=true --auto-file-renaming=false --file-allocation=none --console-log-level=warn --summary-interval=0 --connect-timeout=20 --timeout=60 --max-tries=5 --retry-wait=5 --max-file-not-found=1 --max-connection-per-server=4 --min-split-size=1M --split=4 --dir=/ --out %o %u'
 sed -i "s|^XferCommand = /usr/bin/curl .*|$aria2_xfer|" "$download_config"
 retry_package_operation pacman --config "$download_config" -S --noconfirm --needed arch-install-scripts python gcc
-python3 /workspace/scripts/source-support.py WSX-cachyos-plasma
+if [[ ${1:-} != --system-graphics ]]; then
+    python3 /workspace/scripts/source-support.py WSX-cachyos-plasma
+fi
 python - <<'PYTHON'
 import hashlib, json
 from pathlib import Path

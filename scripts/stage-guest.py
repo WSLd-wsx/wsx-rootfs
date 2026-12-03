@@ -27,15 +27,19 @@ def hashes(path):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('rootfs',type=Path);p.add_argument('components',type=Path);args=p.parse_args()
+    p.add_argument('rootfs', type=Path)
+    p.add_argument('components', type=Path, nargs='?')
+    args = p.parse_args()
     root=args.rootfs.resolve();runtime=root/'usr/lib/wsx/runtime';runtime.mkdir(parents=True)
-    for name in ('mesa','venus'):
-        shutil.copytree(args.components/name,runtime/name,symlinks=True)
-    consumer=runtime/'opaque-consumer'
-    shutil.copytree(args.components/'opaque-consumer', consumer, symlinks=True)
+    if args.components is not None:
+        for name in ('mesa','venus'):
+            shutil.copytree(args.components/name,runtime/name,symlinks=True)
+        consumer=runtime/'opaque-consumer'
+        shutil.copytree(args.components/'opaque-consumer', consumer, symlinks=True)
     for folder in ('session','network'):
         shutil.copytree(ROOT/'vendor/wsx-guest-sources'/folder,runtime/folder)
-    runpy.run_path(str(ROOT/'scripts/session_venus_policy.py'))['configure'](runtime/'session')
+    if args.components is not None:
+        runpy.run_path(str(ROOT/'scripts/session_venus_policy.py'))['configure'](runtime/'session')
     # Parameterize the reference session installer; retain its ownership checks.
     installer=runtime/'session/install.py'
     text=installer.read_text().replace("account = pwd.getpwnam('omarchy')", "account = pwd.getpwnam(os.environ['WSX_USER'])")
@@ -47,7 +51,7 @@ def main():
         shutil.copy2(ROOT/source,root/target);(root/target).chmod(0o755)
     (root/'usr/lib/wsx/runtime-files.json').write_text(json.dumps(hashes(runtime),indent=2)+'\n')
 
-    runpy.run_path(str(ROOT/'scripts/stage-protocol.py'))['stage'](root, 'hyprland')
+    runpy.run_path(str(ROOT/'scripts/stage-protocol.py'))['stage'](root, 'hyprland', system_graphics=args.components is None)
 
 
 if __name__=='__main__': main()

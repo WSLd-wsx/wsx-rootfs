@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
-from contract import ubuntu_system_graphics, parse_install, validate
+from contract import system_graphics, parse_install, validate
 from payload_contract import asset_names, source_asset_names, validate_completion
 from source_delivery import required_assets, check_public_source_delivery
 
@@ -66,7 +66,7 @@ def stable_contract(tag,manifest,source_commit):
         raise ValueError('Stable release requires a supported Guest ABI and explicit minimum Core')
     if not isinstance(manifest.get('desktop_compatibility'),dict):
         raise ValueError('Stable release requires the declared Guest desktop protocol')
-    if manifest.get('source_delivery_schema') != 2 and not ubuntu_system_graphics(manifest):
+    if manifest.get('source_delivery_schema') != 2 and not system_graphics(manifest):
         raise ValueError('Stable release requires public shared source delivery')
 
 def stable_manifest(directory,tag,source_commit,snapshot):
@@ -87,7 +87,7 @@ def stable_manifest(directory,tag,source_commit,snapshot):
     if (directory/'SHA256SUMS').read_text() != expected or json.loads((directory/'validation.json').read_text()) != manifest['validation']:
         raise ValueError('SHA256SUMS or validation report mismatch')
     sources=json.loads((directory/'sources.json').read_text())
-    if (not ubuntu_system_graphics(manifest)
+    if (not system_graphics(manifest)
             and sources.get('component_source_delivery', {}).get('schema_version') != 2):
         raise ValueError('Expected public shared source delivery metadata')
     if required_assets(directory,sources) != list(source_asset_names(manifest)):

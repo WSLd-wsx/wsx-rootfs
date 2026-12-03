@@ -1,14 +1,17 @@
 # WSX desktop rootfs
 
 This repository contains the source inputs, recipes and validation scripts for
-`wsx-omarchy` and `wsx-cachyos-plasma`. The instructions below build the paired
-Linux graphics components and the rootfs **on the local machine**. The component
+`wsx-omarchy` and `wsx-cachyos-plasma`. The instructions below describe the historical paired graphics build **on the local machine**. The component
 sources, build outputs, rootfs directory and compressed archive remain in a local
 work directory. Nothing in this procedure uploads a package or creates a Release.
 
-The hosted Omarchy, CachyOS Plasma and Ubuntu GNOME workflows share the
-[rootfs release and promotion procedure](components/SOURCE-DELIVERY.md#hosted-rootfs-release-procedure).
-The [Ubuntu recipe](distros/ubuntu-gnome/README.md) documents its inputs.
+The hosted Omarchy and CachyOS Plasma workflows install signed distribution
+packages for Mesa, Vulkan Virtio, Xwayland and the compositor. The image stages
+the Guest v2 bootstrap and requires a WSX product build with the system graphics
+Hyprland or Plasma adapter. A run from a development branch uploads the verified
+payload as an Actions artifact. A run from `main` creates a Draft by default and
+can opt into a prerelease. The [Ubuntu recipe](distros/ubuntu-gnome/README.md)
+describes the corresponding GNOME workflow.
 
 The local build needs network access for the pinned source archives, signed
 distribution packages, builder image and release identity checks.

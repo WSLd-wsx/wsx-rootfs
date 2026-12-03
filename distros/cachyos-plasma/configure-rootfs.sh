@@ -8,9 +8,17 @@ test -f "$root/etc/os-release"
 rm -f "$root/etc/os-release"
 install -m 0644 distros/cachyos-plasma/upstream/iso-os-release "$root/etc/os-release"
 install -m 0644 distros/cachyos-plasma/upstream/iso-cachyos-release "$root/etc/cachyos-release"
-python scripts/stage-cachyos.py "$root" /output/private
-mkdir -p "$root/usr/share/licenses/wsx-components"
-cp -a /output/image-materials/component-materials/notices/. "$root/usr/share/licenses/wsx-components/"
+components=()
+validation=(--system-graphics)
+if [[ ${1:-} != --system-graphics ]]; then
+  components=(/output/private)
+  validation=()
+fi
+python scripts/stage-cachyos.py "$root" "${components[@]}"
+if (( ${#components[@]} )); then
+  mkdir -p "$root/usr/share/licenses/wsx-components"
+  cp -a /output/image-materials/component-materials/notices/. "$root/usr/share/licenses/wsx-components/"
+fi
 cp /etc/pacman.conf "$root/etc/pacman.conf"
 install -d -m 0755 "$root/etc/sudoers.d" "$root/etc/polkit-1/rules.d"
 printf '%%wheel ALL=(ALL:ALL) ALL\n' > "$root/etc/sudoers.d/10-wsx-wheel"
@@ -31,5 +39,7 @@ printf 'LANG=en_US.UTF-8\n' > "$root/etc/locale.conf"
 arch-chroot "$root" pacman -Qkk > /output/package-files-check.txt || true
 python scripts/sanitize-rootfs.py "$root"
 python scripts/reset-cachyos-keyring.py "$root"
-python scripts/write-image-license-map.py /output
-python scripts/validate-cachyos.py "$root" /output
+if (( ${#components[@]} )); then
+  python scripts/write-image-license-map.py /output
+fi
+python scripts/validate-cachyos.py "$root" /output "${validation[@]}"

@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--snapshot', required=True, help='Explicit internal WSX snapshot date YYYY.M.D')
 p.add_argument('--revision', type=int, required=True)
+p.add_argument('--system-graphics', action='store_true')
 p.add_argument('--repo', required=True)
 p.add_argument('--output', type=Path, required=True)
 a = p.parse_args()
@@ -25,7 +26,8 @@ if not re.fullmatch(r'[0-9]{4}\.(?:[1-9]|1[0-2])\.(?:[1-9]|[12][0-9]|3[01])', a.
 date(*map(int, a.snapshot.split('.')))
 if a.revision < 1:
     raise ValueError('Revision must be positive')
-require_source_recipe('WSX-cachyos-plasma')
+if not a.system_graphics:
+    require_source_recipe('WSX-cachyos-plasma')
 lock = json.loads((ROOT/'distros/cachyos-plasma/upstream/source.json').read_text())
 names = subprocess.check_output(['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard', 'scripts', 'distros/cachyos-plasma',
     'LICENSE', 'LICENSE-MAP.md', 'components', 'vendor', 'schema', 'guest', 'docs/licensing/OUTPUT-LICENSES.md','docs/licensing/PRIVATE-ARTIFACTS.md','docs/licensing/modules.json', 'docs/licensing/rules.json', 'docs/licensing/license-text-sources.json', 'docs/licensing/licenses'], cwd=ROOT).decode().split('\0')
@@ -33,6 +35,8 @@ hashes = {name: identity({'bytes': (ROOT/name).read_bytes().hex()}) for name in 
 inputs = dict(distribution_id='WSX-cachyos-plasma', architecture='x86_64',
               wsx_revision=a.revision, snapshot=a.snapshot, installer_commit=lock['commit'],
               snapshot_kind='explicit-wsx-build-date-not-upstream-release', recipe_files=hashes)
+if a.system_graphics:
+    inputs['graphics_stack'] = 'arch-system'
 inputs = attach_operations(inputs)
 build_id = identity(inputs)
 tag = 'WSX-cachyos-plasma-'+a.snapshot+'-r'+str(a.revision)

@@ -289,8 +289,20 @@ def ubuntu_source_links(commit):
     }
 
 
+def arch_source_links(distribution, commit, upstream):
+    links = {
+        'wsx_recipe': f'https://github.com/WSLd-wsx/wsx-rootfs/tree/{commit}',
+        'arch_package_sources': 'https://gitlab.archlinux.org/archlinux/packaging/packages',
+    }
+    if distribution == 'WSX-omarchy':
+        links['omarchy'] = f'https://github.com/omacom/omarchy/tree/{upstream}'
+    else:
+        links['cachyos_packages'] = 'https://github.com/CachyOS/CachyOS-PKGBUILDS'
+    return links
+
+
 def check_public_source_delivery(directory, sources):
-    from contract import ubuntu_system_graphics
+    from contract import arch_system_graphics, identity, ubuntu_system_graphics
     manifest = json.loads((directory/'manifest.json').read_text())
     if ubuntu_system_graphics(manifest):
         inputs = sources.get('build_inputs', {})
@@ -307,6 +319,23 @@ def check_public_source_delivery(directory, sources):
                        or row['inputs_sha256'] != inputs.get('package_inventory_sha256')
                        for row in manifest['graphics_components'])):
             raise ValueError('Ubuntu system graphics sources differ from the image contract')
+        return
+    if arch_system_graphics(manifest):
+        distro = manifest['distribution_id']
+        inputs = sources['build_inputs']
+        versions = sources['rootfs_packages']
+        desktop = manifest['desktop_compatibility']
+        if (sources['source_links'] != arch_source_links(distro, manifest['build_commit'], manifest['upstream_commit'])
+                or inputs['build_commit'] != manifest['build_commit']
+                or inputs['build_identity'] != manifest['build_identity']
+                or identity(inputs['inputs']) != manifest['build_identity']
+                or inputs['inputs']['distribution_id'] != distro
+                or inputs['inputs']['graphics_stack'] != 'arch-system'
+                or sources['desktop_compatibility'] != desktop
+                or any(row['version'] != versions.get(row['name'])
+                       or row['inputs_sha256'] != identity(versions)
+                       for row in manifest['graphics_components'])):
+            raise ValueError('Arch system graphics sources differ from the image contract')
         return
     delivery = sources.get('component_source_delivery',{})
     if delivery.get('schema_version') == 2:
