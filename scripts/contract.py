@@ -52,8 +52,7 @@ def arch_system_graphics(manifest):
     return (manifest.get('distribution_id') in ARCH_GRAPHICS_PACKAGES
             and manifest.get('graphics_stack') == 'arch-system'
             and 'source_delivery_schema' not in manifest
-            and desktop.get('guest_bootstrap_major') == 2
-            and 'graphics.linear-only-v1' in desktop.get('required_capabilities', []))
+            and desktop.get('guest_bootstrap_major') == 2)
 
 
 def system_graphics(manifest):

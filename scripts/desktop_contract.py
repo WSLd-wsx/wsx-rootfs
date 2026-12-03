@@ -122,7 +122,7 @@ def declaration(rootfs, runtime_receipt=None, minimum_core=None, *, system_graph
     result = {k:v for k,v in pin.items() if k != 'minimum_wsx_core_version'}
     result.update(
         guest_profile_sha256=packaged_profile(rootfs, pin.get('guest_bootstrap_major') == 2, system_graphics),
-        required_capabilities=[*CAPABILITIES, 'graphics.linear-only-v1'] if system_graphics else CAPABILITIES,
+        required_capabilities=CAPABILITIES,
     )
     return result
 
