@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 set -euo pipefail
 
-[[ $# == 2 && $(id -u) == 0 ]]
+[[ $(id -u) == 0 && ( $# == 2 || ( $# == 3 && $3 == --report-only ) ) ]]
 if [[ ${WSX_ISO_BUILD_NAMESPACE:-} != 1 ]]; then
     exec unshare --mount --propagation private env WSX_ISO_BUILD_NAMESPACE=1 bash "$0" "$@"
 fi
@@ -87,10 +87,6 @@ for tool in modinfo modprobe insmod rmmod runuser; do
         ln -s "../sbin/$tool" "$root/usr/bin/$tool"
     fi
 done
-# Match the WSL recipe: desktop Snaps are installed after boot, if requested.
-du -sh "$root/var/lib/snapd" "$root/var/cache" "$root/usr/lib" || true
-rm -rf -- "$root/var/lib/snapd/seed" "$root/var/lib/snapd/snaps" "$root/var/lib/snapd/cache"
-rm -f -- "$root/var/lib/snapd/state.json"
 if [[ -d "$root/var/lib/apt/lists" ]]; then
     find "$root/var/lib/apt/lists" -maxdepth 1 -type f -delete
 fi
@@ -108,9 +104,16 @@ test ! -s "$output/dpkg-audit.txt"
 guest dpkg-query -W -f='${binary:Package}\t${Version}\t${db:Status-Status}\n' |
     awk -F '\t' '$3 == "installed" {print $1 "\t" $2}' |
     LC_ALL=C sort > "$output/installed-packages.tsv"
-image=WSX-Ubuntu-26.04.1-desktop.wsl
-du -xh --max-depth=2 "$root" | sort -hr | sed -n '1,20p' > "$output/rootfs-sizes.txt"
+du -ax -B1 --max-depth=4 "$root" | sort -nr | sed -n '1,80p' | sed "s|$root|/|; s|//|/|" +    > "$output/rootfs-sizes.txt"
+guest dpkg-query -W -f='${Installed-Size}\t${binary:Package}\t${db:Status-Status}\n' |
+    awk -F '\t' '$3 == "installed"' | sort -nr | sed -n '1,60p' > "$output/package-sizes.tsv"
 cat "$output/rootfs-sizes.txt"
+cat "$output/package-sizes.tsv"
+if [[ ${3:-} == --report-only ]]; then
+    chown --reference="$(dirname "$output")" "$output" "$output"/*
+    exit 0
+fi
+image=WSX-Ubuntu-26.04.1-desktop.wsl
 tar -C "$root" "${metadata[@]}" --format=pax -czf "$output/$image" .
 python3 "$scripts/verify-wsl-archive.py" "$root" "$output/$image" > "$output/archive-verification.json"
 (cd "$output" && sha256sum "$image" installed-packages.tsv upstream-iso.sha256 graphics-verification.txt dpkg-audit.txt archive-verification.json > SHA256SUMS)

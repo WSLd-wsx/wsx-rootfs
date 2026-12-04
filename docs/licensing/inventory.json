@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "9188141ccdcf30a9b46d6728070bd4097db1f868",
+  "head": "30b04b0b840348d4bb99d7f2cdc058f523939afe",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -303,7 +303,7 @@
     },
     {
       "path": ".github/workflows/wsx-ubuntu-stock-rootfs.yml",
-      "sha256": "949ffb80fe9355c9d506d4f82894223f93f3d389dbe7a05bfaeda63101bde064",
+      "sha256": "23561a713cbf74d799a724d4ab3b867a37ee27284fa2bf36921853b90bb5762a",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -312,6 +312,7 @@
       "source_index": [],
       "first_local_commit": "b27b9986f2596758bb9a35b71bc60d35bb2a88c9",
       "local_change_commits": [
+        "30b04b0b840348d4bb99d7f2cdc058f523939afe",
         "b434a304205b1bde519f7177511ffcd4ac10a07b",
         "9dccd71f15a7ae6722a08ac316d689ab3473edba",
         "e45485b24506e2fcb7533d59f56b5f09ba811479",
@@ -325,12 +326,12 @@
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         },
         {
-          "line": 36,
+          "line": 40,
           "kind": "mention",
           "text": "          python3 scripts/audit-licenses.py --check"
         },
         {
-          "line": 37,
+          "line": 41,
           "kind": "mention",
           "text": "          python3 scripts/audit-license-modules.py"
         }
@@ -1736,7 +1737,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/build-iso.sh",
-      "sha256": "6bda1217736383b67fad5eaa4004ec28c36a984b22982a6e04b657a9ee70a9fd",
+      "sha256": "9c66ab972a13426c261b2bf8f7762208c2a3e86ea5da0068f7be5cb92cb958cd",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1745,6 +1746,7 @@
       "source_index": [],
       "first_local_commit": "9dccd71f15a7ae6722a08ac316d689ab3473edba",
       "local_change_commits": [
+        "30b04b0b840348d4bb99d7f2cdc058f523939afe",
         "9188141ccdcf30a9b46d6728070bd4097db1f868",
         "9dccd71f15a7ae6722a08ac316d689ab3473edba"
       ],

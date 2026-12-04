@@ -10,6 +10,10 @@ on:
           - wsl
           - desktop-iso
         default: wsl
+      iso_report_only:
+        description: Inspect ISO rootfs sizes without building or releasing an archive
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -69,14 +73,29 @@ jobs:
           compression-level: 0
       - name: Build and audit the minimal Ubuntu desktop from ISO
         if: inputs.base_image == 'desktop-iso'
+        env:
+          REPORT_ONLY: ${{ inputs.iso_report_only }}
         run: |
           set -euo pipefail
           mkdir -p out/inputs
           iso=out/inputs/ubuntu-26.04.1-desktop-amd64.iso
           curl --fail --location --retry 4 --output "$iso" "https://releases.ubuntu.com/26.04/${iso##*/}"
-          sudo bash distros/ubuntu-gnome/build-iso.sh "$iso" out/stock
+          options=()
+          if [[ $REPORT_ONLY == true ]]; then options+=(--report-only); fi
+          sudo bash distros/ubuntu-gnome/build-iso.sh "$iso" out/stock "${options[@]}"
           rm "$iso"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: inputs.base_image == 'desktop-iso' && inputs.iso_report_only
+        with:
+          name: ubuntu-iso-size-report
+          path: |
+            out/stock/rootfs-sizes.txt
+            out/stock/package-sizes.tsv
+            out/stock/installed-packages.tsv
+            out/stock/removed-packages.log
+          if-no-files-found: error
       - name: Publish the verified WSX prerelease
+        if: inputs.base_image != 'desktop-iso' || !inputs.iso_report_only
         env:
           GH_TOKEN: ${{ github.token }}
           WSX_REVISION: ${{ steps.version.outputs.revision }}
