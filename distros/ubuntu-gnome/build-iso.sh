@@ -98,7 +98,7 @@ if [[ $layer == minimal.standard.squashfs ]]; then
     done
     obsolete=("${safe[@]}")
 fi
-if ((${#obsolete[@]})); then
+if ((${#obsolete[@]})) || [[ $app_center == true ]]; then
     policy="$root/usr/sbin/policy-rc.d"
     if [[ -e "$policy" || -L "$policy" ]]; then mv "$policy" "$stage/policy-rc.d"; fi
     printf '#!/bin/sh\nexit 101\n' > "$policy"
@@ -112,7 +112,22 @@ if ((${#obsolete[@]})); then
     mknod -m 666 "$root/dev/urandom" c 1 9
     mount -t proc -o nosuid,nodev,noexec proc "$root/proc"
     mounts+=("$root/proc")
-    guest apt-get -o Dpkg::Use-Pty=0 -y --no-download purge "${obsolete[@]}" | tee "$output/removed-packages.log"
+    if ((${#obsolete[@]})); then
+        guest apt-get -o Dpkg::Use-Pty=0 -y --no-download purge "${obsolete[@]}" | tee "$output/removed-packages.log"
+    fi
+    if [[ $app_center == true ]]; then
+        # Ubuntu's official snapd 2.78 handles the Linux 6.18 mount namespace ordering bug.
+        snapd_version=2.78+ubuntu26.04
+        if guest dpkg --compare-versions "$(guest dpkg-query -W -f='${Version}' snapd)" lt "$snapd_version"; then
+            snapd_package="snapd_${snapd_version}_amd64.deb"
+            snapd_sha=562b24aa18e76e4ce228ff3895c4b39452e3725cec377fbcebd134d3851e2573
+            curl --fail --location --retry 3 --output "$root/tmp/$snapd_package" \
+                "https://archive.ubuntu.com/ubuntu/pool/main/s/snapd/$snapd_package"
+            printf '%s  %s\n' "$snapd_sha" "$root/tmp/$snapd_package" | sha256sum --check --strict
+            guest dpkg --install "/tmp/$snapd_package"
+            rm "$root/tmp/$snapd_package"
+        fi
+    fi
     umount "$root/proc" "$root/dev"
     mounts=()
     rm "$policy"
