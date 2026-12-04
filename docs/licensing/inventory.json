@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "e5ba46e6d794152dfe5c5985a396631382fa4093",
+  "head": "477255317600cd3a9e73ee2798c5c90dc59a39db",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -303,7 +303,7 @@
     },
     {
       "path": ".github/workflows/wsx-ubuntu-stock-rootfs.yml",
-      "sha256": "3e7e1fb4e9d73ff5e7338252f50c11de7c394f5c9dc275ba63d6550d51f535dc",
+      "sha256": "e3407a6ea3a77a5f567667d02d3192a5bf93509ad798c296ff4e9659f66940e3",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -312,6 +312,7 @@
       "source_index": [],
       "first_local_commit": "b27b9986f2596758bb9a35b71bc60d35bb2a88c9",
       "local_change_commits": [
+        "477255317600cd3a9e73ee2798c5c90dc59a39db",
         "e5ba46e6d794152dfe5c5985a396631382fa4093",
         "f7fdbdc933b8c0ca77b7e3c98bd6a35430ffc991",
         "30b04b0b840348d4bb99d7f2cdc058f523939afe",
@@ -328,12 +329,12 @@
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         },
         {
-          "line": 41,
+          "line": 42,
           "kind": "mention",
           "text": "          python3 scripts/audit-licenses.py --check"
         },
         {
-          "line": 42,
+          "line": 43,
           "kind": "mention",
           "text": "          python3 scripts/audit-license-modules.py"
         }
@@ -1739,7 +1740,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/build-iso.sh",
-      "sha256": "52197b4b6707ae0767b96c4642c55e31f467575a6442b40b80cfd1182573f7b2",
+      "sha256": "a71bf1591b76d2069afd9029cb549c2d25b8c87f1bcdd30993747b510cfa8e60",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1748,6 +1749,7 @@
       "source_index": [],
       "first_local_commit": "9dccd71f15a7ae6722a08ac316d689ab3473edba",
       "local_change_commits": [
+        "477255317600cd3a9e73ee2798c5c90dc59a39db",
         "e5ba46e6d794152dfe5c5985a396631382fa4093",
         "e37ddcfd5fef3c2c4a9dd883fdcf3176e7f2d1f4",
         "f7fdbdc933b8c0ca77b7e3c98bd6a35430ffc991",
@@ -2025,6 +2027,25 @@
         "41e5ff7e28330ecec88ba1b09bc39d0995c746ee"
       ],
       "observations": []
+    },
+    {
+      "path": "distros/ubuntu-gnome/trim-iso-app-center.py",
+      "sha256": "fa88c7f31f7777632cde0d0509d61dc05797372f86470eab89407aa1648947ac",
+      "group": "conditional-future-license",
+      "rule": "gpl-tools",
+      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
+      "limitation": "Existing third-party expression excluded.",
+      "next_step": "Preserve source and reconstruction permissions.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 2,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        }
+      ]
     },
     {
       "path": "distros/ubuntu-gnome/virtio-zink.drirc",

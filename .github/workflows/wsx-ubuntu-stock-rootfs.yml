@@ -10,6 +10,7 @@ on:
           - wsl
           - desktop-iso
           - desktop-iso-standard
+          - desktop-iso-app-center
         default: wsl
       iso_report_only:
         description: Inspect ISO rootfs sizes without building or releasing an archive
@@ -42,7 +43,7 @@ jobs:
           python3 scripts/audit-license-modules.py
           bash scripts/prepare-runner.sh
           sudo apt-get update
-          sudo apt-get install -y acl zstd python3-yaml
+          sudo apt-get install -y acl zstd python3-yaml squashfs-tools
       - name: Select next Ubuntu 26.04.1 revision
         id: version
         env:
@@ -85,18 +86,20 @@ jobs:
           options=()
           if [[ $BASE_IMAGE == desktop-iso-standard ]]; then
             options+=(--measure-standard)
+          elif [[ $BASE_IMAGE == desktop-iso-app-center ]]; then
+            options+=(--measure-app-center)
           elif [[ $REPORT_ONLY == true ]]; then
             options+=(--report-only)
           fi
           sudo bash distros/ubuntu-gnome/build-iso.sh "$iso" out/stock "${options[@]}"
           rm "$iso"
-          if [[ $BASE_IMAGE == desktop-iso-standard ]]; then
+          if [[ $BASE_IMAGE == desktop-iso-standard || $BASE_IMAGE == desktop-iso-app-center ]]; then
             bytes=$(cat out/stock/standard-rootfs-zstd19.bytes)
-            printf 'Standard ISO rootfs with Snap images, zstd -19: **%s bytes**\n\nDifference from 2 GiB: **%+d bytes**.\n' \
-              "$bytes" "$((bytes - 2147483648))" >> "$GITHUB_STEP_SUMMARY"
+            printf '%s rootfs, zstd -19: **%s bytes**\n\nDifference from 2 GiB: **%+d bytes**.\n' \
+              "$BASE_IMAGE" "$bytes" "$((bytes - 2147483648))" >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: inputs.base_image == 'desktop-iso-standard' || (inputs.base_image == 'desktop-iso' && inputs.iso_report_only)
+        if: inputs.base_image == 'desktop-iso-standard' || inputs.base_image == 'desktop-iso-app-center' || (inputs.base_image == 'desktop-iso' && inputs.iso_report_only)
         with:
           name: ubuntu-iso-size-report
           path: |
