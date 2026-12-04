@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "477255317600cd3a9e73ee2798c5c90dc59a39db",
+  "head": "fad14503f8603bd0fe9daa69b87668d4961b2ecd",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -303,7 +303,7 @@
     },
     {
       "path": ".github/workflows/wsx-ubuntu-stock-rootfs.yml",
-      "sha256": "e3407a6ea3a77a5f567667d02d3192a5bf93509ad798c296ff4e9659f66940e3",
+      "sha256": "5057dcd2435855486dedb36624fbb0598cd4ef7aa4e0b77009c4ecf12916a0d3",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -312,6 +312,7 @@
       "source_index": [],
       "first_local_commit": "b27b9986f2596758bb9a35b71bc60d35bb2a88c9",
       "local_change_commits": [
+        "fad14503f8603bd0fe9daa69b87668d4961b2ecd",
         "477255317600cd3a9e73ee2798c5c90dc59a39db",
         "e5ba46e6d794152dfe5c5985a396631382fa4093",
         "f7fdbdc933b8c0ca77b7e3c98bd6a35430ffc991",
@@ -1740,7 +1741,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/build-iso.sh",
-      "sha256": "a71bf1591b76d2069afd9029cb549c2d25b8c87f1bcdd30993747b510cfa8e60",
+      "sha256": "cbc056915a45cdc8a5b9d48dc17852941a9d91eabd883e980f4ebccdcfe004fd",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1749,6 +1750,7 @@
       "source_index": [],
       "first_local_commit": "9dccd71f15a7ae6722a08ac316d689ab3473edba",
       "local_change_commits": [
+        "fad14503f8603bd0fe9daa69b87668d4961b2ecd",
         "477255317600cd3a9e73ee2798c5c90dc59a39db",
         "e5ba46e6d794152dfe5c5985a396631382fa4093",
         "e37ddcfd5fef3c2c4a9dd883fdcf3176e7f2d1f4",
@@ -2037,8 +2039,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "fad14503f8603bd0fe9daa69b87668d4961b2ecd",
+      "local_change_commits": [
+        "fad14503f8603bd0fe9daa69b87668d4961b2ecd"
+      ],
       "observations": [
         {
           "line": 2,
@@ -10329,7 +10333,7 @@
     },
     {
       "path": "scripts/bundle-ubuntu-system-graphics.py",
-      "sha256": "f40059bb271c4ad21e6e53dec75bf758787184e0eca30cc065d6cd5b2fa4b760",
+      "sha256": "a31f2cf17297de6722a65b1ce635c094e155d9a1b86f946bd757db7a5b8402e7",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12385,7 +12389,7 @@
     },
     {
       "path": "scripts/source_delivery.py",
-      "sha256": "c161f0018d92521ad523f1e0a72382dd85021bcdda473bfc03f4349c982b9961",
+      "sha256": "7804cc240e2c3b995d5ff90a60c7a6c143689a84fd74dd477bdff9b1e1c76e61",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",

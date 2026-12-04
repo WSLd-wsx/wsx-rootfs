@@ -30,7 +30,7 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -87,19 +87,23 @@ jobs:
           if [[ $BASE_IMAGE == desktop-iso-standard ]]; then
             options+=(--measure-standard)
           elif [[ $BASE_IMAGE == desktop-iso-app-center ]]; then
-            options+=(--measure-app-center)
+            if [[ $REPORT_ONLY == true ]]; then
+              options+=(--measure-app-center)
+            else
+              options+=(--app-center)
+            fi
           elif [[ $REPORT_ONLY == true ]]; then
             options+=(--report-only)
           fi
           sudo bash distros/ubuntu-gnome/build-iso.sh "$iso" out/stock "${options[@]}"
           rm "$iso"
-          if [[ $BASE_IMAGE == desktop-iso-standard || $BASE_IMAGE == desktop-iso-app-center ]]; then
+          if [[ -f out/stock/standard-rootfs-zstd19.bytes ]]; then
             bytes=$(cat out/stock/standard-rootfs-zstd19.bytes)
             printf '%s rootfs, zstd -19: **%s bytes**\n\nDifference from 2 GiB: **%+d bytes**.\n' \
               "$BASE_IMAGE" "$bytes" "$((bytes - 2147483648))" >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: inputs.base_image == 'desktop-iso-standard' || inputs.base_image == 'desktop-iso-app-center' || (inputs.base_image == 'desktop-iso' && inputs.iso_report_only)
+        if: inputs.base_image == 'desktop-iso-standard' || (inputs.base_image != 'wsl' && inputs.iso_report_only)
         with:
           name: ubuntu-iso-size-report
           path: |
@@ -111,7 +115,7 @@ jobs:
             out/stock/standard-rootfs-zstd19.bytes
           if-no-files-found: error
       - name: Publish the verified WSX prerelease
-        if: inputs.base_image == 'wsl' || (inputs.base_image == 'desktop-iso' && !inputs.iso_report_only)
+        if: inputs.base_image == 'wsl' || (inputs.base_image != 'desktop-iso-standard' && !inputs.iso_report_only)
         env:
           GH_TOKEN: ${{ github.token }}
           WSX_REVISION: ${{ steps.version.outputs.revision }}
@@ -120,10 +124,23 @@ jobs:
           set -euo pipefail
           contract=$(python3 -c 'import json; print(json.load(open("components/desktop-runtime/contract.json"))["runtime_receipt_sha256"])')
           compression=3
-          if [[ $BASE_IMAGE == desktop-iso ]]; then compression=19; fi
-          python3 scripts/bundle-ubuntu-system-graphics.py out/stock out/release "$WSX_REVISION" "$contract" --public --compression-level "$compression"
+          case "$BASE_IMAGE" in
+            desktop-iso) compression=19 ;;
+            desktop-iso-app-center) compression=22 ;;
+          esac
+          time python3 scripts/bundle-ubuntu-system-graphics.py out/stock out/release "$WSX_REVISION" "$contract" --public --compression-level "$compression"
           tag="WSX-ubuntu-26.04.1-r$WSX_REVISION"
-          if [[ $BASE_IMAGE == desktop-iso ]]; then tag=WSX-Ubuntu-26.04.1; fi
+          if [[ $BASE_IMAGE != wsl ]]; then
+            tag=WSX-Ubuntu-26.04.1
+            bytes=$(python3 -c 'import json; print(json.load(open("out/release/manifest.json"))["compressed_size"])')
+            printf 'ISO rootfs archive: **%s bytes**. Difference from 2 GiB: **%+d bytes**.\n' \
+              "$bytes" "$((bytes - 2147483648))" | tee -a "$GITHUB_STEP_SUMMARY"
+            if (( bytes >= 2147483648 )); then
+              echo "Archive reached the release asset limit. Publication skipped." | tee -a "$GITHUB_STEP_SUMMARY"
+              if [[ $BASE_IMAGE == desktop-iso ]]; then exit 1; fi
+              exit 0
+            fi
+          fi
           notes="$RUNNER_TEMP/ubuntu-release-notes.md"
           cat > "$notes" <<EOF
           Ubuntu 26.04.1 GNOME with Ubuntu's graphics packages. Requires a WSX Community Edition build with the stock graphics Mutter Guest adapter and staging-copy Host runtime.
@@ -160,13 +177,17 @@ jobs:
                 f'Published size difference: **{size - baseline:+,} bytes ({(size / baseline - 1) * 100:+.1f}%)**.\n')
           PY
           fi
-          cat "$notes" >> "$GITHUB_STEP_SUMMARY"
-          if [[ $BASE_IMAGE == desktop-iso ]]; then
-            bytes=$(python3 -c 'import json; print(json.load(open("out/release/manifest.json"))["compressed_size"])')
-            echo "ISO rootfs archive: $bytes bytes; margin below 2 GiB: $((2147483648 - bytes)) bytes"
-            if (( bytes >= 2147483648 )); then
-              echo "::error::Rootfs exceeds the GitHub Release asset limit of less than 2 GiB."
-              exit 1
-            fi
+          if [[ $BASE_IMAGE == desktop-iso-app-center ]]; then
+            cat >> "$notes" <<EOF
+
+          ## Ubuntu Desktop ISO
+
+          This image uses the Ubuntu 26.04.1 standard desktop installation source. Ubuntu App Center and its Snap runtimes come preinstalled. Firefox and Thunderbird are available on demand.
+
+          This rolling tag requires a WSX build that supports Ubuntu tags without a revision suffix.
+
+          Rootfs archive: **$bytes bytes** with zstd level 22 and a 64 MiB window.
+          EOF
           fi
+          cat "$notes" >> "$GITHUB_STEP_SUMMARY"
           python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/release --public-prerelease --notes-file "$notes"

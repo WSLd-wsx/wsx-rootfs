@@ -2,10 +2,12 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 set -euo pipefail
 
-[[ $(id -u) == 0 && ( $# == 2 || ( $# == 3 && ( $3 == --report-only || $3 == --measure-standard || $3 == --measure-app-center ) ) ) ]]
+[[ $(id -u) == 0 && ( $# == 2 || ( $# == 3 && ( $3 == --report-only || $3 == --measure-standard || $3 == --measure-app-center || $3 == --app-center ) ) ) ]]
 mode=${3:-}
+app_center=false
+if [[ $mode == --measure-app-center || $mode == --app-center ]]; then app_center=true; fi
 layer=minimal.squashfs
-if [[ $mode == --measure-standard || $mode == --measure-app-center ]]; then layer=minimal.standard.squashfs; fi
+if [[ $mode == --measure-standard || $app_center == true ]]; then layer=minimal.standard.squashfs; fi
 if [[ ${WSX_ISO_BUILD_NAMESPACE:-} != 1 ]]; then
     exec unshare --mount --propagation private env WSX_ISO_BUILD_NAMESPACE=1 bash "$0" "$@"
 fi
@@ -67,10 +69,10 @@ printf '%s\n' "$iso_sha" > "$output/upstream-iso.sha256"
 guest() { LC_ALL=C DEBIAN_FRONTEND=noninteractive chroot "$root" "$@"; }
 # The Desktop kernel, bootloader, live installer and firmware do not serve WSL 2.
 guest dpkg-query -W -f='${binary:Package}\t${db:Status-Status}\n' > "$stage/packages.tsv"
-mapfile -t obsolete < <(awk -F '\t' -v mode="$mode" '$2 == "installed" {
+mapfile -t obsolete < <(awk -F '\t' -v app_center="$app_center" '$2 == "installed" {
     name = $1
     sub(/:[^:]+$/, "", name)
-    if ((mode == "--measure-app-center" && name ~ /^linux-main-modules-zfs-.*-generic$/) ||
+    if ((app_center == "true" && name ~ /^linux-main-modules-zfs-.*-generic$/) ||
         name ~ /^(casper|ubiquity(-.*)?|ubuntu-desktop-bootstrap|linux-(generic|image|modules|headers|firmware|tools)(-.*)?|grub2?(-.*)?|shim(-.*)?|efibootmgr|os-prober|mokutil|memtest86\+|amd64-microcode|intel-microcode|fwupd(-signed)?|firmware-sof-signed)$/)
         print $1
 }' "$stage/packages.tsv")
@@ -135,7 +137,7 @@ if [[ -z $mode ]]; then
     fi
     test "$(guest dpkg-query -W -f='${db:Status-Status}' snapd)" = installed
 fi
-if [[ $mode == --measure-app-center ]]; then
+if [[ $app_center == true ]]; then
     python3 "$recipe/trim-iso-app-center.py" "$root"
 fi
 python3 "$scripts/sanitize-rootfs.py" "$root"
@@ -158,18 +160,23 @@ guest dpkg-query -W -f='${Installed-Size}\t${binary:Package}\t${db:Status-Status
     awk -F '\t' '$3 == "installed"' | sort -nr | sed -n '1,60p' > "$output/package-sizes.tsv"
 cat "$output/rootfs-sizes.txt"
 cat "$output/package-sizes.tsv"
-if [[ $layer == minimal.standard.squashfs ]]; then
+if [[ $mode == --measure-standard || $mode == --measure-app-center ]]; then
     (cd "$root" && find var/lib/snapd -type f -name '*.snap' -printf '%s\t%p\n' | sort -nr) > "$output/snap-images.tsv"
     bytes=$(tar -C "$root" "${metadata[@]}" --format=pax -cf - . | zstd -q -19 -T2 | wc -c)
     printf '%s\n' "$bytes" > "$output/standard-rootfs-zstd19.bytes"
     printf '%s: %s bytes; difference from 2 GiB: %+d bytes\n' "$mode" "$bytes" "$((bytes - 2147483648))"
 fi
-if [[ -n $mode ]]; then
+if [[ -n $mode && $mode != --app-center ]]; then
     chown --reference="$(dirname "$output")" "$output" "$output"/*
     exit 0
 fi
 image=WSX-Ubuntu-26.04.1-desktop.wsl
 tar -C "$root" "${metadata[@]}" --format=pax -czf "$output/$image" .
 python3 "$scripts/verify-wsl-archive.py" "$root" "$output/$image" > "$output/archive-verification.json"
-(cd "$output" && sha256sum "$image" installed-packages.tsv upstream-iso.sha256 graphics-verification.txt dpkg-audit.txt archive-verification.json > SHA256SUMS)
+inputs=("$image" installed-packages.tsv upstream-iso.sha256 graphics-verification.txt dpkg-audit.txt archive-verification.json)
+if [[ $app_center == true ]]; then
+    printf '%s\n' "$layer" > "$output/iso-install-source.txt"
+    inputs+=(iso-install-source.txt)
+fi
+(cd "$output" && sha256sum "${inputs[@]}" > SHA256SUMS)
 chown --reference="$(dirname "$output")" "$output" "$output"/*

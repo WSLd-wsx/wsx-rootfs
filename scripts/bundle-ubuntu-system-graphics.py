@@ -48,7 +48,15 @@ def bundle(args):
         upstream_sha = iso_digest.read_text().strip()
         if not re.fullmatch(r'[0-9a-f]{64}', upstream_sha):
             raise ValueError('Invalid upstream ISO SHA-256')
-        source.update(upstream_desktop_iso_sha256=upstream_sha, install_source='minimal.squashfs')
+        install_source = args.build / 'iso-install-source.txt'
+        layer = install_source.read_text().strip() if install_source.is_file() else 'minimal.squashfs'
+        if layer not in ('minimal.squashfs', 'minimal.standard.squashfs'):
+            raise ValueError('Unknown Ubuntu ISO installation source')
+        source.update(upstream_desktop_iso_sha256=upstream_sha, install_source=layer)
+    compression = ['zstd', '-q', '-T2', f'-{args.compression_level}']
+    if args.compression_level == 22:
+        compression += ['--ultra', '--long=26']
+        source['compression'] = {'level': 22, 'threads': 2, 'window_log': 26}
     identity = hashlib.sha256(json.dumps(source, sort_keys=True).encode()).hexdigest()
     source['build_identity'] = identity
     version = '26.04.1' if iso_digest.is_file() else f'26.04.1-r{args.revision}'
@@ -56,15 +64,23 @@ def bundle(args):
     args.output.mkdir()
     target = args.output / f'{tag}-x86_64.rootfs.tar.zst'
     size = 0
+    tar_digest = hashlib.sha256()
     with gzip.open(image, 'rb') as decoded, target.open('xb') as encoded:
-        with subprocess.Popen(['zstd', '-q', '-T2', f'-{args.compression_level}'], stdin=subprocess.PIPE,
-                              stdout=encoded) as compressor:
+        with subprocess.Popen(compression, stdin=subprocess.PIPE, stdout=encoded) as compressor:
             for chunk in iter(lambda: decoded.read(8 * 1024 * 1024), b''):
                 compressor.stdin.write(chunk)
                 size += len(chunk)
+                if args.compression_level == 22:
+                    tar_digest.update(chunk)
             compressor.stdin.close()
             if compressor.wait():
                 raise RuntimeError('Could not compress the Ubuntu WSL archive')
+    if args.compression_level == 22:
+        with subprocess.Popen(['zstd', '-q', '-dc', '--', str(target)],
+                              stdout=subprocess.PIPE) as decoder:
+            decoded_digest = hashlib.file_digest(decoder.stdout, 'sha256')
+            if decoder.wait() or decoded_digest.digest() != tar_digest.digest():
+                raise ValueError('Compressed rootfs differs from the verified tar stream')
     validation = dict(build='passed', offline='passed', wsl_boot='not_run',
                       gpu_first_frame='not_run', desktop='not_run', stability='not_run')
     manifest = dict(
@@ -122,7 +138,7 @@ if __name__ == '__main__':
     parser.add_argument('revision', type=int)
     parser.add_argument('runtime_receipt_sha256', help='runtime contract digest from the paired Host')
     parser.add_argument('--public', action='store_true', help='Build a public release payload')
-    parser.add_argument('--compression-level', type=int, choices=(3, 19), default=3)
+    parser.add_argument('--compression-level', type=int, choices=(3, 19, 22), default=3)
     args = parser.parse_args()
     if args.revision < 1:
         parser.error('revision must be positive')
