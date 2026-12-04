@@ -87,6 +87,13 @@ for tool in modinfo modprobe insmod rmmod runuser; do
         ln -s "../sbin/$tool" "$root/usr/bin/$tool"
     fi
 done
+# Match the WSL recipe: desktop Snaps are installed after boot, if requested.
+du -sh "$root/var/lib/snapd" "$root/var/cache" "$root/usr/lib" || true
+rm -rf -- "$root/var/lib/snapd/seed" "$root/var/lib/snapd/snaps" "$root/var/lib/snapd/cache"
+rm -f -- "$root/var/lib/snapd/state.json"
+if [[ -d "$root/var/lib/apt/lists" ]]; then
+    find "$root/var/lib/apt/lists" -maxdepth 1 -type f -delete
+fi
 python3 "$scripts/sanitize-rootfs.py" "$root"
 bash "$scripts/configure-native-wsl.sh" "$root"
 python3 "$scripts/stage-ubuntu-system-graphics.py" "$root"
@@ -102,6 +109,8 @@ guest dpkg-query -W -f='${binary:Package}\t${Version}\t${db:Status-Status}\n' |
     awk -F '\t' '$3 == "installed" {print $1 "\t" $2}' |
     LC_ALL=C sort > "$output/installed-packages.tsv"
 image=WSX-Ubuntu-26.04.1-desktop.wsl
+du -xh --max-depth=2 "$root" | sort -hr | sed -n '1,20p' > "$output/rootfs-sizes.txt"
+cat "$output/rootfs-sizes.txt"
 tar -C "$root" "${metadata[@]}" --format=pax -czf "$output/$image" .
 python3 "$scripts/verify-wsl-archive.py" "$root" "$output/$image" > "$output/archive-verification.json"
 (cd "$output" && sha256sum "$image" installed-packages.tsv upstream-iso.sha256 graphics-verification.txt dpkg-audit.txt archive-verification.json > SHA256SUMS)

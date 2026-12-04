@@ -124,5 +124,13 @@ jobs:
                 f'Published size difference: **{size - baseline:+,} bytes ({(size / baseline - 1) * 100:+.1f}%)**.\n')
           PY
           fi
-          python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/release --public-prerelease --notes-file "$notes"
           cat "$notes" >> "$GITHUB_STEP_SUMMARY"
+          if [[ $BASE_IMAGE == desktop-iso ]]; then
+            bytes=$(python3 -c 'import json; print(json.load(open("out/release/manifest.json"))["compressed_size"])')
+            echo "ISO rootfs archive: $bytes bytes"
+            if (( bytes >= 2147483648 )); then
+              echo "::error::Rootfs exceeds the GitHub Release asset limit of less than 2 GiB."
+              exit 1
+            fi
+          fi
+          python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/release --public-prerelease --notes-file "$notes"
