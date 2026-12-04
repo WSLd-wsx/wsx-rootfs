@@ -2,6 +2,14 @@
 name: Build WSX Ubuntu 26.04.1 rootfs
 on:
   workflow_dispatch:
+    inputs:
+      base_image:
+        description: Ubuntu source image
+        type: choice
+        options:
+          - wsl
+          - desktop-iso
+        default: wsl
 
 permissions:
   contents: read
@@ -29,13 +37,14 @@ jobs:
           python3 scripts/audit-license-modules.py
           bash scripts/prepare-runner.sh
           sudo apt-get update
-          sudo apt-get install -y acl zstd
+          sudo apt-get install -y acl zstd python3-yaml
       - name: Select next Ubuntu 26.04.1 revision
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/select-ubuntu-build.py
       - name: Download Ubuntu 26.04.1 inputs
+        if: inputs.base_image != 'desktop-iso'
         run: |
           set -euo pipefail
           mkdir -p out/inputs
@@ -44,6 +53,7 @@ jobs:
               "https://releases.ubuntu.com/26.04/$asset"
           done
       - name: Build and audit the stock graphics rootfs
+        if: inputs.base_image != 'desktop-iso'
         run: |
           set -euo pipefail
           sudo bash distros/ubuntu-gnome/build.sh out/inputs/ubuntu-26.04.1-wsl-amd64.wsl \
@@ -51,19 +61,32 @@ jobs:
           (cd out/stock && sha256sum --check --strict SHA256SUMS)
           printf '### Ubuntu 26.04.1 stock graphics\nUbuntu package versions and archive verification are included in the artifact.\n' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: inputs.base_image != 'desktop-iso'
         with:
           name: ubuntu-26.04.1-stock-graphics-amd64
           path: out/stock/
           if-no-files-found: error
           compression-level: 0
+      - name: Build and audit the minimal Ubuntu desktop from ISO
+        if: inputs.base_image == 'desktop-iso'
+        run: |
+          set -euo pipefail
+          mkdir -p out/inputs
+          iso=out/inputs/ubuntu-26.04.1-desktop-amd64.iso
+          curl --fail --location --retry 4 --output "$iso" "https://releases.ubuntu.com/26.04/${iso##*/}"
+          sudo bash distros/ubuntu-gnome/build-iso.sh "$iso" out/stock
+          rm "$iso"
       - name: Publish the verified WSX prerelease
         env:
           GH_TOKEN: ${{ github.token }}
           WSX_REVISION: ${{ steps.version.outputs.revision }}
+          BASE_IMAGE: ${{ inputs.base_image }}
         run: |
           set -euo pipefail
           contract=$(python3 -c 'import json; print(json.load(open("components/desktop-runtime/contract.json"))["runtime_receipt_sha256"])')
-          python3 scripts/bundle-ubuntu-system-graphics.py out/stock out/release "$WSX_REVISION" "$contract" --public
+          compression=3
+          if [[ $BASE_IMAGE == desktop-iso ]]; then compression=19; fi
+          python3 scripts/bundle-ubuntu-system-graphics.py out/stock out/release "$WSX_REVISION" "$contract" --public --compression-level "$compression"
           tag="WSX-ubuntu-26.04.1-r$WSX_REVISION"
           notes="$RUNNER_TEMP/ubuntu-release-notes.md"
           cat > "$notes" <<EOF
@@ -81,9 +104,23 @@ jobs:
           - [ ] Verify GNOME first frame, keyboard, pointer, and clean shutdown.
           - [ ] Verify hardware-accelerated Vulkan in a Wayland app and an Xwayland app.
 
-          After validation, run [Promote verified rootfs prerelease](https://github.com/$GITHUB_REPOSITORY/actions/workflows/promote-rootfs.yml) with \`$tag\` and \`authorize_promotion\` selected.
+          After validation, run [Promote verified rootfs prerelease](https://github.com/$GITHUB_REPOSITORY/actions/workflows/promote-rootfs.yml) with \`$tag\`.
 
           [Build and offline audit](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [WSX source and recipe](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA) · [Ubuntu upstream release](https://releases.ubuntu.com/26.04/)
           EOF
+          if [[ $BASE_IMAGE == desktop-iso ]]; then
+            baseline=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/WSX-ubuntu-26.04.1-r14" --jq '.assets[] | select(.name == "WSX-ubuntu-26.04.1-r14-x86_64.rootfs.tar.zst") | .size')
+            python3 - "$baseline" <<'PY' >> "$notes"
+          import json, sys
+          from pathlib import Path
+          baseline = int(sys.argv[1])
+          size = json.loads(Path('out/release/manifest.json').read_text())['compressed_size']
+          print(f'\n## ISO comparison\n\n'
+                f'Source: Canonical Ubuntu Desktop 26.04.1 ISO, minimal desktop installation source.\n\n'
+                f'ISO build, zstd level 19: **{size:,} bytes**.\n\n'
+                f'WSL + APT r14, zstd level 3: **{baseline:,} bytes**.\n\n'
+                f'Published size difference: **{size - baseline:+,} bytes ({(size / baseline - 1) * 100:+.1f}%)**.\n')
+          PY
+          fi
           python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/release --public-prerelease --notes-file "$notes"
           cat "$notes" >> "$GITHUB_STEP_SUMMARY"

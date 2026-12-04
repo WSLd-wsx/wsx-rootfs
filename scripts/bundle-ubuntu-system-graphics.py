@@ -42,6 +42,13 @@ def bundle(args):
     source = dict(build_commit=commit, wsl_archive_sha256=digest(image),
                   guest_profile_sha256=profile_digest, package_inventory_sha256=digest(inventory),
                   runtime_receipt_sha256=args.runtime_receipt_sha256)
+    upstream_sha = '48d56724b5c8e60f24893e83e73bbb58c60b3ca22fba3da977075420acd54104'
+    iso_digest = args.build / 'upstream-iso.sha256'
+    if iso_digest.is_file():
+        upstream_sha = iso_digest.read_text().strip()
+        if not re.fullmatch(r'[0-9a-f]{64}', upstream_sha):
+            raise ValueError('Invalid upstream ISO SHA-256')
+        source.update(upstream_desktop_iso_sha256=upstream_sha, install_source='minimal.squashfs')
     identity = hashlib.sha256(json.dumps(source, sort_keys=True).encode()).hexdigest()
     source['build_identity'] = identity
     version = f'26.04.1-r{args.revision}'
@@ -49,7 +56,7 @@ def bundle(args):
     target = args.output / f'WSX-ubuntu-{version}-x86_64.rootfs.tar.zst'
     size = 0
     with gzip.open(image, 'rb') as decoded, target.open('xb') as encoded:
-        with subprocess.Popen(['zstd', '-q', '-T2', '-3'], stdin=subprocess.PIPE,
+        with subprocess.Popen(['zstd', '-q', '-T2', f'-{args.compression_level}'], stdin=subprocess.PIPE,
                               stdout=encoded) as compressor:
             for chunk in iter(lambda: decoded.read(8 * 1024 * 1024), b''):
                 compressor.stdin.write(chunk)
@@ -61,7 +68,7 @@ def bundle(args):
                       gpu_first_frame='not_run', desktop='not_run', stability='not_run')
     manifest = dict(
         schema_version=1, distribution_id='WSX-ubuntu', image_version=version, upstream_release='26.04.1',
-        upstream_image_sha256='48d56724b5c8e60f24893e83e73bbb58c60b3ca22fba3da977075420acd54104',
+        upstream_image_sha256=upstream_sha,
         wsx_revision=args.revision, architecture='x86_64', archive_format='tar.zst',
         asset_name=target.name, sha256=digest(target), compressed_size=target.stat().st_size,
         unpacked_size=size, installation_space_required=size * 3 + target.stat().st_size + 1024**3,
@@ -114,6 +121,7 @@ if __name__ == '__main__':
     parser.add_argument('revision', type=int)
     parser.add_argument('runtime_receipt_sha256', help='runtime contract digest from the paired Host')
     parser.add_argument('--public', action='store_true', help='Build a public release payload')
+    parser.add_argument('--compression-level', type=int, choices=(3, 19), default=3)
     args = parser.parse_args()
     if args.revision < 1:
         parser.error('revision must be positive')

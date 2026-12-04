@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -euo pipefail
+
+[[ $# == 2 && $(id -u) == 0 ]]
+if [[ ${WSX_ISO_BUILD_NAMESPACE:-} != 1 ]]; then
+    exec unshare --mount --propagation private env WSX_ISO_BUILD_NAMESPACE=1 bash "$0" "$@"
+fi
+recipe=$(dirname "$(realpath "$0")")
+scripts=$(realpath "$recipe/../../scripts")
+iso=$(realpath "$1")
+output=$(realpath -m "$2")
+iso_sha=601e30fbf5d97759367c632e2c33630665039b7e2158fd068403da3ccf1bda1f
+printf '%s  %s\n' "$iso_sha" "$iso" | sha256sum --check --strict
+
+stage=$(mktemp -d)
+root=$stage/root
+mounts=()
+cleanup() {
+    local i
+    for ((i=${#mounts[@]}-1; i>=0; i--)); do umount "${mounts[i]}" || return 1; done
+    rm -rf -- "$stage"
+}
+trap cleanup EXIT
+mkdir "$stage"/{iso,base,root}
+mount -o loop,ro "$iso" "$stage/iso"
+mounts+=("$stage/iso")
+casper="$stage/iso/casper"
+python3 - "$casper/install-sources.yaml" <<'PY'
+import sys
+import yaml
+with open(sys.argv[1]) as source:
+    rows = yaml.safe_load(source)
+if not any(row.get('path') == 'minimal.squashfs' for row in rows):
+    raise SystemExit('Expected the declared minimal Ubuntu Desktop installation source')
+PY
+mount -t squashfs -o loop,ro "$casper/minimal.squashfs" "$stage/base"
+mounts+=("$stage/base")
+metadata=(--numeric-owner --acls --xattrs '--xattrs-include=*' --selinux)
+tar -C "$stage/base" "${metadata[@]}" -cf - . | tar -C "$root" "${metadata[@]}" -xf -
+for ((i=${#mounts[@]}-1; i>=0; i--)); do umount "${mounts[i]}"; unset 'mounts[i]'; done
+mkdir "$output"
+printf '%s\n' "$iso_sha" > "$output/upstream-iso.sha256"
+
+guest() { LC_ALL=C DEBIAN_FRONTEND=noninteractive chroot "$root" "$@"; }
+# The Desktop kernel, bootloader, live installer and firmware do not serve WSL 2.
+guest dpkg-query -W -f='${binary:Package}\t${db:Status-Status}\n' > "$stage/packages.tsv"
+mapfile -t obsolete < <(awk -F '\t' '$2 == "installed" {
+    name = $1
+    sub(/:[^:]+$/, "", name)
+    if (name ~ /^(casper|ubiquity(-.*)?|ubuntu-desktop-bootstrap|linux-(generic|image|modules|headers|firmware|tools)(-.*)?|grub(-.*)?|shim(-.*)?|efibootmgr|amd64-microcode|intel-microcode)$/)
+        print $1
+}' "$stage/packages.tsv")
+if ((${#obsolete[@]})); then
+    policy="$root/usr/sbin/policy-rc.d"
+    if [[ -e "$policy" || -L "$policy" ]]; then mv "$policy" "$stage/policy-rc.d"; fi
+    printf '#!/bin/sh\nexit 101\n' > "$policy"
+    chmod 0755 "$policy"
+    # APT maintainer scripts have private /dev and /proc available.
+    mount -t tmpfs -o mode=0755 tmpfs "$root/dev"
+    mounts+=("$root/dev")
+    mknod -m 666 "$root/dev/null" c 1 3
+    mknod -m 666 "$root/dev/zero" c 1 5
+    mknod -m 666 "$root/dev/random" c 1 8
+    mknod -m 666 "$root/dev/urandom" c 1 9
+    mount -t proc -o nosuid,nodev,noexec proc "$root/proc"
+    mounts+=("$root/proc")
+    guest apt-get -y --no-download purge "${obsolete[@]}" > "$output/removed-packages.log"
+    umount "$root/proc" "$root/dev"
+    mounts=()
+    rm "$policy"
+    if [[ -e "$stage/policy-rc.d" || -L "$stage/policy-rc.d" ]]; then mv "$stage/policy-rc.d" "$policy"; fi
+fi
+for tool in modinfo modprobe insmod rmmod runuser; do
+    if [[ ! -x "$root/usr/bin/$tool" ]]; then
+        test -x "$root/usr/sbin/$tool"
+        ln -s "../sbin/$tool" "$root/usr/bin/$tool"
+    fi
+done
+python3 "$scripts/sanitize-rootfs.py" "$root"
+bash "$scripts/configure-native-wsl.sh" "$root"
+python3 "$scripts/stage-ubuntu-system-graphics.py" "$root"
+test -s "$root/usr/share/wayland-sessions/ubuntu.desktop"
+test -s "$root/usr/share/vulkan/icd.d/virtio_icd.json"
+test -z "$(find "$root/usr/lib/wsx/runtime" -mindepth 1 -print -quit)"
+graphics=(gnome-shell libmutter-18-0 libegl-mesa0 libgbm1 libgl1-mesa-dri mesa-vulkan-drivers xwayland)
+guest dpkg --verify "${graphics[@]}" > "$output/graphics-verification.txt"
+test ! -s "$output/graphics-verification.txt"
+guest dpkg --audit > "$output/dpkg-audit.txt"
+test ! -s "$output/dpkg-audit.txt"
+guest dpkg-query -W -f='${binary:Package}\t${Version}\t${db:Status-Status}\n' |
+    awk -F '\t' '$3 == "installed" {print $1 "\t" $2}' |
+    LC_ALL=C sort > "$output/installed-packages.tsv"
+image=WSX-Ubuntu-26.04.1-desktop.wsl
+tar -C "$root" "${metadata[@]}" --format=pax -czf "$output/$image" .
+python3 "$scripts/verify-wsl-archive.py" "$root" "$output/$image" > "$output/archive-verification.json"
+(cd "$output" && sha256sum "$image" installed-packages.tsv upstream-iso.sha256 graphics-verification.txt dpkg-audit.txt archive-verification.json > SHA256SUMS)
+chown --reference="$(dirname "$output")" "$output" "$output"/*
