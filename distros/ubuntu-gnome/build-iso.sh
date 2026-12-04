@@ -30,9 +30,19 @@ python3 - "$casper/install-sources.yaml" <<'PY'
 import sys
 import yaml
 with open(sys.argv[1]) as source:
-    rows = yaml.safe_load(source)
-if not any(row.get('path') == 'minimal.squashfs' for row in rows):
+    catalog = yaml.safe_load(source)
+rows = catalog.get('sources', []) if isinstance(catalog, dict) else catalog
+if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+    raise SystemExit('Invalid Ubuntu Desktop installation source catalog')
+sources = [row for row in rows if row.get('id') == 'ubuntu-desktop-minimal']
+if len(sources) != 1:
     raise SystemExit('Expected the declared minimal Ubuntu Desktop installation source')
+source = sources[0]
+paths = [source.get('path')] + [
+    variation.get('path') for variation in source.get('variations', {}).values()
+]
+if 'minimal.squashfs' not in paths:
+    raise SystemExit(f'Minimal Desktop source does not declare minimal.squashfs: {paths}')
 PY
 mount -t squashfs -o loop,ro "$casper/minimal.squashfs" "$stage/base"
 mounts+=("$stage/base")
