@@ -9,6 +9,7 @@ on:
         options:
           - wsl
           - desktop-iso
+          - desktop-iso-standard
         default: wsl
       iso_report_only:
         description: Inspect ISO rootfs sizes without building or releasing an archive
@@ -48,7 +49,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/select-ubuntu-build.py
       - name: Download Ubuntu 26.04.1 inputs
-        if: inputs.base_image != 'desktop-iso'
+        if: inputs.base_image == 'wsl'
         run: |
           set -euo pipefail
           mkdir -p out/inputs
@@ -57,7 +58,7 @@ jobs:
               "https://releases.ubuntu.com/26.04/$asset"
           done
       - name: Build and audit the stock graphics rootfs
-        if: inputs.base_image != 'desktop-iso'
+        if: inputs.base_image == 'wsl'
         run: |
           set -euo pipefail
           sudo bash distros/ubuntu-gnome/build.sh out/inputs/ubuntu-26.04.1-wsl-amd64.wsl \
@@ -65,27 +66,37 @@ jobs:
           (cd out/stock && sha256sum --check --strict SHA256SUMS)
           printf '### Ubuntu 26.04.1 stock graphics\nUbuntu package versions and archive verification are included in the artifact.\n' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: inputs.base_image != 'desktop-iso'
+        if: inputs.base_image == 'wsl'
         with:
           name: ubuntu-26.04.1-stock-graphics-amd64
           path: out/stock/
           if-no-files-found: error
           compression-level: 0
-      - name: Build and audit the minimal Ubuntu desktop from ISO
-        if: inputs.base_image == 'desktop-iso'
+      - name: Build and audit the Ubuntu desktop from ISO
+        if: inputs.base_image != 'wsl'
         env:
           REPORT_ONLY: ${{ inputs.iso_report_only }}
+          BASE_IMAGE: ${{ inputs.base_image }}
         run: |
           set -euo pipefail
           mkdir -p out/inputs
           iso=out/inputs/ubuntu-26.04.1-desktop-amd64.iso
           curl --fail --location --retry 4 --output "$iso" "https://releases.ubuntu.com/26.04/${iso##*/}"
           options=()
-          if [[ $REPORT_ONLY == true ]]; then options+=(--report-only); fi
+          if [[ $BASE_IMAGE == desktop-iso-standard ]]; then
+            options+=(--measure-standard)
+          elif [[ $REPORT_ONLY == true ]]; then
+            options+=(--report-only)
+          fi
           sudo bash distros/ubuntu-gnome/build-iso.sh "$iso" out/stock "${options[@]}"
           rm "$iso"
+          if [[ $BASE_IMAGE == desktop-iso-standard ]]; then
+            bytes=$(cat out/stock/standard-rootfs-zstd19.bytes)
+            printf 'Standard ISO rootfs with Snap images, zstd -19: **%s bytes**\n\nDifference from 2 GiB: **%+d bytes**.\n' \
+              "$bytes" "$((bytes - 2147483648))" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: inputs.base_image == 'desktop-iso' && inputs.iso_report_only
+        if: inputs.base_image == 'desktop-iso-standard' || (inputs.base_image == 'desktop-iso' && inputs.iso_report_only)
         with:
           name: ubuntu-iso-size-report
           path: |
@@ -93,9 +104,11 @@ jobs:
             out/stock/package-sizes.tsv
             out/stock/installed-packages.tsv
             out/stock/removed-packages.log
+            out/stock/snap-images.tsv
+            out/stock/standard-rootfs-zstd19.bytes
           if-no-files-found: error
       - name: Publish the verified WSX prerelease
-        if: inputs.base_image != 'desktop-iso' || !inputs.iso_report_only
+        if: inputs.base_image == 'wsl' || (inputs.base_image == 'desktop-iso' && !inputs.iso_report_only)
         env:
           GH_TOKEN: ${{ github.token }}
           WSX_REVISION: ${{ steps.version.outputs.revision }}
