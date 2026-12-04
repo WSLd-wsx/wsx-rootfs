@@ -88,6 +88,7 @@ jobs:
           if [[ $BASE_IMAGE == desktop-iso ]]; then compression=19; fi
           python3 scripts/bundle-ubuntu-system-graphics.py out/stock out/release "$WSX_REVISION" "$contract" --public --compression-level "$compression"
           tag="WSX-ubuntu-26.04.1-r$WSX_REVISION"
+          if [[ $BASE_IMAGE == desktop-iso ]]; then tag=WSX-Ubuntu-26.04.1; fi
           notes="$RUNNER_TEMP/ubuntu-release-notes.md"
           cat > "$notes" <<EOF
           Ubuntu 26.04.1 GNOME with Ubuntu's graphics packages. Requires a WSX Community Edition build with the stock graphics Mutter Guest adapter and staging-copy Host runtime.
@@ -117,6 +118,7 @@ jobs:
           size = json.loads(Path('out/release/manifest.json').read_text())['compressed_size']
           print(f'\n## ISO comparison\n\n'
                 f'Source: Canonical Ubuntu Desktop 26.04.1 ISO, minimal desktop installation source.\n\n'
+                'This rolling tag requires a WSX build that supports Ubuntu tags without a revision suffix.\n\n'
                 f'ISO build, zstd level 19: **{size:,} bytes**.\n\n'
                 f'WSL + APT r14, zstd level 3: **{baseline:,} bytes**.\n\n'
                 f'Published size difference: **{size - baseline:+,} bytes ({(size / baseline - 1) * 100:+.1f}%)**.\n')

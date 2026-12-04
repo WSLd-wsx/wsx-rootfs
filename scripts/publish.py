@@ -10,7 +10,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import time
-from contract import DISTRIBUTIONS, system_graphics, validate
+from contract import DISTRIBUTIONS, release_tag, system_graphics, validate
 
 
 def digest(path):
@@ -101,6 +101,46 @@ def require_public_candidate(repo, manifest):
             or (manifest.get('source_delivery_schema') != 2 and not system_graphics(manifest))):
         raise ValueError('Public candidate requires the approved desktop repository and source delivery')
 
+def publish_iso_alias(repo, tag, release, manifest, notes):
+    matches = [row for row in releases(repo) if row['tag_name'] == tag]
+    if len(matches) > 1:
+        raise ValueError('Ambiguous Ubuntu release alias')
+    refs = api(f'repos/{repo}/git/matching-refs/tags/{tag}')
+    current = next((row['object'] for row in refs if row['ref'] == f'refs/tags/{tag}'), None)
+    target = manifest['build_commit']
+    if matches:
+        previous = matches[0]
+        if previous['draft'] or previous.get('immutable') or not current or current['type'] != 'commit':
+            raise ValueError('Existing Ubuntu release cannot be archived safely')
+        archive = f'{tag}-archive-{previous["id"]}'
+        gh('api', '--method', 'POST', f'repos/{repo}/git/refs',
+           '-f', f'ref=refs/tags/{archive}', '-f', f'sha={current["sha"]}')
+        gh('api', '--method', 'PATCH', f'repos/{repo}/releases/{previous["id"]}',
+           '-f', f'tag_name={archive}', '-f', f'name={archive}', '-f', 'make_latest=false')
+        archived = api(f'repos/{repo}/releases/{previous["id"]}')
+        if archived['tag_name'] != archive:
+            raise ValueError('Archived release tag read-back failed')
+        gh('api', '--method', 'PATCH', f'repos/{repo}/git/refs/tags/{tag}',
+           '-f', f'sha={target}', '-F', 'force=true')
+    elif not current:
+        gh('api', '--method', 'POST', f'repos/{repo}/git/refs',
+           '-f', f'ref=refs/tags/{tag}', '-f', f'sha={target}')
+    elif current['sha'] != target or current['type'] != 'commit':
+        raise ValueError('Ubuntu alias is occupied by a different commit')
+    if api(f'repos/{repo}/git/ref/tags/{tag}')['object']['sha'] != target:
+        raise ValueError('Ubuntu alias source commit verification failed')
+    body = notes.read_text() if notes else 'Ubuntu Desktop ISO candidate for WSX.'
+    subprocess.run(
+        ['gh', 'api', '--method', 'PATCH', f'repos/{repo}/releases/{release["id"]}', '--input', '-'],
+        input=json.dumps(dict(tag_name=tag, name=tag, prerelease=True, draft=False,
+                              make_latest='false', body=body)),
+        text=True, check=True, stdout=subprocess.DEVNULL,
+    )
+    final = api(f'repos/{repo}/releases/{release["id"]}')
+    if final['tag_name'] != tag or final['draft'] or not final['prerelease'] or final['body'] != body:
+        raise ValueError('Ubuntu prerelease alias read-back failed')
+    return final
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -147,7 +187,9 @@ def main():
     completion = {'schema_version': 1, 'build_identity': m['build_identity'],
                   'assets': {name: {'size': (directory/name).stat().st_size,
                                     'sha256': digest(directory/name)} for name in required}}
-    tag = m['distribution_id'] + '-' + m['image_version']
+    public_tag = release_tag(m)
+    iso_alias = args.public_prerelease and public_tag == 'WSX-Ubuntu-26.04.1'
+    tag = f'{public_tag}-build-{m["build_identity"][:16]}' if iso_alias else public_tag
     matches = [r for r in releases(args.repo) if r['tag_name'] == tag]
     if args.existing_draft_id is not None and (len(matches) != 1
             or matches[0].get('id') != args.existing_draft_id or matches[0].get('draft') is not True):
@@ -204,6 +246,10 @@ def main():
         else:
             require_public_candidate(args.repo,m)
             check_public_source_delivery(directory,sources)
+        if iso_alias:
+            final = publish_iso_alias(args.repo, public_tag, release, m, args.notes_file)
+            print(final['html_url'])
+            return
         try:
             gh('release', 'edit', tag, '--repo', args.repo, '--prerelease', '--latest=false', '--draft=false', *notes)
         except subprocess.CalledProcessError:

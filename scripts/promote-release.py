@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
-from contract import system_graphics, parse_install, validate
+from contract import release_tag, system_graphics, parse_install, validate
 from payload_contract import asset_names, source_asset_names, validate_completion
 from source_delivery import required_assets, check_public_source_delivery
 
@@ -61,7 +61,7 @@ def release_snapshot(tag):
 
 def stable_contract(tag,manifest,source_commit):
     validate(manifest)
-    if tag != manifest['distribution_id']+'-'+manifest['image_version'] or manifest['build_commit'] != source_commit:
+    if tag != release_tag(manifest) or manifest['build_commit'] != source_commit:
         raise ValueError('Tag or source commit differs from the candidate manifest')
     if manifest['guest_interface_abi'] != 1 or manifest['minimum_wsx_core_version'] is None:
         raise ValueError('Stable release requires a supported Guest ABI and explicit minimum Core')

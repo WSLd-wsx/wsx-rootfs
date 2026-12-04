@@ -11,7 +11,7 @@ ARCH_GRAPHICS_PACKAGES = {
 }
 SEMVER = r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
 IMAGE = re.compile(SEMVER + r'-r([1-9][0-9]*)\Z')
-UBUNTU_IMAGE = re.compile(r'([1-9][0-9])\.(04|10)\.(0|[1-9][0-9]*)-r([1-9][0-9]*)\Z')
+UBUNTU_IMAGE = re.compile(r'([1-9][0-9])\.(04|10)\.(0|[1-9][0-9]*)(?:-r([1-9][0-9]*))?\Z')
 HEX = re.compile(r'[0-9a-f]{64}\Z')
 
 
@@ -20,10 +20,19 @@ def image_order(value, distro=None):
     match = pattern.fullmatch(value)
     if not match:
         raise ValueError('Unsupported image version: ' + value)
-    return tuple(map(int, match.groups()))
+    return tuple(int(part or 0) for part in match.groups())
+
+
+def release_tag(manifest):
+    distro, version = manifest['distribution_id'], manifest['image_version']
+    if distro == 'WSX-ubuntu' and '-r' not in version:
+        distro = 'WSX-Ubuntu'
+    return f'{distro}-{version}'
 
 
 def parse_install(value):
+    if value.startswith('WSX-Ubuntu-'):
+        value = 'WSX-ubuntu-' + value.removeprefix('WSX-Ubuntu-')
     for distro in sorted(DISTRIBUTIONS, key=len, reverse=True):
         if value == distro:
             return distro, None
@@ -68,13 +77,14 @@ def validate(manifest):
         raise ValueError('Unknown distribution')
     image = manifest['image_version']
     order = image_order(image, distro)
-    if type(manifest['wsx_revision']) is not int or manifest['wsx_revision'] != order[3]:
+    if (type(manifest['wsx_revision']) is not int or manifest['wsx_revision'] < 1
+            or (order[3] and manifest['wsx_revision'] != order[3])):
         raise ValueError('Revision mismatch')
     if manifest['upstream_release'].removeprefix('v') != image.split('-r', 1)[0]:
         raise ValueError('Upstream version mismatch')
     if manifest['architecture'] != 'x86_64' or manifest['archive_format'] != 'tar.zst':
         raise ValueError('Unsupported architecture/archive')
-    if manifest['asset_name'] != f'{distro}-{image}-x86_64.rootfs.tar.zst':
+    if manifest['asset_name'] != release_tag(manifest) + '-x86_64.rootfs.tar.zst':
         raise ValueError('Asset name mismatch')
     for key in ('sha256', 'build_identity'):
         if not HEX.fullmatch(manifest[key]):

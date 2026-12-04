@@ -10,7 +10,7 @@ import re
 import subprocess
 import tarfile
 
-from contract import validate
+from contract import release_tag, validate
 from source_delivery import ubuntu_source_links
 from payload_contract import asset_names, validate_completion
 
@@ -51,9 +51,10 @@ def bundle(args):
         source.update(upstream_desktop_iso_sha256=upstream_sha, install_source='minimal.squashfs')
     identity = hashlib.sha256(json.dumps(source, sort_keys=True).encode()).hexdigest()
     source['build_identity'] = identity
-    version = f'26.04.1-r{args.revision}'
+    version = '26.04.1' if iso_digest.is_file() else f'26.04.1-r{args.revision}'
+    tag = release_tag({'distribution_id': 'WSX-ubuntu', 'image_version': version})
     args.output.mkdir()
-    target = args.output / f'WSX-ubuntu-{version}-x86_64.rootfs.tar.zst'
+    target = args.output / f'{tag}-x86_64.rootfs.tar.zst'
     size = 0
     with gzip.open(image, 'rb') as decoded, target.open('xb') as encoded:
         with subprocess.Popen(['zstd', '-q', '-T2', f'-{args.compression_level}'], stdin=subprocess.PIPE,
@@ -111,7 +112,7 @@ def bundle(args):
     completion = dict(schema_version=1, build_identity=identity, assets=assets)
     validate_completion(manifest, completion)
     write(args.output / 'completion.json', completion)
-    print(f"WSX-ubuntu-{version} {digest(args.output / 'manifest.json')}")
+    print(f"{tag} {digest(args.output / 'manifest.json')}")
 
 
 if __name__ == '__main__':

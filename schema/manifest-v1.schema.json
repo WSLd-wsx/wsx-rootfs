@@ -27,7 +27,7 @@
     "if": {"properties": {"distribution_id": {"const": "WSX-ubuntu"}}},
     "then": {
       "required": ["upstream_image_sha256"],
-      "properties": {"image_version": {"pattern": "^[1-9][0-9]\\.(04|10)\\.(0|[1-9][0-9]*)-r[1-9][0-9]*$"}}
+      "properties": {"image_version": {"pattern": "^[1-9][0-9]\\.(04|10)\\.(0|[1-9][0-9]*)(-r[1-9][0-9]*)?$"}}
     },
     "else": {
       "required": ["upstream_commit"],

@@ -308,6 +308,10 @@ def check_public_source_delivery(directory, sources):
         inputs = sources.get('build_inputs', {})
         packages = sources.get('rootfs_packages', {})
         contract = manifest['desktop_compatibility']
+        if '-r' not in manifest['image_version'] and (
+                inputs.get('upstream_desktop_iso_sha256') != manifest['upstream_image_sha256']
+                or inputs.get('install_source') != 'minimal.squashfs'):
+            raise ValueError('Ubuntu rolling release requires the verified Desktop ISO installation source')
         if (sources.get('source_links') != ubuntu_source_links(manifest['build_commit'])
                 or inputs.get('build_commit') != manifest['build_commit']
                 or inputs.get('build_identity') != manifest['build_identity']
