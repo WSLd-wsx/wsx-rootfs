@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 import importlib.util
 import hashlib
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -62,15 +63,22 @@ class PromotionTests(unittest.TestCase):
         with patch.object(promotion, 'release_snapshot', return_value=({'release_id': 7}, 'b' * 64)), \
              patch.object(promotion.subprocess, 'run') as call:
             with self.assertRaisesRegex(ValueError, 'differs from the verified snapshot'):
-                promotion.promote(self.tag, 'a' * 64)
+                promotion.promote(self.tag, 'a' * 64, 'Stable notes')
             call.assert_not_called()
 
-    def test_verified_snapshot_updates_only_prerelease(self):
-        published = {'tag_name': self.tag, 'draft': False, 'prerelease': False}
+    def test_verified_snapshot_updates_prerelease_and_notes_together(self):
+        notes = promotion.stable_release_notes({
+            'tag': self.tag, 'graphics_stack': 'arch-system', 'source_commit': 'c' * 40,
+            'verified_asset_hashes': {'archive_sha256': 'b' * 64},
+        })
+        self.assertIn(f'.\\wsx.exe --install {self.tag}', notes)
+        self.assertNotIn('--pre-release', notes)
+        published = {'tag_name': self.tag, 'draft': False, 'prerelease': False, 'body': notes}
         with patch.object(promotion, 'release_snapshot', return_value=({'release_id': 7}, 'a' * 64)), \
              patch.object(promotion, 'api', return_value=published) as api, \
              patch.object(promotion.subprocess, 'run') as call:
-            promotion.promote(self.tag, 'a' * 64)
+            promotion.promote(self.tag, 'a' * 64, notes)
             path = f'repos/{promotion.REPO}/releases/7'
-            self.assertEqual(call.call_args.args[0], ['gh', 'api', '--method', 'PATCH', path, '-F', 'prerelease=false'])
+            self.assertEqual(call.call_args.args[0], ['gh', 'api', '--method', 'PATCH', path, '--input', '-'])
+            self.assertEqual(json.loads(call.call_args.kwargs['input']), {'prerelease': False, 'body': notes})
             api.assert_called_once_with(path)

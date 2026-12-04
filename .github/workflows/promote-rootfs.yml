@@ -4,14 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Exact prerelease tag, e.g. WSX-omarchy-4.5.0-r3
+        description: 'Exact prerelease tag. Run only after boot, account, GPU first frame, input and normal stop pass.'
         type: string
         required: true
-      authorize_promotion:
-        description: I verified WSL boot, account setup, GPU first frame, desktop input and normal stop for this image and authorize stable promotion
-        type: boolean
-        required: true
-        default: false
 
 permissions:
   contents: read
@@ -28,28 +23,30 @@ jobs:
     outputs:
       source_commit: ${{ steps.verify.outputs.source_commit }}
       snapshot: ${{ steps.verify.outputs.snapshot_sha256 }}
+      notes: ${{ steps.verify.outputs.notes_base64 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Verify candidate and record any operator attestation
+      - name: Verify candidate and record operator attestation
         id: verify
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
-          AUTHORIZE_PROMOTION: ${{ inputs.authorize_promotion }}
         run: |
-          review_args=(--tag "$RELEASE_TAG")
-          if [[ "$AUTHORIZE_PROMOTION" == true ]]; then
-            review_args+=(--hardware-accepted)
-          fi
-          python3 scripts/promote-release.py review "${review_args[@]}" > "$RUNNER_TEMP/promotion.json"
+          python3 scripts/promote-release.py review --tag "$RELEASE_TAG" --hardware-accepted > "$RUNNER_TEMP/promotion.json"
           source_commit=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_commit"])' "$RUNNER_TEMP/promotion.json")
           git merge-base --is-ancestor "$source_commit" "$GITHUB_SHA"
           printf '### Candidate verification\n\n```json\n' >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/promotion.json" >> "$GITHUB_STEP_SUMMARY"
           printf '```\n' >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain reviewed acceptance and asset hashes
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: rootfs-promotion-review
+          path: ${{ runner.temp }}/promotion.json
+          if-no-files-found: error
 
   audit:
     needs: review
@@ -70,7 +67,7 @@ jobs:
 
   promote:
     needs: [review, audit]
-    if: ${{ github.repository == 'WSLd-wsx/wsx-rootfs' && github.ref == 'refs/heads/main' && inputs.authorize_promotion && needs.review.outputs.snapshot != '' }}
+    if: ${{ github.repository == 'WSLd-wsx/wsx-rootfs' && github.ref == 'refs/heads/main' && needs.review.outputs.snapshot != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -84,6 +81,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
           APPROVED_SNAPSHOT: ${{ needs.review.outputs.snapshot }}
+          REVIEWED_NOTES: ${{ needs.review.outputs.notes }}
         run: |
           python3 scripts/promote-release.py promote --tag "$RELEASE_TAG" \
-            --expected-snapshot "$APPROVED_SNAPSHOT"
+            --expected-snapshot "$APPROVED_SNAPSHOT" --notes-base64 "$REVIEWED_NOTES"

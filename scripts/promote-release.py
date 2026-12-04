@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Verify a public rootfs prerelease before optional stable promotion."""
 import argparse
+import base64
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -123,6 +124,7 @@ def review(tag, archive_sha, manifest_sha, actor, *, hardware_accepted=False):
         'source_commit': source_commit,
         'snapshot_sha256': fingerprint,
         'minimum_wsx_core_version': manifest['minimum_wsx_core_version'],
+        'graphics_stack': manifest.get('graphics_stack'),
         'verified_asset_hashes': hashes,
     }
     if hardware_accepted or archive_sha is not None:
@@ -137,17 +139,44 @@ def review(tag, archive_sha, manifest_sha, actor, *, hardware_accepted=False):
     return report
 
 
-def promote(tag, expected_snapshot):
+def stable_release_notes(report):
+    notes = ['Stable WSX desktop image for Windows x64 and WSL 2.']
+    if report['graphics_stack'] in ('ubuntu-system', 'arch-system'):
+        notes.append('This image uses the distribution’s original graphics packages.')
+    notes.extend([
+        '',
+        '## Install on Windows',
+        '',
+        'Use the current [WSX Community Edition](https://github.com/WSLd-wsx/wsld/releases/latest).',
+        '',
+        '```powershell',
+        f'.\\wsx.exe --install {report["tag"]}',
+        '```',
+        '',
+        '## Verification',
+        '',
+        'The promotion record covers WSL boot, account initialization, the GPU first frame, desktop input, and normal shutdown.',
+        '',
+        f'Rootfs SHA-256: `{report["verified_asset_hashes"]["archive_sha256"]}`',
+        '',
+        f'[WSX source and build recipe](https://github.com/{REPO}/tree/{report["source_commit"]})',
+    ])
+    return '\n'.join(notes) + '\n'
+
+
+def promote(tag, expected_snapshot, notes):
     snapshot, fingerprint = release_snapshot(tag)
     if fingerprint != expected_snapshot:
         raise ValueError('Release differs from the verified snapshot')
     path = f'repos/{REPO}/releases/{snapshot["release_id"]}'
     subprocess.run(
-        ['gh', 'api', '--method', 'PATCH', path, '-F', 'prerelease=false'],
-        check=True, stdout=subprocess.DEVNULL,
+        ['gh', 'api', '--method', 'PATCH', path, '--input', '-'],
+        input=json.dumps({'prerelease': False, 'body': notes}),
+        text=True, check=True, stdout=subprocess.DEVNULL,
     )
     result = api(path)
-    if result.get('tag_name') != tag or result.get('draft') is not False or result.get('prerelease') is not False:
+    if (result.get('tag_name') != tag or result.get('draft') is not False
+            or result.get('prerelease') is not False or result.get('body') != notes):
         raise ValueError('Promotion read-back failed; inspect the release before retrying')
     print(f'Stable release promoted: {tag}')
 
@@ -170,10 +199,14 @@ def main():
     promote_parser = commands.add_parser('promote')
     promote_parser.add_argument('--tag', required=True)
     promote_parser.add_argument('--expected-snapshot', required=True, type=sha256_arg)
+    promote_parser.add_argument('--notes-base64', required=True)
     args = parser.parse_args()
 
     if args.command == 'promote':
-        promote(args.tag, args.expected_snapshot)
+        notes = base64.b64decode(args.notes_base64, validate=True).decode()
+        if not notes.strip():
+            raise ValueError('Reviewed stable release notes are required')
+        promote(args.tag, args.expected_snapshot, notes)
         return
     actor = os.environ['GITHUB_ACTOR']
     if not actor.strip():
@@ -183,6 +216,10 @@ def main():
     with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
         for key in ('source_commit', 'snapshot_sha256'):
             print(f'{key}={report[key]}', file=output)
+        if 'manual_attestation' in report:
+            notes = stable_release_notes(report)
+            report['stable_release_notes'] = notes
+            print('notes_base64=' + base64.b64encode(notes.encode()).decode(), file=output)
     print(json.dumps(report, indent=2, sort_keys=True))
 
 
