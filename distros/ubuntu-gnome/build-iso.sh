@@ -104,7 +104,8 @@ test ! -s "$output/dpkg-audit.txt"
 guest dpkg-query -W -f='${binary:Package}\t${Version}\t${db:Status-Status}\n' |
     awk -F '\t' '$3 == "installed" {print $1 "\t" $2}' |
     LC_ALL=C sort > "$output/installed-packages.tsv"
-du -ax -B1 --max-depth=4 "$root" | sort -nr | sed -n '1,80p' | sed "s|$root|/|; s|//|/|" +    > "$output/rootfs-sizes.txt"
+(cd "$root" && du -ax -B1 --max-depth=4 .) |
+    sort -nr | sed -n '1,80p' > "$output/rootfs-sizes.txt"
 guest dpkg-query -W -f='${Installed-Size}\t${binary:Package}\t${db:Status-Status}\n' |
     awk -F '\t' '$3 == "installed"' | sort -nr | sed -n '1,60p' > "$output/package-sizes.tsv"
 cat "$output/rootfs-sizes.txt"

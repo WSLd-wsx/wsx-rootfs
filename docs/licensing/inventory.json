@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "30b04b0b840348d4bb99d7f2cdc058f523939afe",
+  "head": "f7fdbdc933b8c0ca77b7e3c98bd6a35430ffc991",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -312,6 +312,7 @@
       "source_index": [],
       "first_local_commit": "b27b9986f2596758bb9a35b71bc60d35bb2a88c9",
       "local_change_commits": [
+        "f7fdbdc933b8c0ca77b7e3c98bd6a35430ffc991",
         "30b04b0b840348d4bb99d7f2cdc058f523939afe",
         "b434a304205b1bde519f7177511ffcd4ac10a07b",
         "9dccd71f15a7ae6722a08ac316d689ab3473edba",
@@ -1737,7 +1738,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/build-iso.sh",
-      "sha256": "9c66ab972a13426c261b2bf8f7762208c2a3e86ea5da0068f7be5cb92cb958cd",
+      "sha256": "687dcab6c0365399ea908b3d1ee7e0833f923eda7aa1bc6106902f76b6ddd15c",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1746,6 +1747,7 @@
       "source_index": [],
       "first_local_commit": "9dccd71f15a7ae6722a08ac316d689ab3473edba",
       "local_change_commits": [
+        "f7fdbdc933b8c0ca77b7e3c98bd6a35430ffc991",
         "30b04b0b840348d4bb99d7f2cdc058f523939afe",
         "9188141ccdcf30a9b46d6728070bd4097db1f868",
         "9dccd71f15a7ae6722a08ac316d689ab3473edba"
