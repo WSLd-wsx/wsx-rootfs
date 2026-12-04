@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "fad14503f8603bd0fe9daa69b87668d4961b2ecd",
+  "head": "f452eb00817036c43ba8a0a96efe6b4dbd5be0d3",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -303,7 +303,7 @@
     },
     {
       "path": ".github/workflows/wsx-ubuntu-stock-rootfs.yml",
-      "sha256": "5057dcd2435855486dedb36624fbb0598cd4ef7aa4e0b77009c4ecf12916a0d3",
+      "sha256": "c157e681db5f4900d1d60b5cefdbe66e5e92dc26c8a814e2941750f3e4ced6f1",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -312,6 +312,7 @@
       "source_index": [],
       "first_local_commit": "b27b9986f2596758bb9a35b71bc60d35bb2a88c9",
       "local_change_commits": [
+        "f452eb00817036c43ba8a0a96efe6b4dbd5be0d3",
         "fad14503f8603bd0fe9daa69b87668d4961b2ecd",
         "477255317600cd3a9e73ee2798c5c90dc59a39db",
         "e5ba46e6d794152dfe5c5985a396631382fa4093",
@@ -1750,6 +1751,7 @@
       "source_index": [],
       "first_local_commit": "9dccd71f15a7ae6722a08ac316d689ab3473edba",
       "local_change_commits": [
+        "f452eb00817036c43ba8a0a96efe6b4dbd5be0d3",
         "fad14503f8603bd0fe9daa69b87668d4961b2ecd",
         "477255317600cd3a9e73ee2798c5c90dc59a39db",
         "e5ba46e6d794152dfe5c5985a396631382fa4093",
@@ -10342,6 +10344,7 @@
       "source_index": [],
       "first_local_commit": "60e7ea3be800541cc622ccfa9efaf47d87a740bf",
       "local_change_commits": [
+        "f452eb00817036c43ba8a0a96efe6b4dbd5be0d3",
         "b434a304205b1bde519f7177511ffcd4ac10a07b",
         "9dccd71f15a7ae6722a08ac316d689ab3473edba",
         "e45485b24506e2fcb7533d59f56b5f09ba811479",
@@ -12398,6 +12401,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "f452eb00817036c43ba8a0a96efe6b4dbd5be0d3",
         "b434a304205b1bde519f7177511ffcd4ac10a07b",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
         "e45485b24506e2fcb7533d59f56b5f09ba811479",

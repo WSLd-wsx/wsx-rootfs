@@ -117,7 +117,8 @@ jobs:
       - name: Publish the verified WSX prerelease
         if: inputs.base_image == 'wsl' || (inputs.base_image != 'desktop-iso-standard' && !inputs.iso_report_only)
         env:
-          GH_TOKEN: ${{ github.token }}
+          # The ISO alias also archives the previous tag at its original commit.
+          GH_TOKEN: ${{ inputs.base_image != 'wsl' && secrets.WSLD_TOKEN || github.token }}
           WSX_REVISION: ${{ steps.version.outputs.revision }}
           BASE_IMAGE: ${{ inputs.base_image }}
         run: |
