@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "f7fdbdc933b8c0ca77b7e3c98bd6a35430ffc991",
+  "head": "e37ddcfd5fef3c2c4a9dd883fdcf3176e7f2d1f4",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -303,7 +303,7 @@
     },
     {
       "path": ".github/workflows/wsx-ubuntu-stock-rootfs.yml",
-      "sha256": "23561a713cbf74d799a724d4ab3b867a37ee27284fa2bf36921853b90bb5762a",
+      "sha256": "ef057a4cade9bc0a22722ce095dc1efa4c5dfd8f5b42f941da53ed2068715b9e",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1738,7 +1738,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/build-iso.sh",
-      "sha256": "687dcab6c0365399ea908b3d1ee7e0833f923eda7aa1bc6106902f76b6ddd15c",
+      "sha256": "68ad6c94b93b1d678fbdb2847845131b4364f6d8eefa32a7fceeb1c43631cd95",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1747,6 +1747,7 @@
       "source_index": [],
       "first_local_commit": "9dccd71f15a7ae6722a08ac316d689ab3473edba",
       "local_change_commits": [
+        "e37ddcfd5fef3c2c4a9dd883fdcf3176e7f2d1f4",
         "f7fdbdc933b8c0ca77b7e3c98bd6a35430ffc991",
         "30b04b0b840348d4bb99d7f2cdc058f523939afe",
         "9188141ccdcf30a9b46d6728070bd4097db1f868",

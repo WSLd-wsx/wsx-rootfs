@@ -58,7 +58,7 @@ guest dpkg-query -W -f='${binary:Package}\t${db:Status-Status}\n' > "$stage/pack
 mapfile -t obsolete < <(awk -F '\t' '$2 == "installed" {
     name = $1
     sub(/:[^:]+$/, "", name)
-    if (name ~ /^(casper|ubiquity(-.*)?|ubuntu-desktop-bootstrap|linux-(generic|image|modules|headers|firmware|tools)(-.*)?|grub(-.*)?|shim(-.*)?|efibootmgr|amd64-microcode|intel-microcode)$/)
+    if (name ~ /^(casper|ubiquity(-.*)?|ubuntu-desktop-bootstrap|linux-(generic|image|modules|headers|firmware|tools)(-.*)?|grub2?(-.*)?|shim(-.*)?|efibootmgr|os-prober|mokutil|memtest86\+|amd64-microcode|intel-microcode|fwupd(-signed)?|firmware-sof-signed)$/)
         print $1
 }' "$stage/packages.tsv")
 if ((${#obsolete[@]})); then
@@ -75,7 +75,7 @@ if ((${#obsolete[@]})); then
     mknod -m 666 "$root/dev/urandom" c 1 9
     mount -t proc -o nosuid,nodev,noexec proc "$root/proc"
     mounts+=("$root/proc")
-    guest apt-get -y --no-download purge "${obsolete[@]}" > "$output/removed-packages.log"
+    guest apt-get -o Dpkg::Use-Pty=0 -y --no-download purge "${obsolete[@]}" | tee "$output/removed-packages.log"
     umount "$root/proc" "$root/dev"
     mounts=()
     rm "$policy"
@@ -89,6 +89,16 @@ for tool in modinfo modprobe insmod rmmod runuser; do
 done
 if [[ -d "$root/var/lib/apt/lists" ]]; then
     find "$root/var/lib/apt/lists" -maxdepth 1 -type f -delete
+fi
+# Keep snapd installed. Match the WSL recipe by installing desktop Snaps
+# after boot instead of embedding the ISO's preseeded images and state.
+if [[ ${3:-} != --report-only ]]; then
+    if [[ -d "$root/var/lib/snapd" ]]; then
+        du -sh "$root/var/lib/snapd"
+        rm -rf -- "$root/var/lib/snapd/seed" "$root/var/lib/snapd/snaps" "$root/var/lib/snapd/cache"
+        rm -f -- "$root/var/lib/snapd/state.json"
+    fi
+    test "$(guest dpkg-query -W -f='${db:Status-Status}' snapd)" = installed
 fi
 python3 "$scripts/sanitize-rootfs.py" "$root"
 bash "$scripts/configure-native-wsl.sh" "$root"

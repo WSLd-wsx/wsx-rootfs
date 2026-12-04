@@ -137,6 +137,7 @@ jobs:
           size = json.loads(Path('out/release/manifest.json').read_text())['compressed_size']
           print(f'\n## ISO comparison\n\n'
                 f'Source: Canonical Ubuntu Desktop 26.04.1 ISO, minimal desktop installation source.\n\n'
+                'Snap support is included. Desktop Snap images can be downloaded after installation.\n\n'
                 'This rolling tag requires a WSX build that supports Ubuntu tags without a revision suffix.\n\n'
                 f'ISO build, zstd level 19: **{size:,} bytes**.\n\n'
                 f'WSL + APT r14, zstd level 3: **{baseline:,} bytes**.\n\n'
@@ -146,7 +147,7 @@ jobs:
           cat "$notes" >> "$GITHUB_STEP_SUMMARY"
           if [[ $BASE_IMAGE == desktop-iso ]]; then
             bytes=$(python3 -c 'import json; print(json.load(open("out/release/manifest.json"))["compressed_size"])')
-            echo "ISO rootfs archive: $bytes bytes"
+            echo "ISO rootfs archive: $bytes bytes; margin below 2 GiB: $((2147483648 - bytes)) bytes"
             if (( bytes >= 2147483648 )); then
               echo "::error::Rootfs exceeds the GitHub Release asset limit of less than 2 GiB."
               exit 1
