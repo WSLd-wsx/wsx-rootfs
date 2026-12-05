@@ -55,8 +55,25 @@ fi
 # The compositor prepends OMARCHY_PATH/bin; adapt that entry explicitly and
 # retain the original source for provenance, rather than relying on PATH order.
 mkdir -p /output/rootfs/usr/share/wsx/upstream
-cp /output/rootfs/usr/share/omarchy/bin/omarchy-provision-first-run /output/rootfs/usr/share/wsx/upstream/
-install -m 0755 guest/first-run.sh /output/rootfs/usr/share/omarchy/bin/omarchy-provision-first-run
+first_run="$root/usr/share/omarchy/bin/omarchy-provision-first-run"
+if [[ ${2:-} == --official-iso ]]; then
+  # The packaged command may live in /usr/bin rather than the source tree.
+  first_run=$(PYTHONPATH=scripts python -c '
+from pathlib import Path
+from image_paths import resolve
+root = Path("/output/rootfs")
+for relative in ("usr/share/omarchy/bin/omarchy-provision-first-run",
+                 "usr/bin/omarchy-provision-first-run"):
+    command = resolve(root, relative)
+    if command.is_file():
+        print(command)
+        break
+else:
+    raise SystemExit("Omarchy first-run command is missing from the ISO")
+')
+fi
+cp "$first_run" /output/rootfs/usr/share/wsx/upstream/omarchy-provision-first-run
+install -m 0755 guest/first-run.sh "$first_run"
 components=()
 validation=(--system-graphics)
 if [[ ${1:-} != --system-graphics ]]; then
