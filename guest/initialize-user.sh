@@ -11,6 +11,9 @@ printf 'include "/usr/share/omarchy/default/xcompose"\n' > "$HOME/.XCompose"
 if [[ -f /etc/wsx-omarchy-iso ]]; then
   export OMARCHY_PATH=/usr/share/omarchy OMARCHY_SETUP_CONTEXT=iso-chroot
   bash "$OMARCHY_PATH/install/user/theme.sh"
+  omarchy-refresh-applications
+  XDG_CURRENT_DESKTOP= xdg-mime default google-chrome.desktop \
+    text/html x-scheme-handler/http x-scheme-handler/https x-scheme-handler/about x-scheme-handler/unknown
 else
   OMARCHY_THEME_HEADLESS=1 omarchy-theme-set 'Tokyo Night'
 fi

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "85e21a49c3caeba78501a15d979b4674f03e18f9",
+  "head": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -135,7 +135,7 @@
     },
     {
       "path": ".github/workflows/omarchy.yml",
-      "sha256": "58f1644c19dad2fcb691e4d976f4f61be647aaaa806dfa9e6e190b092f7d3f0a",
+      "sha256": "fd371148f096cfd4a9b8ba7ebe0bf92c3c95e1af99753d0a2d87959f3751209e",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -144,6 +144,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
         "d80ab55a1a922c8f2ae8f108af4adf3ace9b3f8e",
         "1bb985f6e74d360a903ecb3ee7268ffc3523b0d6",
@@ -1575,15 +1576,17 @@
     },
     {
       "path": "distros/omarchy/build-iso.sh",
-      "sha256": "5c1968ef38373b2c0eedb263f8789fad14d0a343c00eb9da6c2001ee90688c90",
+      "sha256": "46757c3347fa11f07328fc7433b9af5f06aaa98fcec70f7b6af4462036859e83",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
+      "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779"
+      ],
       "observations": [
         {
           "line": 2,
@@ -1603,6 +1606,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
         "10f52a602354b4e4e1ffa0c6b518b1a47281ef52",
         "eb921040a98040397feae9437f7ba850d7a90e10",
@@ -1641,8 +1645,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
+      "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779"
+      ],
       "observations": [
         {
           "line": 2,
@@ -6434,6 +6440,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "401480087d384fb9c23b68158b53a6675dcbf402",
         "fa1f2a095808a5a330fde4ad69f30ee5c1600b1d",
         "d5544dbb72a6fa1b1fdce36674b4cb2bae436e93",
@@ -9859,7 +9866,7 @@
     },
     {
       "path": "guest/first-run.sh",
-      "sha256": "3a14277a1d66ffd735d3047d99aede632e035a9039fa30d544909b267adc0c5b",
+      "sha256": "acb963411f4e0ba0013a165f68376275113eaa42f915649511d57a1255cb9c2b",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -9879,7 +9886,7 @@
     },
     {
       "path": "guest/initialize-user.sh",
-      "sha256": "364484f2308395b61d37dd8329ce3bd735cea745a9f720de66cc1a7fa6edc6e0",
+      "sha256": "a7d1b6b5de515604e4a9b3603d5fe26eb9e7d9e16a5e79d987080ccd6b64aaa9",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -9888,6 +9895,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
         "48ae0afd43037622d30e41f492904685fe110957",
@@ -9934,6 +9942,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "b434a304205b1bde519f7177511ffcd4ac10a07b",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
         "6ff678bd258ad2c8c35d1ea50da103ac4b8e74a8",
@@ -10708,6 +10717,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "b434a304205b1bde519f7177511ffcd4ac10a07b",
         "8dd94405fc23a130c1d90cab99ef1323aeec6566",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
@@ -10788,6 +10798,7 @@
       "source_index": [],
       "first_local_commit": "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
       "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5"
       ],
       "observations": [
@@ -11315,6 +11326,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
@@ -11915,6 +11927,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
         "48ae0afd43037622d30e41f492904685fe110957",
@@ -12441,6 +12454,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "f452eb00817036c43ba8a0a96efe6b4dbd5be0d3",
         "b434a304205b1bde519f7177511ffcd4ac10a07b",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
@@ -12689,6 +12703,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
@@ -16045,6 +16060,7 @@
       ],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
         "48ae0afd43037622d30e41f492904685fe110957",
@@ -16214,8 +16230,10 @@
       "limitation": "No blanket noncommercial grant over upstream context or covered combinations; exact upstream terms need original source.",
       "next_step": "Reviewer: collect exact upstream license texts and distinguish additions from context.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
+      "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779"
+      ],
       "observations": []
     },
     {
@@ -16227,8 +16245,10 @@
       "limitation": "Hashes establish neither rights nor independent authorship.",
       "next_step": "Owner: supply source-era license and contribution records; reviewer: examine derivation.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
+      "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779"
+      ],
       "observations": []
     },
     {
@@ -16240,8 +16260,10 @@
       "limitation": "No blanket noncommercial grant over upstream context or covered combinations; exact upstream terms need original source.",
       "next_step": "Reviewer: collect exact upstream license texts and distinguish additions from context.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
+      "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779"
+      ],
       "observations": []
     },
     {

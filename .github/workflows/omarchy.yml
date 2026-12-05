@@ -154,6 +154,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y zstd acl libcap2-bin python3-jsonschema
           sudo /usr/bin/python3 scripts/finalize-arch-system-graphics.py out
+      - name: Record the verified ISO archive
+        if: inputs.base_image == 'official-iso'
+        run: |
+          printf '### %s\n\n' "$(jq -r .tag out/build.json)" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Official ISO: %s\n\nRootfs archive: **%s bytes**\n' \
+            "$(jq -r .upstream.iso_url out/build.json)" \
+            "$(jq -r .compressed_size out/payload/manifest.json)" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload verified payload
         if: ${{ github.ref != 'refs/heads/main' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -174,7 +181,7 @@ jobs:
           if [[ "$PRE_RELEASE" == true ]]; then
             mode=(--public-prerelease)
           fi
-          if [[ "$BASE_IMAGE" == official-iso ]]; then
+          if [[ "$BASE_IMAGE" == official-iso && "$PRE_RELEASE" == true ]]; then
             tag=$(jq -r .tag out/build.json)
             iso=$(jq -r .upstream.iso_url out/build.json)
             notes="$RUNNER_TEMP/omarchy-release-notes.md"

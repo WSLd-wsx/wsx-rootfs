@@ -12,6 +12,11 @@ systemctl --user daemon-reload
 systemctl --user enable --now omarchy-fcitx5.service
 bash "$OMARCHY_PATH/install/user/first-run/gnome-theme.sh"
 bash "$OMARCHY_PATH/install/user/first-run/gtk-primary-paste.sh"
+if [[ -f /etc/wsx-omarchy-iso ]]; then
+  systemctl --user enable --now owed.service
+  omarchy-hook-install theme-set /usr/share/owe/10-owe-sync
+  bash "$OMARCHY_PATH/install/user/first-run/gtk-window-buttons.sh"
+fi
 omarchy-notification-wait
 bash "$OMARCHY_PATH/install/user/first-run/welcome.sh"
 omarchy-done mark first-run-user
