@@ -56,8 +56,25 @@ else
   zstd --sparse --decompress "$scratch/$member" --output-dir-flat "$scratch/image"
 fi
 rm "$scratch/$member"
-mount -t btrfs -o loop,ro,nologreplay,subvol=omarchy-root "$scratch/image/omarchy-root.img" "$scratch/mount"
-test -d "$scratch/mount/var/lib/pacman/local"
-test -d "$scratch/mount/usr/share/omarchy"
+image="$scratch/image/omarchy-root.img"
 mkdir "$work/rootfs"
-cp -a --reflink=auto "$scratch/mount/." "$work/rootfs/"
+if mount -t btrfs -o loop,ro,norecovery,subvolid=5 "$image" "$scratch/mount"; then
+  cp -a --reflink=auto "$scratch/mount/omarchy-root/." "$work/rootfs/"
+else
+  # An older hosted kernel can reject a filesystem from a newer Arch installer.
+  # Read the same authenticated image using the Btrfs userspace reader.
+  dmesg | tail -30 >&2
+  btrfs inspect-internal dump-super "$image" >&2
+  roots=$(btrfs restore -l "$image")
+  mapfile -t subvolumes < <(awk '$1 == "tree" && $2 == "key" && $4 == "ROOT_ITEM" {
+      id = substr($3, 2)
+      if (id ~ /^[0-9]+$/ && id >= 256 && id < 281474976710656) print id
+    }' <<< "$roots" | sort -u)
+  if [[ ${#subvolumes[@]} != 1 ]]; then
+    printf 'Expected one Omarchy data subvolume:\n%s\n' "$roots" >&2
+    exit 1
+  fi
+  btrfs restore -x -m -S -r "${subvolumes[0]}" "$image" "$work/rootfs"
+fi
+test -d "$work/rootfs/var/lib/pacman/local"
+test -d "$work/rootfs/usr/share/omarchy"

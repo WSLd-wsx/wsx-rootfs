@@ -125,7 +125,7 @@ jobs:
         if: inputs.base_image == 'official-iso'
         run: |
           sudo apt-get update
-          sudo apt-get install -y xorriso squashfs-tools zstd
+          sudo apt-get install -y btrfs-progs xorriso squashfs-tools zstd
           sudo modprobe btrfs
           sudo bash distros/omarchy/extract-iso.sh out
       - name: Start isolated pinned builder
