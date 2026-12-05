@@ -47,7 +47,16 @@ fi
 xorriso -osirrox on -indev "$scratch/omarchy.iso" \
   -extract "$medium/$member" "$scratch/$member" \
   -extract "$medium/$member.sha256" "$scratch/$member.sha256"
-(cd "$scratch" && sha256sum --check --strict "$member.sha256")
+(
+  cd "$scratch"
+  # Newer installer manifests also list optional physical-hardware layers.
+  checksum=$(awk -v name="$member" '
+    NF == 2 && ($2 == name || $2 == "*" name) {print $1; matches++}
+    END {if (matches != 1) exit 1}
+  ' "$member.sha256")
+  [[ $checksum =~ ^[0-9a-f]{64}$ ]]
+  printf '%s  %s\n' "$checksum" "$member" | sha256sum --check --strict
+)
 rm "$scratch/omarchy.iso"
 if [[ $member == *.sfs ]]; then
   unsquashfs -no-progress -d "$scratch/image" "$scratch/$member" omarchy-root.img
