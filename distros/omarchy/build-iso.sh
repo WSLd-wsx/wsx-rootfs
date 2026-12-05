@@ -18,13 +18,13 @@ if ! arch-chroot "$root" pacman -Q vulkan-virtio; then
   # The split Vulkan driver must match the exact Mesa build shipped by the ISO.
   version=$(arch-chroot "$root" pacman -Q mesa)
   version=${version#mesa }
-  version=${version##*:}
   package="vulkan-virtio-$version-x86_64.pkg.tar.zst"
+  printf 'Adding the signed Vulkan Virtio driver for Mesa %s\n' "$version"
   mkdir -p "$root/var/tmp/wsx-iso"
   for asset in "$package" "$package.sig"; do
     curl --fail --location --retry 3 \
       --output "$root/var/tmp/wsx-iso/$asset" \
-      "https://archive.archlinux.org/packages/v/vulkan-virtio/$asset"
+      "https://archive.archlinux.org/packages/v/vulkan-virtio/${asset//:/%3A}"
   done
   printf '[options]\nArchitecture = auto\nSigLevel = Required\nLocalFileSigLevel = Required\n' > "$root/var/tmp/wsx-iso/pacman.conf"
   arch-chroot "$root" pacman -U --noconfirm --config /var/tmp/wsx-iso/pacman.conf "/var/tmp/wsx-iso/$package"

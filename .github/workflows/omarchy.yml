@@ -120,7 +120,13 @@ jobs:
           Path('out/build.json').write_text(json.dumps(data,indent=2)+'\n')
           PYTHON
       - name: Reclaim unused hosted-runner SDK space
-        run: bash scripts/prepare-runner.sh
+        env:
+          BASE_IMAGE: ${{ inputs.base_image }}
+        run: |
+          free=$(df -PB1 . | awk 'NR == 2 {print $4}')
+          if [[ "$BASE_IMAGE" != official-iso ]] || (( free < 45 * 1024**3 )); then
+            bash scripts/prepare-runner.sh
+          fi
       - name: Extract the verified Omarchy installation image
         if: inputs.base_image == 'official-iso'
         run: |

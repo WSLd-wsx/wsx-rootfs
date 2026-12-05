@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "0b7400c99af5779c05a49157aa12861018586f1a",
+  "head": "bc9f1220abc002aa56cef843962ec6abdf077f23",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -135,7 +135,7 @@
     },
     {
       "path": ".github/workflows/omarchy.yml",
-      "sha256": "ce58ff1ae551df1a30599dae0a9045be67962fca5284d05ae3e25759c31d0211",
+      "sha256": "d240f006fadcd07e720e2dc2ca1a7a32e9374a95115cf0db8a990d7762892b18",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1579,7 +1579,7 @@
     },
     {
       "path": "distros/omarchy/build-iso.sh",
-      "sha256": "46757c3347fa11f07328fc7433b9af5f06aaa98fcec70f7b6af4462036859e83",
+      "sha256": "9063d57a1c1b0d49b75b385e8a8326ce2074cdd0239946ad76db07a4d7594e9c",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -9903,6 +9903,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "bc9f1220abc002aa56cef843962ec6abdf077f23",
         "18e6a1f6613a5b6d9424ab3e231a053a8ace338b",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "9063176f3ee386053e091d82209b6875df530549",
