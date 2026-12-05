@@ -35,13 +35,27 @@ gpg --homedir "$scratch/gnupg" --batch --status-fd 1 \
   awk -v key="$fingerprint" '$2 == "VALIDSIG" && ($3 == key || $NF == key) {valid=1} END {exit !valid}'
 
 medium=/arch/x86_64
+listing=$(xorriso -indev "$scratch/omarchy.iso" -find "$medium" -type f -exec echo)
+if grep -Fxq "'$medium/omarchy-root.sfs'" <<< "$listing"; then
+  member=omarchy-root.sfs
+elif grep -Fxq "'$medium/omarchy-root.img.zst'" <<< "$listing"; then
+  member=omarchy-root.img.zst
+else
+  printf 'Unsupported Omarchy installation image layout:\n%s\n' "$listing" >&2
+  exit 1
+fi
 xorriso -osirrox on -indev "$scratch/omarchy.iso" \
-  -extract "$medium/omarchy-root.sfs" "$scratch/omarchy-root.sfs" \
-  -extract "$medium/omarchy-root.sfs.sha256" "$scratch/omarchy-root.sfs.sha256"
-(cd "$scratch" && sha256sum --check --strict omarchy-root.sfs.sha256)
+  -extract "$medium/$member" "$scratch/$member" \
+  -extract "$medium/$member.sha256" "$scratch/$member.sha256"
+(cd "$scratch" && sha256sum --check --strict "$member.sha256")
 rm "$scratch/omarchy.iso"
-unsquashfs -no-progress -d "$scratch/image" "$scratch/omarchy-root.sfs" omarchy-root.img
-rm "$scratch/omarchy-root.sfs"
+if [[ $member == *.sfs ]]; then
+  unsquashfs -no-progress -d "$scratch/image" "$scratch/$member" omarchy-root.img
+else
+  mkdir "$scratch/image"
+  zstd --sparse --decompress "$scratch/$member" --output-dir-flat "$scratch/image"
+fi
+rm "$scratch/$member"
 mount -t btrfs -o loop,ro,nologreplay,subvol=omarchy-root "$scratch/image/omarchy-root.img" "$scratch/mount"
 test -d "$scratch/mount/var/lib/pacman/local"
 test -d "$scratch/mount/usr/share/omarchy"
