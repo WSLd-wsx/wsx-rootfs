@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "4f8702a784eb1078b6d653b3d8c7399a3768941a",
+  "head": "1412efb33ce6b83b0fa46abd93d675f1644d5638",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -1613,6 +1613,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "1412efb33ce6b83b0fa46abd93d675f1644d5638",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
         "10f52a602354b4e4e1ffa0c6b518b1a47281ef52",
@@ -12713,7 +12714,7 @@
     },
     {
       "path": "scripts/validate-rootfs.py",
-      "sha256": "c0e90da06d3371477ff53761b290c9b894834bb363040547bf3dbb4d4f5eed44",
+      "sha256": "874002371e57e4751469f9bfc1a7384c85b8992863e9d05d755052c56e9ac2af",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",

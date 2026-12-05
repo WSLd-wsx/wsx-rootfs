@@ -34,7 +34,11 @@ required=['usr/lib/systemd/user/omarchy-fcitx5.service','usr/bin/omarchy','usr/b
           'usr/bin/pkexec','usr/bin/uwsm','usr/bin/Xwayland','usr/bin/foot',
           'usr/bin/pipewire','usr/bin/wireplumber','usr/lib/wsx/runtime/wsx-input-guest']
 if iso:
-    required += ['etc/skel/.config/hypr/hyprland.conf', 'usr/bin/omarchy-provision-user']
+    configs = ('etc/skel/.config/hypr/hyprland.lua', 'etc/skel/.config/hypr/hyprland.conf')
+    config = next((name for name in configs if resolve(root, name).is_file()), None)
+    if config is None:
+        raise ValueError('Missing upstream Hyprland configuration in the ISO user skeleton')
+    required += [config, 'usr/bin/omarchy-provision-user']
 else:
     required += ['usr/share/applications/omarchy-browser.desktop', 'etc/skel/.config/mimeapps.list',
                  'etc/skel/.config/hyprland-xdg-terminals.list']
