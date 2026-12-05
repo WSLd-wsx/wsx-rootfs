@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "0911c1c2ae5411e839d4ee5abaadbc7595ae2aaf",
+  "head": "2103dd61a2f2642b7d96c0d6b503964ec113fa80",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -135,7 +135,7 @@
     },
     {
       "path": ".github/workflows/omarchy.yml",
-      "sha256": "d240f006fadcd07e720e2dc2ca1a7a32e9374a95115cf0db8a990d7762892b18",
+      "sha256": "74caf29cb93031e2963ca8aae34870f642051a4a9e9cd2d7ba13b82b6e56983e",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1589,6 +1589,7 @@
       "source_index": [],
       "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
       "local_change_commits": [
+        "2103dd61a2f2642b7d96c0d6b503964ec113fa80",
         "0911c1c2ae5411e839d4ee5abaadbc7595ae2aaf",
         "4f8702a784eb1078b6d653b3d8c7399a3768941a",
         "02bf53a1f66f96f124e5c00823af05d849cd1ef6",
@@ -1614,6 +1615,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "2103dd61a2f2642b7d96c0d6b503964ec113fa80",
         "1412efb33ce6b83b0fa46abd93d675f1644d5638",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
@@ -9948,7 +9950,7 @@
     },
     {
       "path": "schema/manifest-v1.schema.json",
-      "sha256": "f2375eef807a3b0f3985bd47766b4d837d6f497af78c2e0735761ebb75cfd85f",
+      "sha256": "de9c55fc715a7ba6094edade1af8141c52f8b1b059429b90cc5c9266c22c628e",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10002,7 +10004,7 @@
     },
     {
       "path": "scripts/archive.py",
-      "sha256": "f6329aab6168757984e5646a816fc7ca1954450475065372cc5de9ae42ad2639",
+      "sha256": "e15110a15702037d3b7d98cf59cfa0964c8a4fc33d8c8bc832fbf39a03725f50",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10724,7 +10726,7 @@
     },
     {
       "path": "scripts/contract.py",
-      "sha256": "839dc9bc8c4cd89877ba659b7afd3eb2d3139c9959b7b3c4aa7479db34e2c4bc",
+      "sha256": "c499e844840b80fc20924997bc2b694250a44ca2cbe4adf4e992aedb8828e743",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10805,7 +10807,7 @@
     },
     {
       "path": "scripts/finalize-arch-system-graphics.py",
-      "sha256": "43bbe4f9466489a238d0aff70e65628985e8db0337e32da5dd71218733a6dbeb",
+      "sha256": "e9d7d2ce447cca8e13be1dbe5e3a46499bb094d742bb3ae279eb08d079081dae",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11335,7 +11337,7 @@
     },
     {
       "path": "scripts/prepare-build.py",
-      "sha256": "85e300d19f861909e1e1fb320235d89677fc23d7209ae5971a6f62424a5d317f",
+      "sha256": "e3dfd1a2283b1727ec6c369d0629ce4ec8b9c93f95b5df11f4bf8ce12f1fcc7f",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11356,12 +11358,12 @@
       ],
       "observations": [
         {
-          "line": 43,
+          "line": 44,
           "kind": "mention",
           "text": "    # Hash tracked and non-ignored recipe inputs, including operational license metadata."
         },
         {
-          "line": 45,
+          "line": 46,
           "kind": "mention",
           "text": "              'LICENSE','LICENSE-MAP.md','components','vendor','schema','guest','docs/licensing/OUTPUT-LICENSES.md','docs/licensing/PRIVATE-ARTIFACTS.md','docs/licensing/modules.json','docs/licensing/rules.json','docs/licensing/license-text-sources.json','docs/licensing/licenses'], cwd=ROOT).decode().split('\\0')"
         }

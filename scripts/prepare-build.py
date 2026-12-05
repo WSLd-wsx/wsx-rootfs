@@ -2,6 +2,7 @@
 """Resolve inputs and detect a complete immutable candidate before building."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -28,7 +29,7 @@ def main():
     argv = ['python3', str(ROOT/'scripts/releases.py')]
     if args.official_iso:
         if not args.system_graphics or args.revision:
-            p.error('The official ISO requires system graphics and a version-only tag')
+            p.error('The official ISO requires system graphics and a run-ID tag')
         argv.append('--official-iso')
     if args.version:
         argv += ['--version', args.version]
@@ -50,12 +51,15 @@ def main():
     if args.system_graphics:
         inputs['graphics_stack'] = 'arch-system'
     if args.official_iso:
+        run_id = os.environ.get('GITHUB_RUN_ID', '')
+        if not re.fullmatch(r'[1-9][0-9]*', run_id):
+            raise ValueError('Expected a positive GitHub Actions run ID')
+        inputs['run_id'] = run_id
         inputs.update(upstream_iso_url=upstream['iso_url'], upstream_image_sha256=upstream['iso_sha256'])
     inputs = attach_operations(inputs)
     build_id = identity(inputs)
     version = upstream['upstream_release'].removeprefix('v')
-    if not args.official_iso:
-        version += f'-r{args.revision}'
+    version += f'-{run_id}' if args.official_iso else f'-r{args.revision}'
     tag = release_tag(dict(distribution_id=inputs['distribution_id'], image_version=version))
     completed = False
     for release in releases(args.repo):

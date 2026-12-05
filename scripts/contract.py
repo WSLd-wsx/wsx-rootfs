@@ -11,7 +11,7 @@ ARCH_GRAPHICS_PACKAGES = {
 }
 SEMVER = r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
 IMAGE = re.compile(SEMVER + r'-r([1-9][0-9]*)\Z')
-OMARCHY_IMAGE = re.compile(SEMVER + r'(?:-r([1-9][0-9]*))?\Z')
+OMARCHY_IMAGE = re.compile(SEMVER + r'(?:-r?([1-9][0-9]*))?\Z')
 UBUNTU_IMAGE = re.compile(r'([1-9][0-9])\.(04|10)\.(0|[1-9][0-9]*)(?:-r([1-9][0-9]*))?\Z')
 HEX = re.compile(r'[0-9a-f]{64}\Z')
 
@@ -81,18 +81,20 @@ def validate(manifest):
     image = manifest['image_version']
     order = image_order(image, distro)
     if (type(manifest['wsx_revision']) is not int or manifest['wsx_revision'] < 1
-            or (order[3] and manifest['wsx_revision'] != order[3])):
+            or ('-r' in image and manifest['wsx_revision'] != order[3])):
         raise ValueError('Revision mismatch')
-    if manifest['upstream_release'].removeprefix('v') != image.split('-r', 1)[0]:
+    upstream, _, suffix = image.partition('-')
+    iso_run = distro == 'WSX-omarchy' and suffix.isdecimal()
+    if manifest['upstream_release'].removeprefix('v') != upstream:
         raise ValueError('Upstream version mismatch')
-    if manifest['architecture'] != 'x86_64' or manifest['archive_format'] != 'tar.zst':
+    if manifest['architecture'] != 'x86_64' or manifest['archive_format'] != ('tar.xz' if iso_run else 'tar.zst'):
         raise ValueError('Unsupported architecture/archive')
-    if manifest['asset_name'] != release_tag(manifest) + '-x86_64.rootfs.tar.zst':
+    if manifest['asset_name'] != release_tag(manifest) + '-x86_64.rootfs.' + manifest['archive_format']:
         raise ValueError('Asset name mismatch')
     for key in ('sha256', 'build_identity'):
         if not HEX.fullmatch(manifest[key]):
             raise ValueError('Invalid digest: ' + key)
-    if (distro == 'WSX-ubuntu' or (distro == 'WSX-omarchy' and not order[3])):
+    if (distro == 'WSX-ubuntu' or (distro == 'WSX-omarchy' and '-r' not in image)):
         if not HEX.fullmatch(manifest.get('upstream_image_sha256', '')):
             raise ValueError('Missing or invalid upstream image digest')
     for key in (('build_commit',) if distro == 'WSX-ubuntu' else ('build_commit', 'upstream_commit')):

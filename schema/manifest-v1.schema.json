@@ -33,7 +33,7 @@
       "required": ["upstream_commit"],
       "if": {"properties": {"distribution_id": {"const": "WSX-omarchy"}}},
       "then": {
-        "properties": {"image_version": {"pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-r[1-9][0-9]*)?$"}},
+        "properties": {"image_version": {"pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-r?[1-9][0-9]*)?$"}},
         "if": {"properties": {"image_version": {"pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"}}},
         "then": {"required": ["upstream_image_sha256"]}
       },
@@ -70,7 +70,7 @@
       "const": "x86_64"
     },
     "archive_format": {
-      "const": "tar.zst"
+      "enum": ["tar.zst", "tar.xz"]
     },
     "asset_name": {
       "type": "string",

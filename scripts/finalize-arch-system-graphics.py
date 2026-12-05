@@ -65,15 +65,16 @@ def finalize(work):
     upstream = inputs.get('upstream_commit', inputs.get('installer_commit'))
     payload = work/'payload'
     payload.mkdir()
-    name = build['tag']+'-x86_64.rootfs.tar.zst'
     iso_digest = inputs.get('upstream_image_sha256')
-    compression = pack(rootfs, payload/name, level=19 if iso_digest else 15, policy={'mode': 'full', 'recipe_fingerprint': fingerprint(build)})
+    codec = 'xz' if inputs.get('run_id') else 'zstd'
+    name = build['tag'] + '-x86_64.rootfs.tar.' + codec
+    compression = pack(rootfs, payload/name, level=6 if codec == 'xz' else 15, threads=4 if codec == 'xz' else 2, codec=codec, policy={'mode': 'full', 'recipe_fingerprint': fingerprint(build)})
     size = compression['compressed_size']
     unpacked = compression['logical_size']
     manifest = dict(
         schema_version=1, distribution_id=distro, image_version=version,
-        upstream_release=version.split('-r', 1)[0], upstream_commit=upstream,
-        wsx_revision=inputs['wsx_revision'], architecture='x86_64', archive_format='tar.zst',
+        upstream_release=version.split('-', 1)[0], upstream_commit=upstream,
+        wsx_revision=inputs['wsx_revision'], architecture='x86_64', archive_format=f'tar.{codec}',
         asset_name=name, sha256=sha(payload/name), compressed_size=size, unpacked_size=unpacked,
         installation_space_required=unpacked*3+size+1024**3,
         build_commit=build['build_commit'], build_identity=build['build_identity'], guest_interface_abi=1,

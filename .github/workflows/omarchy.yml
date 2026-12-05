@@ -158,7 +158,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y zstd acl libcap2-bin python3-jsonschema
+          sudo apt-get install -y zstd xz-utils acl libcap2-bin python3-jsonschema
           sudo /usr/bin/python3 scripts/finalize-arch-system-graphics.py out
       - name: Record the verified ISO archive
         if: inputs.base_image == 'official-iso'
@@ -176,7 +176,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
       - name: Publish verified candidate
-        if: ${{ github.ref == 'refs/heads/main' }}
+        if: ${{ github.ref == 'refs/heads/main' || (inputs.base_image == 'official-iso' && inputs.pre_release) }}
         env:
           GH_TOKEN: ${{ github.token }}
           PRE_RELEASE: ${{ inputs.pre_release }}
@@ -184,10 +184,10 @@ jobs:
         run: |
           set -euo pipefail
           mode=()
-          if [[ "$PRE_RELEASE" == true ]]; then
+          if [[ "$PRE_RELEASE" == true || "$BASE_IMAGE" == official-iso ]]; then
             mode=(--public-prerelease)
           fi
-          if [[ "$BASE_IMAGE" == official-iso && "$PRE_RELEASE" == true ]]; then
+          if [[ "$BASE_IMAGE" == official-iso ]]; then
             tag=$(jq -r .tag out/build.json)
             iso=$(jq -r .upstream.iso_url out/build.json)
             notes="$RUNNER_TEMP/omarchy-release-notes.md"
