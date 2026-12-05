@@ -118,6 +118,14 @@ arch-chroot /output/rootfs pacman -Q > /output/rootfs-packages.txt
 arch-chroot /output/rootfs pacman -Qkk > /output/package-files-check.txt || true
 # A failed package-file check is evidence, not automatic acceptance: the offline
 # validator checks required executables, dependencies and intentional overlays.
+if [[ ${2:-} == --official-iso ]]; then
+  # WSX supplies the running WSL kernel and its modules.
+  if [[ -d "$root/usr/lib/modules" ]]; then
+    find "$root/usr/lib/modules" -mindepth 1 -delete
+  fi
+  # Keep the preloaded plugin files without their checkout metadata.
+  find "$root" -name .git -prune -exec rm -rf -- {} +
+fi
 python scripts/sanitize-rootfs.py /output/rootfs
 if (( ${#components[@]} )); then
   python scripts/write-image-license-map.py /output

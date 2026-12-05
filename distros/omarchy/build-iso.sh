@@ -42,8 +42,5 @@ arch-chroot "$root" pacman -Sl > /output/repository-packages.txt || :
 find "$root/boot" -mindepth 1 -delete
 rm -f "$root/etc/crypttab" "$root/etc/fstab"
 systemctl --root="$root" mask greetd.service kmsconvt@.service omarchy-shutdown-ramfs.timer
-# Keep the preloaded plugin files while dropping checkout metadata from the ISO.
-# Rootfs admission rejects Git metadata, which can contain checkout credentials.
-find "$root" -name .git -prune -exec rm -rf -- {} +
 touch "$root/etc/wsx-omarchy-iso"
 bash distros/omarchy/build-rootfs.sh --system-graphics --official-iso

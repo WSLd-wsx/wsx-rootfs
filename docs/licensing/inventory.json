@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "e41420acf24d7254135b3fa7138ead6f9eb88152",
+  "head": "0911c1c2ae5411e839d4ee5abaadbc7595ae2aaf",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -1580,7 +1580,7 @@
     },
     {
       "path": "distros/omarchy/build-iso.sh",
-      "sha256": "f5b9b9a044725ff7bc72b3883d12473230206255f15d178f2572a737be68e10f",
+      "sha256": "887aaeb4216b8451b8a2e72d5c9308df2afae306d2379af2d6787c788e2ec032",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1589,6 +1589,7 @@
       "source_index": [],
       "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
       "local_change_commits": [
+        "0911c1c2ae5411e839d4ee5abaadbc7595ae2aaf",
         "4f8702a784eb1078b6d653b3d8c7399a3768941a",
         "02bf53a1f66f96f124e5c00823af05d849cd1ef6",
         "18e6a1f6613a5b6d9424ab3e231a053a8ace338b",
@@ -1604,7 +1605,7 @@
     },
     {
       "path": "distros/omarchy/build-rootfs.sh",
-      "sha256": "b3e050af6de05d598b9a5dc52dd5d5ecd93d832a94aecc24844ae4cc51ec3de0",
+      "sha256": "94c1424ed9da5e0b64037cbc885dfab4200fe5dc2dada6d2610fa4a50f99e55f",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1638,7 +1639,7 @@
           "text": "  cp -a /output/image-materials/component-materials/notices/. \"/output/rootfs/usr/share/licenses/wsx-components/\""
         },
         {
-          "line": 123,
+          "line": 131,
           "kind": "mention",
           "text": "  python scripts/write-image-license-map.py /output"
         }
