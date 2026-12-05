@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "18e6a1f6613a5b6d9424ab3e231a053a8ace338b",
+  "head": "03311134e786fc7059c9b7158be5200cc4ee49cb",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -144,6 +144,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "03311134e786fc7059c9b7158be5200cc4ee49cb",
         "18e6a1f6613a5b6d9424ab3e231a053a8ace338b",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
@@ -1649,6 +1650,7 @@
       "source_index": [],
       "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
       "local_change_commits": [
+        "03311134e786fc7059c9b7158be5200cc4ee49cb",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779"
       ],
       "observations": [
@@ -9877,6 +9879,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "03311134e786fc7059c9b7158be5200cc4ee49cb",
         "18e6a1f6613a5b6d9424ab3e231a053a8ace338b",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
@@ -9937,7 +9940,7 @@
     },
     {
       "path": "schema/manifest-v1.schema.json",
-      "sha256": "943072949ee8c23eeddad402ed9376c34672299509a9e249e190539748ed4129",
+      "sha256": "f2375eef807a3b0f3985bd47766b4d837d6f497af78c2e0735761ebb75cfd85f",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10793,7 +10796,7 @@
     },
     {
       "path": "scripts/finalize-arch-system-graphics.py",
-      "sha256": "7e11af114a5244f1c536290b041c9fdc2aba8fc2ccbe365f9240533176b372ec",
+      "sha256": "43bbe4f9466489a238d0aff70e65628985e8db0337e32da5dd71218733a6dbeb",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11300,7 +11303,7 @@
     },
     {
       "path": "scripts/payload_contract.py",
-      "sha256": "ff9661e41989b2b076ddbb0f558f3153c8ba28c7b2da6e1c5783aad74d73ffbe",
+      "sha256": "0f9f737b3cb1fb42cc76f454517cc2f444150c53ee4535e54ce3bc7941577ed5",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11790,7 +11793,7 @@
     },
     {
       "path": "scripts/promote-release.py",
-      "sha256": "6d9a21092c04c3d7d4da50a674c44c0a5d4f35ad966abc275df1b65931cd2ec6",
+      "sha256": "9b0b6b931ff6540cec047586afe9d1559c0e74536125091409b090ed76e297f5",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11837,7 +11840,7 @@
     },
     {
       "path": "scripts/publish.py",
-      "sha256": "0795e1a4cbc8e2be05a854c86750bb7381a5b5149b0d2d68d9bafd314b44249b",
+      "sha256": "58849ea2502545521e8f95864d0a3edf45f701533365324020af18083a803513",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11922,7 +11925,7 @@
     },
     {
       "path": "scripts/releases.py",
-      "sha256": "6760266615a359d6d85385bb60719a0858bc3259e15014e2c788028e66de6cca",
+      "sha256": "c925805b5bf895773f4b1ef464b36e9837cc0ef558cacca7f4ac82097cd4178a",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",

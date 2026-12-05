@@ -12,7 +12,7 @@ import re
 import subprocess
 import tempfile
 from contract import release_tag, system_graphics, parse_install, validate
-from payload_contract import asset_names, source_asset_names, validate_completion
+from payload_contract import asset_names, source_asset_names, validate_completion, verify_archive
 from source_delivery import required_assets, check_public_source_delivery
 
 REPO = 'WSLd-wsx/wsx-rootfs'
@@ -75,6 +75,8 @@ def stable_manifest(directory,tag,source_commit,snapshot):
     stable_contract(tag,manifest,source_commit)
     marker=json.loads((directory/'completion.json').read_text())
     validate_completion(manifest,marker)
+    if 'archive_parts' in manifest:
+        verify_archive(directory, manifest)
     required=asset_names(manifest)
     if set(a['name'] for a in snapshot['assets']) != set(required)|{'completion.json'}:
         raise ValueError('Release asset set differs from completion')
