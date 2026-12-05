@@ -41,6 +41,14 @@ arch-chroot "$root" pacman -Sl > /output/repository-packages.txt || :
 # Remove disk boot artifacts before configuring the WSL-owned boot.
 find "$root/boot" -mindepth 1 -delete
 rm -f "$root/etc/crypttab" "$root/etc/fstab"
-systemctl --root="$root" mask greetd.service kmsconvt@.service omarchy-shutdown-ramfs.timer
+# The ISO may ship a custom unit under /etc, where systemctl writes its mask.
+for unit in greetd.service kmsconvt@.service omarchy-shutdown-ramfs.timer; do
+  path="$root/etc/systemd/system/$unit"
+  if [[ -e "$path" || -L "$path" ]] && [[ $(readlink "$path" || :) != /dev/null ]]; then
+    install -d "$root/usr/share/wsx/upstream/systemd"
+    mv "$path" "$root/usr/share/wsx/upstream/systemd/$unit"
+  fi
+  systemctl --root="$root" mask "$unit"
+done
 touch "$root/etc/wsx-omarchy-iso"
 bash distros/omarchy/build-rootfs.sh --system-graphics --official-iso

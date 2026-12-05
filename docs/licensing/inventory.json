@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "9ec57d59d1840cf571d22864c2ace74275f413bd",
+  "head": "d3773bc0cfdfb529e1454a93bd92a109eff77c40",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -1582,7 +1582,7 @@
     },
     {
       "path": "distros/omarchy/build-iso.sh",
-      "sha256": "887aaeb4216b8451b8a2e72d5c9308df2afae306d2379af2d6787c788e2ec032",
+      "sha256": "b9b8a1d55ac64af900746fe27e55a843a29d2191f7c4b74df21a624305960ade",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1660,6 +1660,7 @@
       "source_index": [],
       "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
       "local_change_commits": [
+        "d3773bc0cfdfb529e1454a93bd92a109eff77c40",
         "0b7400c99af5779c05a49157aa12861018586f1a",
         "03311134e786fc7059c9b7158be5200cc4ee49cb",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779"
