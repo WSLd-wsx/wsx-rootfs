@@ -196,6 +196,8 @@ jobs:
 
           ## Install on Windows
 
+          Use a WSX build with support for xz rootfs archives and run-ID release tags.
+
           \`\`\`powershell
           .\wsx.exe --install --pre-release $tag
           \`\`\`

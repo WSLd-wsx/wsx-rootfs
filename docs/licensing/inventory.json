@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "2103dd61a2f2642b7d96c0d6b503964ec113fa80",
+  "head": "e2852ee2ceb66a25c4fd171958c61f44935e7381",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -135,7 +135,7 @@
     },
     {
       "path": ".github/workflows/omarchy.yml",
-      "sha256": "74caf29cb93031e2963ca8aae34870f642051a4a9e9cd2d7ba13b82b6e56983e",
+      "sha256": "cdadf47f10658fac4e9d374558e7e6ce2d0a1d7099124ff275479356ebad7cca",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -144,6 +144,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "e2852ee2ceb66a25c4fd171958c61f44935e7381",
         "02bf53a1f66f96f124e5c00823af05d849cd1ef6",
         "0b7400c99af5779c05a49157aa12861018586f1a",
         "03311134e786fc7059c9b7158be5200cc4ee49cb",
@@ -9959,6 +9960,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "e2852ee2ceb66a25c4fd171958c61f44935e7381",
         "af10552d7214d5936bfb9ae5f098df60d429ac70",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "b434a304205b1bde519f7177511ffcd4ac10a07b",
@@ -10013,6 +10015,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "e2852ee2ceb66a25c4fd171958c61f44935e7381",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
         "48ae0afd43037622d30e41f492904685fe110957",
@@ -10735,6 +10738,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "e2852ee2ceb66a25c4fd171958c61f44935e7381",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "b434a304205b1bde519f7177511ffcd4ac10a07b",
         "8dd94405fc23a130c1d90cab99ef1323aeec6566",
@@ -10816,6 +10820,7 @@
       "source_index": [],
       "first_local_commit": "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
       "local_change_commits": [
+        "e2852ee2ceb66a25c4fd171958c61f44935e7381",
         "af10552d7214d5936bfb9ae5f098df60d429ac70",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5"
@@ -11346,6 +11351,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "e2852ee2ceb66a25c4fd171958c61f44935e7381",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
         "9063176f3ee386053e091d82209b6875df530549",
@@ -11940,7 +11946,7 @@
     },
     {
       "path": "scripts/releases.py",
-      "sha256": "c925805b5bf895773f4b1ef464b36e9837cc0ef558cacca7f4ac82097cd4178a",
+      "sha256": "577b081b88685168f9ee0ccf6db49bc6758a4d6e0ec2af1c93cff0a9e8c9bf3b",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",

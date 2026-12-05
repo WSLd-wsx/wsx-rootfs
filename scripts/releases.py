@@ -55,6 +55,17 @@ def iso_input(tag):
     return dict(iso_url=url, iso_sha256=checksum[0])
 
 
+def homepage_releases():
+    page = subprocess.check_output(
+        ['curl', '--fail', '--silent', '--show-error', '--location', '--retry', '3',
+         '--max-time', '60', 'https://omarchy.org/'], text=True)
+    versions = set(re.findall(
+        r"href=[\"']https://iso\.omarchy\.org/omarchy-([0-9]+\.[0-9]+\.[0-9]+)-x86\.iso[\"']",
+        page))
+    return [dict(tag_name=f'v{number}', draft=False, prerelease=False,
+                 html_url='https://omarchy.org/#install') for number in sorted(versions)]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--version')
@@ -62,7 +73,11 @@ def main():
     args = parser.parse_args()
     repo = 'omacom/omarchy'
     pages = gh('--paginate', '--slurp', f'repos/{repo}/releases?per_page=100')
-    releases = stable_releases([r for page in pages for r in page], (args.version or '').strip())
+    published = [release for page in pages for release in page]
+    if args.official_iso:
+        # The homepage can link a signed stable ISO before the GitHub Release appears.
+        published.extend(homepage_releases())
+    releases = stable_releases(published, (args.version or '').strip())
     iso = {}
     if args.official_iso:
         for release in releases:
@@ -78,7 +93,7 @@ def main():
     commit = gh(f'repos/{repo}/commits/{tag}')['sha']
     if not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise ValueError('Invalid upstream commit')
-    result = dict(repository=repo, release_id=release['id'], upstream_release=tag,
+    result = dict(repository=repo, release_id=release.get('id'), upstream_release=tag,
                   upstream_commit=commit, release_url=release['html_url'])
     print(json.dumps({**result, **iso}, indent=2))
 
