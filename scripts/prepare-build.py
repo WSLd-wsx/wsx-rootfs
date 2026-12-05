@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
-from contract import identity, validate
+from contract import identity, release_tag, validate
 from operations_provenance import attach as attach_operations
 from payload_contract import validate_completion
 from release_access import releases, api, download, verify_remote
@@ -19,16 +19,23 @@ def main():
     p.add_argument('--version')
     p.add_argument('--revision', type=int, default=0)
     p.add_argument('--system-graphics', action='store_true')
+    p.add_argument('--official-iso', action='store_true')
     p.add_argument('--repo', required=True)
     p.add_argument('--output', type=Path, required=True)
     args = p.parse_args()
     if args.revision < 0:
         raise ValueError('Revision must be nonnegative; zero selects the recipe mapping')
     argv = ['python3', str(ROOT/'scripts/releases.py')]
+    if args.official_iso:
+        if not args.system_graphics or args.revision:
+            p.error('The official ISO requires system graphics and a version-only tag')
+        argv.append('--official-iso')
     if args.version:
         argv += ['--version', args.version]
     upstream = json.loads(subprocess.check_output(argv, text=True))
-    if args.revision == 0:
+    if args.official_iso:
+        args.revision = 1
+    elif args.revision == 0:
         mapping = json.loads((ROOT/'distros/omarchy/revisions.json').read_text())
         args.revision = mapping['upstream'].get(upstream['upstream_release'].removeprefix('v'), mapping['default'])
         if type(args.revision) is not int or args.revision < 1:
@@ -42,15 +49,20 @@ def main():
                   recipe_files=hashes)
     if args.system_graphics:
         inputs['graphics_stack'] = 'arch-system'
+    if args.official_iso:
+        inputs.update(upstream_iso_url=upstream['iso_url'], upstream_image_sha256=upstream['iso_sha256'])
     inputs = attach_operations(inputs)
     build_id = identity(inputs)
-    tag = 'WSX-omarchy-' + upstream['upstream_release'].removeprefix('v') + '-r' + str(args.revision)
+    version = upstream['upstream_release'].removeprefix('v')
+    if not args.official_iso:
+        version += f'-r{args.revision}'
+    tag = release_tag(dict(distribution_id=inputs['distribution_id'], image_version=version))
     completed = False
     for release in releases(args.repo):
         if release['tag_name'] != tag:
             continue
         assets = api(f'repos/{args.repo}/releases/{release["id"]}/assets?per_page=100')
-        if release['prerelease']:
+        if release['prerelease'] and not args.official_iso:
             raise ValueError('Existing version is a prerelease')
         documents = {}
         with tempfile.TemporaryDirectory() as temporary:
@@ -66,7 +78,7 @@ def main():
                 if 'manifest.json' not in documents:
                     raise ValueError('Completion marker lacks a manifest')
                 manifest = validate(documents['manifest.json'])
-                if manifest['distribution_id'] != inputs['distribution_id'] or tag != manifest['distribution_id']+'-'+manifest['image_version']:
+                if manifest['distribution_id'] != inputs['distribution_id'] or tag != release_tag(manifest):
                     raise ValueError('Release tag and manifest identity mismatch')
                 marker = documents['completion.json']
                 validate_completion(manifest, marker)

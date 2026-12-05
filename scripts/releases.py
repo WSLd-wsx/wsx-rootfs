@@ -34,6 +34,7 @@ def gh(*args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--version')
+    parser.add_argument('--official-iso', action='store_true')
     args = parser.parse_args()
     repo = 'omacom/omarchy'
     pages = gh('--paginate', '--slurp', f'repos/{repo}/releases?per_page=100')
@@ -43,9 +44,21 @@ def main():
     commit = gh(f'repos/{repo}/commits/{tag}')['sha']
     if not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise ValueError('Invalid upstream commit')
-    print(json.dumps({'repository': repo, 'release_id': release['id'],
-                      'upstream_release': tag, 'upstream_commit': commit,
-                      'release_url': release['html_url']}, indent=2))
+    result = dict(repository=repo, release_id=release['id'], upstream_release=tag,
+                  upstream_commit=commit, release_url=release['html_url'])
+    if args.official_iso:
+        number = tag.removeprefix('v')
+        suffix = '-x86' if version(tag) >= (4, 5, 0) else ''
+        name = f'omarchy-{number}{suffix}.iso'
+        url = f'https://iso.omarchy.org/{name}'
+        checksum = subprocess.check_output(
+            ['curl', '--fail', '--silent', '--show-error', '--location', '--retry', '3',
+             '--max-time', '60', url + '.sha256'], text=True).split()
+        if (len(checksum) not in (1, 2) or not re.fullmatch(r'[0-9a-f]{64}', checksum[0])
+                or (len(checksum) == 2 and checksum[1].removeprefix('*') != name)):
+            raise ValueError('Invalid official ISO checksum')
+        result.update(iso_url=url, iso_sha256=checksum[0])
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == '__main__':

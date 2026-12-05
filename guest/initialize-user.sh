@@ -8,7 +8,12 @@ mkdir -p "$HOME/.config/omarchy/branding" "$HOME/.config/btop/themes"
 cp /usr/share/omarchy/icon.txt "$HOME/.config/omarchy/branding/about.txt"
 cp /usr/share/omarchy/logo.txt "$HOME/.config/omarchy/branding/screensaver.txt"
 printf 'include "/usr/share/omarchy/default/xcompose"\n' > "$HOME/.XCompose"
-OMARCHY_THEME_HEADLESS=1 omarchy-theme-set 'Tokyo Night'
+if [[ -f /etc/wsx-omarchy-iso ]]; then
+  export OMARCHY_PATH=/usr/share/omarchy OMARCHY_SETUP_CONTEXT=iso-chroot
+  bash "$OMARCHY_PATH/install/user/theme.sh"
+else
+  OMARCHY_THEME_HEADLESS=1 omarchy-theme-set 'Tokyo Night'
+fi
 ln -sfn "$HOME/.local/state/omarchy/current/theme/btop.theme" "$HOME/.config/btop/themes/current.theme"
 xdg-user-dirs-update --set TEMPLATES "$HOME"
 xdg-user-dirs-update --set PUBLICSHARE "$HOME"

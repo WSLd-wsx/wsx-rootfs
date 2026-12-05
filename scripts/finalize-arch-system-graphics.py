@@ -45,7 +45,8 @@ def finalize(work):
     payload = work/'payload'
     payload.mkdir()
     name = build['tag']+'-x86_64.rootfs.tar.zst'
-    compression = pack(rootfs, payload/name, policy={'mode': 'full', 'recipe_fingerprint': fingerprint(build)})
+    iso_digest = inputs.get('upstream_image_sha256')
+    compression = pack(rootfs, payload/name, level=19 if iso_digest else 15, policy={'mode': 'full', 'recipe_fingerprint': fingerprint(build)})
     size = compression['compressed_size']
     unpacked = compression['logical_size']
     if size >= 2**31:
@@ -65,6 +66,8 @@ def finalize(work):
                                  rejected_module_sha256=[]),
         validation=validation,
     )
+    if iso_digest:
+        manifest['upstream_image_sha256'] = iso_digest
     if distro == 'WSX-cachyos-plasma':
         manifest['cpu_requirements'] = {'architecture_level': 'x86-64-v3'}
     validate(manifest)

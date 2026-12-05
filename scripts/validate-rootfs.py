@@ -25,14 +25,19 @@ def package_versions(path):
     return dict(line.split(' ',1) for line in path.read_text().splitlines())
 built=package_versions(a.output/'build-packages.txt')
 installed=package_versions(a.output/'rootfs-packages.txt')
-for name in built.keys() & installed.keys():
+iso = (root/'etc/wsx-omarchy-iso').is_file()
+for name in (() if iso else built.keys() & installed.keys()):
     if built[name] != installed[name]:
         raise ValueError('Build/rootfs package version mismatch: '+name)
 
-required=['usr/share/applications/omarchy-browser.desktop','etc/skel/.config/mimeapps.list',
-          'etc/skel/.config/hyprland-xdg-terminals.list','usr/lib/systemd/user/omarchy-fcitx5.service','usr/bin/omarchy','usr/bin/omarchy-launch-shell','usr/bin/localedef','usr/bin/systemctl','usr/bin/runuser','usr/bin/dbus-daemon',
+required=['usr/lib/systemd/user/omarchy-fcitx5.service','usr/bin/omarchy','usr/bin/omarchy-launch-shell','usr/bin/localedef','usr/bin/systemctl','usr/bin/runuser','usr/bin/dbus-daemon',
           'usr/bin/pkexec','usr/bin/uwsm','usr/bin/Xwayland','usr/bin/foot',
           'usr/bin/pipewire','usr/bin/wireplumber','usr/lib/wsx/runtime/wsx-input-guest']
+if iso:
+    required += ['etc/skel/.config/hypr/hyprland.conf', 'usr/bin/omarchy-provision-user']
+else:
+    required += ['usr/share/applications/omarchy-browser.desktop', 'etc/skel/.config/mimeapps.list',
+                 'etc/skel/.config/hyprland-xdg-terminals.list']
 if not a.system_graphics:
     required += ['usr/lib/wsx/runtime/mesa/manifest.json', 'usr/lib/wsx/runtime/venus/manifest.json',
                  'usr/lib/wsx/runtime/opaque-consumer/manifest.json']

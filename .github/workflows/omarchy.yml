@@ -4,6 +4,13 @@ name: Build Omarchy rootfs
 on:
   workflow_dispatch:
     inputs:
+      base_image:
+        description: Omarchy source image
+        type: choice
+        options:
+          - packages
+          - official-iso
+        default: packages
       upstream_version:
         description: Stable Omarchy version; empty selects latest
         type: string
@@ -46,6 +53,7 @@ jobs:
           python3 scripts/audit-license-modules.py
           python3 scripts/desktop_contract.py --check-pin
       - name: Resolve stable Omarchy version and next revision
+        if: inputs.base_image != 'official-iso'
         id: select
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,16 +65,29 @@ jobs:
         id: prepare
         env:
           GH_TOKEN: ${{ github.token }}
+          BASE_IMAGE: ${{ inputs.base_image }}
+          REQUESTED_VERSION: ${{ inputs.upstream_version }}
+          REQUESTED_REVISION: ${{ inputs.revision }}
           VERSION: ${{ steps.select.outputs.version }}
           REVISION: ${{ steps.select.outputs.revision }}
           EXPECTED_UPSTREAM_COMMIT: ${{ steps.select.outputs.upstream_commit }}
         run: |
           set -euo pipefail
-          python3 scripts/prepare-build.py --system-graphics --version "$VERSION" --revision "$REVISION" --repo WSLd-wsx/wsx-rootfs --output out/build.json
+          if [[ "$BASE_IMAGE" == official-iso ]]; then
+            if [[ -n "$REQUESTED_REVISION" ]]; then
+              echo "The official ISO uses a version-only tag. Clear the revision input."
+              exit 1
+            fi
+            options=(--official-iso --version "$REQUESTED_VERSION")
+          else
+            options=(--version "$VERSION" --revision "$REVISION")
+          fi
+          python3 scripts/prepare-build.py --system-graphics "${options[@]}" --repo "$GITHUB_REPOSITORY" --output out/build.json
           python3 - <<'PYTHON'
           import base64,json,os
           data=json.load(open('out/build.json'))
-          if data['upstream']['upstream_commit'] != os.environ['EXPECTED_UPSTREAM_COMMIT']:
+          expected = os.environ['EXPECTED_UPSTREAM_COMMIT']
+          if expected and data['upstream']['upstream_commit'] != expected:
               raise ValueError('Upstream release changed after selection')
           encoded=base64.b64encode(json.dumps(data).encode()).decode()
           if len(encoded)>400000: raise ValueError('Build input exceeds job output limit')
@@ -100,13 +121,25 @@ jobs:
           PYTHON
       - name: Reclaim unused hosted-runner SDK space
         run: bash scripts/prepare-runner.sh
+      - name: Extract the verified Omarchy installation image
+        if: inputs.base_image == 'official-iso'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso squashfs-tools
+          sudo modprobe btrfs
+          sudo bash distros/omarchy/extract-iso.sh out
       - name: Start isolated pinned builder
         run: |
           image=$(python3 -c 'import json; print(json.load(open("components/builder.json"))["image"])')
           docker run -d --name wsx-rootfs-builder --privileged -v "$PWD:/workspace:ro" -v "$PWD/out:/output" "$image" sleep infinity
       - name: Install signed desktop base
+        if: inputs.base_image != 'official-iso'
         run: docker exec wsx-rootfs-builder bash /workspace/distros/omarchy/bootstrap-rootfs.sh
+      - name: Adapt and validate the ISO desktop
+        if: inputs.base_image == 'official-iso'
+        run: docker exec wsx-rootfs-builder bash /workspace/distros/omarchy/build-iso.sh
       - name: Build and validate signed-package rootfs
+        if: inputs.base_image != 'official-iso'
         run: docker exec wsx-rootfs-builder bash /workspace/distros/omarchy/build-rootfs.sh --system-graphics
       - name: Stop the owned isolated builder
         if: always()
@@ -134,10 +167,31 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PRE_RELEASE: ${{ inputs.pre_release }}
+          BASE_IMAGE: ${{ inputs.base_image }}
         run: |
           set -euo pipefail
           mode=()
           if [[ "$PRE_RELEASE" == true ]]; then
             mode=(--public-prerelease)
+          fi
+          if [[ "$BASE_IMAGE" == official-iso ]]; then
+            tag=$(jq -r .tag out/build.json)
+            iso=$(jq -r .upstream.iso_url out/build.json)
+            notes="$RUNNER_TEMP/omarchy-release-notes.md"
+            cat > "$notes" <<EOF
+          Omarchy's official x86-64 ISO desktop with WSX Guest integration.
+
+          ## Install on Windows
+
+          \`\`\`powershell
+          .\wsx.exe --install --pre-release $tag
+          \`\`\`
+
+          Verify the first desktop frame, theme, input, Vulkan and clean shutdown before promotion.
+
+          [Build and offline audit](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [Official ISO]($iso)
+          EOF
+            cat "$notes" >> "$GITHUB_STEP_SUMMARY"
+            mode+=(--notes-file "$notes")
           fi
           python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/payload "${mode[@]}"

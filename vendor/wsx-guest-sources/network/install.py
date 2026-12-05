@@ -30,7 +30,7 @@ def main():
     parser.add_argument('omarchy', type=Path)
     args = parser.parse_args()
     here = Path(__file__).resolve().parent
-    profiles = [here, here / 'omarchy-4.0.6', here / 'omarchy-4.5.0']
+    profiles = [here, here / 'omarchy-4.0.6', here / 'omarchy-4.5.0', here / 'omarchy-4.6.0']
     for profile in profiles:
         manifest = profile / 'manifest.json'
         if profile.name == 'omarchy-4.5.0':

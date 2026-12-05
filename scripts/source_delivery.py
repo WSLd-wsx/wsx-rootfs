@@ -327,6 +327,10 @@ def check_public_source_delivery(directory, sources):
     if arch_system_graphics(manifest):
         distro = manifest['distribution_id']
         inputs = sources['build_inputs']
+        if distro == 'WSX-omarchy' and '-r' not in manifest['image_version']:
+            if (inputs['inputs'].get('upstream_image_sha256') != manifest['upstream_image_sha256']
+                    or not inputs['inputs'].get('upstream_iso_url', '').startswith('https://iso.omarchy.org/')):
+                raise ValueError('Omarchy version-only release requires the official ISO digest')
         versions = sources['rootfs_packages']
         desktop = manifest['desktop_compatibility']
         if (sources['source_links'] != arch_source_links(distro, manifest['build_commit'], manifest['upstream_commit'])
