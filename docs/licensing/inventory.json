@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "af10552d7214d5936bfb9ae5f098df60d429ac70",
+  "head": "0b7400c99af5779c05a49157aa12861018586f1a",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -144,6 +144,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "0b7400c99af5779c05a49157aa12861018586f1a",
         "03311134e786fc7059c9b7158be5200cc4ee49cb",
         "18e6a1f6613a5b6d9424ab3e231a053a8ace338b",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
@@ -1650,6 +1651,7 @@
       "source_index": [],
       "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
       "local_change_commits": [
+        "0b7400c99af5779c05a49157aa12861018586f1a",
         "03311134e786fc7059c9b7158be5200cc4ee49cb",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779"
       ],
@@ -9892,7 +9894,7 @@
     },
     {
       "path": "guest/initialize-user.sh",
-      "sha256": "a7d1b6b5de515604e4a9b3603d5fe26eb9e7d9e16a5e79d987080ccd6b64aaa9",
+      "sha256": "ab35c4ae3e9d40be37600b34394bd1a57bf9d74bc7a479ed1705dee0515627b8",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
