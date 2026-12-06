@@ -1,11 +1,31 @@
 """Historical and source-paired payloads have distinct, closed asset sets."""
 import copy
+import hashlib
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
-from payload_contract import asset_names, validate_completion, SOURCE_ASSETS
+from payload_contract import asset_names, split_archive, validate_completion, verify_archive, SOURCE_ASSETS
 from test_contract import manifest
 
 
 class PayloadContract(unittest.TestCase):
+    def test_ubuntu_split_archive_uses_ordered_xz_parts(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / 'WSX-Ubuntu-26.04.1-47494029732-x86_64.rootfs.tar.xz'
+            data = b'0123456789'
+            archive.write_bytes(data)
+            image = dict(distribution_id='WSX-ubuntu', image_version='26.04.1-47494029732',
+                         archive_format='tar.xz', asset_name=archive.name,
+                         compressed_size=len(data), sha256=hashlib.sha256(data).hexdigest(),
+                         archive_parts=split_archive(archive, limit=4))
+            self.assertFalse(archive.exists())
+            self.assertEqual(asset_names(image)[:3], [f'{archive.name}.part0{i}' for i in range(1, 4)])
+            verify_archive(root, image)
+            archive.with_name(f'{archive.name}.part02').write_bytes(b'6789')
+            with self.assertRaises(ValueError):
+                verify_archive(root, image)
+
     def marker(self, m):
         result = dict(schema_version=1, build_identity=m['build_identity'],
                       assets={n: dict(size=1, sha256='0'*64) for n in asset_names(m)})

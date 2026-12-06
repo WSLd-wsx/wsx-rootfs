@@ -30,7 +30,7 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -43,12 +43,7 @@ jobs:
           python3 scripts/audit-license-modules.py
           bash scripts/prepare-runner.sh
           sudo apt-get update
-          sudo apt-get install -y acl zstd python3-yaml squashfs-tools
-      - name: Select next Ubuntu 26.04.1 revision
-        id: version
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/select-ubuntu-build.py
+          sudo apt-get install -y acl zstd xz-utils python3-yaml squashfs-tools
       - name: Download Ubuntu 26.04.1 inputs
         if: inputs.base_image == 'wsl'
         run: |
@@ -97,9 +92,9 @@ jobs:
           fi
           sudo bash distros/ubuntu-gnome/build-iso.sh "$iso" out/stock "${options[@]}"
           rm "$iso"
-          if [[ -f out/stock/standard-rootfs-zstd19.bytes ]]; then
-            bytes=$(cat out/stock/standard-rootfs-zstd19.bytes)
-            printf '%s rootfs, zstd -19: **%s bytes**\n\nDifference from 2 GiB: **%+d bytes**.\n' \
+          if [[ -f out/stock/standard-rootfs-xz9.bytes ]]; then
+            bytes=$(cat out/stock/standard-rootfs-xz9.bytes)
+            printf '%s rootfs, xz -9: **%s bytes**\n\nDifference from 2 GiB: **%+d bytes**.\n' \
               "$BASE_IMAGE" "$bytes" "$((bytes - 2147483648))" >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -112,39 +107,29 @@ jobs:
             out/stock/installed-packages.tsv
             out/stock/removed-packages.log
             out/stock/snap-images.tsv
-            out/stock/standard-rootfs-zstd19.bytes
+            out/stock/standard-rootfs-xz9.bytes
           if-no-files-found: error
       - name: Publish the verified WSX prerelease
         if: inputs.base_image == 'wsl' || (inputs.base_image != 'desktop-iso-standard' && !inputs.iso_report_only)
         env:
-          # The ISO alias also archives the previous tag at its original commit.
-          GH_TOKEN: ${{ inputs.base_image != 'wsl' && secrets.WSLD_TOKEN || github.token }}
-          WSX_REVISION: ${{ steps.version.outputs.revision }}
+          GH_TOKEN: ${{ github.token }}
           BASE_IMAGE: ${{ inputs.base_image }}
         run: |
           set -euo pipefail
           contract=$(python3 -c 'import json; print(json.load(open("components/desktop-runtime/contract.json"))["runtime_receipt_sha256"])')
-          compression=3
-          case "$BASE_IMAGE" in
-            desktop-iso) compression=19 ;;
-            desktop-iso-app-center) compression=22 ;;
-          esac
-          time python3 scripts/bundle-ubuntu-system-graphics.py out/stock out/release "$WSX_REVISION" "$contract" --public --compression-level "$compression"
-          tag="WSX-ubuntu-26.04.1-r$WSX_REVISION"
-          if [[ $BASE_IMAGE != wsl ]]; then
-            tag=WSX-Ubuntu-26.04.1
-            bytes=$(python3 -c 'import json; print(json.load(open("out/release/manifest.json"))["compressed_size"])')
-            printf 'ISO rootfs archive: **%s bytes**. Difference from 2 GiB: **%+d bytes**.\n' \
-              "$bytes" "$((bytes - 2147483648))" | tee -a "$GITHUB_STEP_SUMMARY"
-            if (( bytes >= 2147483648 )); then
-              echo "Archive reached the release asset limit. Publication skipped." | tee -a "$GITHUB_STEP_SUMMARY"
-              if [[ $BASE_IMAGE == desktop-iso ]]; then exit 1; fi
-              exit 0
-            fi
-          fi
+          time python3 scripts/bundle-ubuntu-system-graphics.py out/stock out/release "$GITHUB_RUN_ID" "$contract" --public --run-id "$GITHUB_RUN_ID"
+          tag="WSX-Ubuntu-26.04.1-$GITHUB_RUN_ID"
+          python3 - <<'PY_SUMMARY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("out/release/manifest.json").read_text())
+          parts = manifest.get("archive_parts")
+          print(f'Rootfs archive (xz -9): **{manifest["compressed_size"]:,} bytes**, '
+                f'**{len(parts) if parts else 1} release asset(s)**.')
+          PY_SUMMARY
           notes="$RUNNER_TEMP/ubuntu-release-notes.md"
           cat > "$notes" <<EOF
-          Ubuntu 26.04.1 GNOME with Ubuntu's graphics packages. Requires a WSX Community Edition build with the stock graphics Mutter Guest adapter and staging-copy Host runtime.
+          Ubuntu 26.04.1 GNOME with Ubuntu's graphics packages. The rootfs uses xz level 9 and is split only when required by the release asset limit. Requires a WSX Community Edition build with the stock graphics Mutter Guest adapter and staging-copy Host runtime.
 
           ## Install on Windows
 
@@ -162,22 +147,6 @@ jobs:
 
           [Build and offline audit](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [WSX source and recipe](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA) · [Ubuntu upstream release](https://releases.ubuntu.com/26.04/)
           EOF
-          if [[ $BASE_IMAGE == desktop-iso ]]; then
-            baseline=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/WSX-ubuntu-26.04.1-r14" --jq '.assets[] | select(.name == "WSX-ubuntu-26.04.1-r14-x86_64.rootfs.tar.zst") | .size')
-            python3 - "$baseline" <<'PY' >> "$notes"
-          import json, sys
-          from pathlib import Path
-          baseline = int(sys.argv[1])
-          size = json.loads(Path('out/release/manifest.json').read_text())['compressed_size']
-          print(f'\n## ISO comparison\n\n'
-                f'Source: Canonical Ubuntu Desktop 26.04.1 ISO, minimal desktop installation source.\n\n'
-                'Snap support is included. Desktop Snap images can be downloaded after installation.\n\n'
-                'This rolling tag requires a WSX build that supports Ubuntu tags without a revision suffix.\n\n'
-                f'ISO build, zstd level 19: **{size:,} bytes**.\n\n'
-                f'WSL + APT r14, zstd level 3: **{baseline:,} bytes**.\n\n'
-                f'Published size difference: **{size - baseline:+,} bytes ({(size / baseline - 1) * 100:+.1f}%)**.\n')
-          PY
-          fi
           if [[ $BASE_IMAGE == desktop-iso-app-center ]]; then
             cat >> "$notes" <<EOF
 
@@ -185,9 +154,6 @@ jobs:
 
           This image uses the Ubuntu 26.04.1 standard desktop installation source. Ubuntu App Center and its Snap runtimes come preinstalled. Firefox and Thunderbird are available on demand.
 
-          This rolling tag requires a WSX build that supports Ubuntu tags without a revision suffix.
-
-          Rootfs archive: **$bytes bytes** with zstd level 22 and a 64 MiB window.
           EOF
           fi
           cat "$notes" >> "$GITHUB_STEP_SUMMARY"

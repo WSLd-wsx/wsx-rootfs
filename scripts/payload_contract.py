@@ -9,6 +9,30 @@ SOURCE_ASSETS = ('component-sources.tar', 'component-materials.json', 'component
 SHARED_SOURCE_ASSETS = ('image-recipe.tar.gz', 'graphics-sources.json', 'component-source.json')
 
 
+def split_archive(path, limit=RELEASE_ASSET_LIMIT - 1):
+    size = path.stat().st_size
+    count = (size + limit - 1) // limit
+    if not 2 <= count <= MAX_ARCHIVE_PARTS:
+        raise ValueError('Unsupported split archive size')
+    parts = []
+    with path.open('rb') as source:
+        for index in range(1, count + 1):
+            remaining = length = min(size, limit)
+            digest = hashlib.sha256()
+            with path.with_name(f'{path.name}.part{index:02}').open('xb') as target:
+                while remaining:
+                    block = source.read(min(remaining, 1024**2))
+                    if not block:
+                        raise ValueError('Archive ended while splitting')
+                    target.write(block)
+                    digest.update(block)
+                    remaining -= len(block)
+            parts.append({'size': length, 'sha256': digest.hexdigest()})
+            size -= length
+    path.unlink()
+    return parts
+
+
 def source_asset_names(manifest):
     if 'source_delivery_schema' not in manifest:
         return ()
@@ -24,7 +48,9 @@ def archive_assets(manifest):
     if 'archive_parts' not in manifest:
         return {name: full}
     parts = manifest['archive_parts']
-    if (manifest['distribution_id'] != 'WSX-omarchy' or '-r' in manifest['image_version']
+    _, _, suffix = manifest['image_version'].partition('-')
+    stable_omarchy = manifest['distribution_id'] == 'WSX-omarchy' and not suffix
+    if (manifest.get('archive_format') != 'tar.xz' or not (suffix.isdecimal() or stable_omarchy)
             or not isinstance(parts, list) or not 2 <= len(parts) <= MAX_ARCHIVE_PARTS):
         raise ValueError('Invalid split archive')
     for part in parts:

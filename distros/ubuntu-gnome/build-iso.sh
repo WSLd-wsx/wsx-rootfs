@@ -177,8 +177,8 @@ cat "$output/rootfs-sizes.txt"
 cat "$output/package-sizes.tsv"
 if [[ $mode == --measure-standard || $mode == --measure-app-center ]]; then
     (cd "$root" && find var/lib/snapd -type f -name '*.snap' -printf '%s\t%p\n' | sort -nr) > "$output/snap-images.tsv"
-    bytes=$(tar -C "$root" "${metadata[@]}" --format=pax -cf - . | zstd -q -19 -T2 | wc -c)
-    printf '%s\n' "$bytes" > "$output/standard-rootfs-zstd19.bytes"
+    bytes=$(tar -C "$root" "${metadata[@]}" --format=pax -cf - . | xz -9 -T4 --stdout | wc -c)
+    printf '%s\n' "$bytes" > "$output/standard-rootfs-xz9.bytes"
     printf '%s: %s bytes; difference from 2 GiB: %+d bytes\n' "$mode" "$bytes" "$((bytes - 2147483648))"
 fi
 if [[ -n $mode && $mode != --app-center ]]; then

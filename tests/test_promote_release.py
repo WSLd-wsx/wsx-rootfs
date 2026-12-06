@@ -21,7 +21,7 @@ class PromotionTests(unittest.TestCase):
         old = 'WSX-Omarchy-4.6.0-47494029732'
         new = 'WSX-Omarchy-4.6.0'
         manifest = {'distribution_id': 'WSX-omarchy', 'image_version': '4.6.0-47494029732',
-                    'asset_name': old + '-x86_64.rootfs.tar.xz',
+                    'archive_format': 'tar.xz', 'asset_name': old + '-x86_64.rootfs.tar.xz',
                     'archive_parts': [{'size': 7, 'sha256': 'a' * 64}, {'size': 5, 'sha256': 'b' * 64}],
                     'compressed_size': 12, 'sha256': 'c' * 64, 'build_identity': 'd' * 64}
         records = {name: {'size': 1, 'sha256': 'e' * 64} for name in promotion.asset_names(manifest)}

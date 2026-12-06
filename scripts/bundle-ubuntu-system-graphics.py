@@ -12,7 +12,7 @@ import tarfile
 
 from contract import release_tag, validate
 from source_delivery import ubuntu_source_links
-from payload_contract import asset_names, validate_completion
+from payload_contract import RELEASE_ASSET_LIMIT, archive_assets, asset_names, split_archive, validate_completion
 
 
 def digest(path):
@@ -53,30 +53,40 @@ def bundle(args):
         if layer not in ('minimal.squashfs', 'minimal.standard.squashfs'):
             raise ValueError('Unknown Ubuntu ISO installation source')
         source.update(upstream_desktop_iso_sha256=upstream_sha, install_source=layer)
-    compression = ['zstd', '-q', '-T2', f'-{args.compression_level}']
-    if args.compression_level == 22:
+    if args.run_id:
+        archive_format = 'tar.xz'
+        version = f'26.04.1-{args.run_id}'
+        compression = ['xz', '-9', '-T4', '--stdout']
+        decompression = ['xz', '-dc']
+        source.update(run_id=args.run_id, compression={'codec': 'xz', 'level': 9, 'threads': 4})
+    else:
+        archive_format = 'tar.zst'
+        version = '26.04.1' if iso_digest.is_file() else f'26.04.1-r{args.revision}'
+        compression = ['zstd', '-q', '-T2', f'-{args.compression_level}']
+        decompression = ['zstd', '-q', '-dc']
+    if not args.run_id and args.compression_level == 22:
         compression += ['--ultra', '--long=26']
         source['compression'] = {'level': 22, 'threads': 2, 'window_log': 26}
     identity = hashlib.sha256(json.dumps(source, sort_keys=True).encode()).hexdigest()
     source['build_identity'] = identity
-    version = '26.04.1' if iso_digest.is_file() else f'26.04.1-r{args.revision}'
     tag = release_tag({'distribution_id': 'WSX-ubuntu', 'image_version': version})
     args.output.mkdir()
-    target = args.output / f'{tag}-x86_64.rootfs.tar.zst'
+    target = args.output / f'{tag}-x86_64.rootfs.{archive_format}'
     size = 0
     tar_digest = hashlib.sha256()
+    verify_stream = args.run_id or args.compression_level == 22
     with gzip.open(image, 'rb') as decoded, target.open('xb') as encoded:
         with subprocess.Popen(compression, stdin=subprocess.PIPE, stdout=encoded) as compressor:
             for chunk in iter(lambda: decoded.read(8 * 1024 * 1024), b''):
                 compressor.stdin.write(chunk)
                 size += len(chunk)
-                if args.compression_level == 22:
+                if verify_stream:
                     tar_digest.update(chunk)
             compressor.stdin.close()
             if compressor.wait():
                 raise RuntimeError('Could not compress the Ubuntu WSL archive')
-    if args.compression_level == 22:
-        with subprocess.Popen(['zstd', '-q', '-dc', '--', str(target)],
+    if verify_stream:
+        with subprocess.Popen([*decompression, '--', str(target)],
                               stdout=subprocess.PIPE) as decoder:
             decoded_digest = hashlib.file_digest(decoder.stdout, 'sha256')
             if decoder.wait() or decoded_digest.digest() != tar_digest.digest():
@@ -86,7 +96,7 @@ def bundle(args):
     manifest = dict(
         schema_version=1, distribution_id='WSX-ubuntu', image_version=version, upstream_release='26.04.1',
         upstream_image_sha256=upstream_sha,
-        wsx_revision=args.revision, architecture='x86_64', archive_format='tar.zst',
+        wsx_revision=args.revision, architecture='x86_64', archive_format=archive_format,
         asset_name=target.name, sha256=digest(target), compressed_size=target.stat().st_size,
         unpacked_size=size, installation_space_required=size * 3 + target.stat().st_size + 1024**3,
         build_commit=commit, build_identity=identity, guest_interface_abi=1, minimum_wsx_core_version='0.2.1',
@@ -109,6 +119,8 @@ def bundle(args):
                                    'display.query', 'display.apply', 'lifecycle.cli-v1',
                                    'graphics.linear-only-v1']),
     )
+    if args.run_id and manifest['compressed_size'] >= RELEASE_ASSET_LIMIT:
+        manifest['archive_parts'] = split_archive(target)
     validate(manifest)
     write(args.output / 'manifest.json', manifest)
     sources = dict(build_inputs=source, rootfs_packages=packages)
@@ -116,12 +128,11 @@ def bundle(args):
         sources['source_links'] = ubuntu_source_links(commit)
     write(args.output / 'sources.json', sources)
     write(args.output / 'validation.json', validation)
-    assets = {}
+    assets = archive_assets(manifest)
     for name in asset_names(manifest):
-        if name != 'SHA256SUMS':
+        if name not in assets and name != 'SHA256SUMS':
             path = args.output / name
-            assets[name] = dict(size=path.stat().st_size,
-                                sha256=manifest['sha256'] if path == target else digest(path))
+            assets[name] = dict(size=path.stat().st_size, sha256=digest(path))
     sums = args.output / 'SHA256SUMS'
     sums.write_text(''.join(f"{entry['sha256']}  {name}\n" for name, entry in assets.items()))
     assets[sums.name] = dict(size=sums.stat().st_size, sha256=digest(sums))
@@ -138,10 +149,13 @@ if __name__ == '__main__':
     parser.add_argument('revision', type=int)
     parser.add_argument('runtime_receipt_sha256', help='runtime contract digest from the paired Host')
     parser.add_argument('--public', action='store_true', help='Build a public release payload')
+    parser.add_argument('--run-id', type=int, help='Publish an xz build under this GitHub Actions run ID')
     parser.add_argument('--compression-level', type=int, choices=(3, 19, 22), default=3)
     args = parser.parse_args()
     if args.revision < 1:
         parser.error('revision must be positive')
+    if args.run_id is not None and args.run_id < 1:
+        parser.error('run ID must be positive')
     if not re.fullmatch(r'[0-9a-f]{64}', args.runtime_receipt_sha256):
         parser.error('runtime receipt must be a lowercase SHA-256 digest')
     bundle(args)

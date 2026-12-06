@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "8a75d8dd39d81784dcde809784846609ed90a9aa",
+  "head": "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -195,6 +195,7 @@
       "source_index": [],
       "first_local_commit": "4f26829299d5b63ded5762ced671cef91d81584a",
       "local_change_commits": [
+        "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
         "43feff888d1bc8db31419521739d53f7033e413d",
         "d81e98de98113808a655ea49ea9f08abe6a6f424",
         "5227c66933e726003546cb65bef2515bbe353526",
@@ -310,7 +311,7 @@
     },
     {
       "path": ".github/workflows/wsx-ubuntu-stock-rootfs.yml",
-      "sha256": "c157e681db5f4900d1d60b5cefdbe66e5e92dc26c8a814e2941750f3e4ced6f1",
+      "sha256": "769e79d63fbdda9193e82979e308cd47ad4c2cd470411bd6a3b935affada931e",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1753,7 +1754,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/build-iso.sh",
-      "sha256": "1fed3993bd6d2dd828f690ea4fe67b750932379eec99de3e84ecee0ffb4bd286",
+      "sha256": "ac3ef18bc030cc2b88723f4bbc34fabc650f7b71bc6ecaf5e8df7ceac1e96fd2",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -9903,7 +9904,7 @@
     },
     {
       "path": "schema/manifest-v1.schema.json",
-      "sha256": "de9c55fc715a7ba6094edade1af8141c52f8b1b059429b90cc5c9266c22c628e",
+      "sha256": "2c32a5be282365f832e2b538c58f51bbf95680b28b94bf4a7f07cf1f29fcaf5e",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -9912,6 +9913,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
         "e2852ee2ceb66a25c4fd171958c61f44935e7381",
         "af10552d7214d5936bfb9ae5f098df60d429ac70",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
@@ -10358,7 +10360,7 @@
     },
     {
       "path": "scripts/bundle-ubuntu-system-graphics.py",
-      "sha256": "a31f2cf17297de6722a65b1ce635c094e155d9a1b86f946bd757db7a5b8402e7",
+      "sha256": "a76ef9adebafa185fab73368735566f2ef269a65f1d24775e76f857108f49382",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10682,7 +10684,7 @@
     },
     {
       "path": "scripts/contract.py",
-      "sha256": "7b769f3bd988d0f1a1f65ba9be10a03b90d849943a7852169be72cab46a19c21",
+      "sha256": "d354136cefb7b7b3af6b303a9b3bf00eabb44bd6c9bf9df72059f28ecb218b73",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10691,6 +10693,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
         "e2852ee2ceb66a25c4fd171958c61f44935e7381",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "b434a304205b1bde519f7177511ffcd4ac10a07b",
@@ -11274,7 +11277,7 @@
     },
     {
       "path": "scripts/payload_contract.py",
-      "sha256": "0f9f737b3cb1fb42cc76f454517cc2f444150c53ee4535e54ce3bc7941577ed5",
+      "sha256": "8f224889a923974660dc6dc16cdde27055cd4365b74dd8520dceb58e11e6938d",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11283,6 +11286,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
         "af10552d7214d5936bfb9ae5f098df60d429ac70",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
@@ -11775,6 +11779,7 @@
       "source_index": [],
       "first_local_commit": "4f26829299d5b63ded5762ced671cef91d81584a",
       "local_change_commits": [
+        "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
         "af10552d7214d5936bfb9ae5f098df60d429ac70",
         "b434a304205b1bde519f7177511ffcd4ac10a07b",
         "43feff888d1bc8db31419521739d53f7033e413d",
@@ -11814,7 +11819,7 @@
     },
     {
       "path": "scripts/publish.py",
-      "sha256": "0795e1a4cbc8e2be05a854c86750bb7381a5b5149b0d2d68d9bafd314b44249b",
+      "sha256": "58849ea2502545521e8f95864d0a3edf45f701533365324020af18083a803513",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -13780,7 +13785,7 @@
     },
     {
       "path": "tests/test_payload_contract.py",
-      "sha256": "ae707990d0eec316b97251e812fee3a0cdab5d6b2f379fbb47bd9c634f89e306",
+      "sha256": "24fc55b563b71c7dcaba064a06fd0acfc45f65420ec84a4b709b471a4357ca58",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -14011,7 +14016,7 @@
     },
     {
       "path": "tests/test_promote_release.py",
-      "sha256": "6dec7f7c06c3d882124425831708568e40e25d1c778acdbdc04f8e8c6b27c140",
+      "sha256": "b4a8a14209752a6eb231aaab7b8f24f3d08f1204b7d72932138f3b5600c7fd13",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -14020,6 +14025,7 @@
       "source_index": [],
       "first_local_commit": "4f26829299d5b63ded5762ced671cef91d81584a",
       "local_change_commits": [
+        "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
         "43feff888d1bc8db31419521739d53f7033e413d",
         "d81e98de98113808a655ea49ea9f08abe6a6f424",
         "5227c66933e726003546cb65bef2515bbe353526",

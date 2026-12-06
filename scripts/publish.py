@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Upload immutable candidate assets to a Draft; verify bytes before completion."""
 from source_delivery import required_assets, check_public_source_delivery, check_private_source_delivery
-from payload_contract import asset_names, source_asset_names
+from payload_contract import asset_names, source_asset_names, verify_archive
 import argparse
 import hashlib
 import json
@@ -176,9 +176,7 @@ def main():
         path = directory / name
         if not path.is_file() or path.is_symlink():
             raise ValueError('Missing regular asset: ' + name)
-    archive = directory / m['asset_name']
-    if archive.stat().st_size != m['compressed_size'] or digest(archive) != m['sha256']:
-        raise ValueError('Archive differs from manifest')
+    verify_archive(directory, m)
     expected_sums = ''.join(f'{digest(directory / name)}  {name}\n' for name in required if name != 'SHA256SUMS')
     if (directory / 'SHA256SUMS').read_text() != expected_sums:
         raise ValueError('SHA256SUMS must cover the complete payload in canonical order')
