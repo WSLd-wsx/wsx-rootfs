@@ -68,7 +68,7 @@ def finalize(work):
     iso_digest = inputs.get('upstream_image_sha256')
     codec = 'xz' if inputs.get('run_id') else 'zstd'
     name = build['tag'] + '-x86_64.rootfs.tar.' + codec
-    compression = pack(rootfs, payload/name, level=6 if codec == 'xz' else 15, threads=4 if codec == 'xz' else 2, codec=codec, policy={'mode': 'full', 'recipe_fingerprint': fingerprint(build)})
+    compression = pack(rootfs, payload/name, level=9 if codec == 'xz' else 15, threads=4 if codec == 'xz' else 2, codec=codec, policy={'mode': 'full', 'recipe_fingerprint': fingerprint(build)})
     size = compression['compressed_size']
     unpacked = compression['logical_size']
     manifest = dict(

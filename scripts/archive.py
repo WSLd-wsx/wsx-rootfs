@@ -66,7 +66,9 @@ def pack(root, output, level=15, threads=2, policy=None, codec="zstd"):
     if level not in range(1, 20) or threads not in range(1, 5):
         raise ValueError('Compression resource limit exceeded')
     if codec == 'xz':
-        compressor = ['xz', '-6', f'-T{threads}', '-c']
+        if level > 9:
+            raise ValueError('XZ compression level must be between 1 and 9')
+        compressor = ['xz', f'-{level}', f'-T{threads}', '-c']
     elif codec == 'zstd':
         compressor = ['zstd', f'-{level}', f'-T{threads}', '-c']
     else:
