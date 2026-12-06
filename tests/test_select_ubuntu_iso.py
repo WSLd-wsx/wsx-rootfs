@@ -15,10 +15,10 @@ class UbuntuISOSelectionTests(unittest.TestCase):
         checksums = ''.join(f'{"a" * 64} *{name}\n' for name in filenames)
         self.assertEqual(select('26.04', checksums)['version'], '26.04.10')
 
-    def test_first_stable_iso_uses_point_zero_in_tag_only(self):
+    def test_first_stable_iso_preserves_two_part_version(self):
         filename = 'ubuntu-26.10-desktop-amd64.iso'
         selected = select('26.10', f'{"b" * 64} *{filename}')
-        self.assertEqual(selected['version'], '26.10.0')
+        self.assertEqual(selected['version'], '26.10')
         self.assertEqual(selected['url'], f'https://releases.ubuntu.com/26.10/{filename}')
 
     def test_missing_stable_iso_is_an_error(self):

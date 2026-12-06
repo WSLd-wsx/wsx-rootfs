@@ -9,9 +9,11 @@ ARCH_GRAPHICS_PACKAGES = {
     'WSX-omarchy': ('hyprland', 'aquamarine', 'mesa', 'vulkan-virtio', 'xorg-xwayland'),
     'WSX-cachyos-plasma': ('kwin', 'plasma-workspace', 'mesa', 'vulkan-virtio', 'xorg-xwayland'),
 }
-SEMVER = r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
-IMAGE = re.compile(SEMVER + r'(?:-r?([1-9][0-9]*))?\Z')
-UBUNTU_IMAGE = re.compile(r'([1-9][0-9])\.(04|10)\.(0|[1-9][0-9]*)(?:-r?([1-9][0-9]*))?\Z')
+NUMBER = r'(0|[1-9][0-9]*)'
+SEMVER = rf'{NUMBER}\.{NUMBER}\.{NUMBER}'
+IMAGE_SUFFIX = rf'(?:\.{NUMBER})?(?:-r?([1-9][0-9]*))?\Z'
+IMAGE = re.compile(rf'{NUMBER}\.{NUMBER}{IMAGE_SUFFIX}')
+UBUNTU_IMAGE = re.compile(rf'([1-9][0-9])\.(04|10){IMAGE_SUFFIX}')
 HEX = re.compile(r'[0-9a-f]{64}\Z')
 
 

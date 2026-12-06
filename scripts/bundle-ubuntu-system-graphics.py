@@ -28,7 +28,7 @@ def bundle(args):
     iso_metadata = args.build / 'upstream-iso.json'
     iso = json.loads(iso_metadata.read_text()) if iso_metadata.is_file() else None
     upstream = iso['version'] if iso is not None else '26.04.1'
-    if not re.fullmatch(r'26\.(04|10)\.(0|[1-9][0-9]*)', upstream):
+    if not re.fullmatch(r'26\.(04|10)(?:\.(0|[1-9][0-9]*))?', upstream):
         raise ValueError('Invalid Ubuntu ISO image version')
     image = args.build / f'WSX-Ubuntu-{upstream}-desktop.wsl'
     subprocess.run(['sha256sum', '--check', '--strict', 'SHA256SUMS'], cwd=args.build, check=True)
@@ -59,7 +59,7 @@ def bundle(args):
             raise ValueError('Unknown Ubuntu ISO installation source')
         source.update(upstream_desktop_iso_sha256=upstream_sha, install_source=layer)
     if iso is not None:
-        series = upstream.rsplit('.', 1)[0]
+        series = '.'.join(upstream.split('.')[:2])
         filenames = {f'ubuntu-{upstream}-desktop-amd64.iso', f'ubuntu-{upstream.removesuffix(".0")}-desktop-amd64.iso'}
         if (not iso_digest.is_file() or iso['sha256'] != upstream_sha or iso['filename'] not in filenames
                 or iso['url'] != f'https://releases.ubuntu.com/{series}/{iso["filename"]}'):

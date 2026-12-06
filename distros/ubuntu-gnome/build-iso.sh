@@ -27,7 +27,7 @@ from pathlib import Path
 image = json.loads(Path(sys.argv[1]).read_text())
 version = image['version']
 filename = image['filename']
-if (not re.fullmatch(r'26\.(04|10)\.(0|[1-9][0-9]*)', version)
+if (not re.fullmatch(r'26\.(04|10)(?:\.(0|[1-9][0-9]*))?', version)
         or filename != sys.argv[2]
         or filename not in (f'ubuntu-{version}-desktop-amd64.iso',
                             f'ubuntu-{version.removesuffix(".0")}-desktop-amd64.iso')
@@ -92,7 +92,8 @@ if [[ -n ${WSX_UBUNTU_ISO_METADATA:-} ]]; then
 fi
 
 guest() { LC_ALL=C DEBIAN_FRONTEND=noninteractive chroot "$root" "$@"; }
-test "$(guest sh -c '. /etc/os-release; printf "%s %s" "$ID" "$VERSION_ID"')" = "ubuntu ${version%.*}"
+series=$(cut -d . -f 1,2 <<< "$version")
+test "$(guest sh -c '. /etc/os-release; printf "%s %s" "$ID" "$VERSION_ID"')" = "ubuntu $series"
 # The Desktop kernel, bootloader, live installer and firmware do not serve WSL 2.
 guest dpkg-query -W -f='${binary:Package}\t${db:Status-Status}\n' > "$stage/packages.tsv"
 mapfile -t obsolete < <(awk -F '\t' -v app_center="$app_center" '$2 == "installed" {
@@ -141,7 +142,7 @@ if ((${#obsolete[@]})) || [[ $app_center == true ]]; then
     if ((${#obsolete[@]})); then
         guest apt-get -o Dpkg::Use-Pty=0 -y --no-download purge "${obsolete[@]}" | tee "$output/removed-packages.log"
     fi
-    if [[ $app_center == true && $version == 26.04.* ]]; then
+    if [[ $app_center == true && $series == 26.04 ]]; then
         # Ubuntu's official snapd 2.78 handles the Linux 6.18 mount namespace ordering bug.
         snapd_version=2.78+ubuntu26.04
         if guest dpkg --compare-versions "$(guest dpkg-query -W -f='${Version}' snapd)" lt "$snapd_version"; then

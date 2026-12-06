@@ -288,9 +288,10 @@ def ubuntu_graphics_packages(packages):
 
 
 def ubuntu_source_links(commit, upstream='26.04.1'):
+    series = '.'.join(upstream.split('.')[:2])
     return {
         'wsx_recipe': f'https://github.com/WSLd-wsx/wsx-rootfs/tree/{commit}',
-        'canonical_release': f'https://releases.ubuntu.com/{upstream.rsplit(".", 1)[0]}/',
+        'canonical_release': f'https://releases.ubuntu.com/{series}/',
         'gnome-shell': 'https://launchpad.net/ubuntu/+source/gnome-shell',
         'mutter': 'https://launchpad.net/ubuntu/+source/mutter',
         'mesa': 'https://launchpad.net/ubuntu/+source/mesa',

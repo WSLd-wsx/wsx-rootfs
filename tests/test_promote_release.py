@@ -18,7 +18,8 @@ class PromotionTests(unittest.TestCase):
     tag = 'WSX-omarchy-4.5.0-r3'
 
     def test_run_suffix_is_removed_for_each_distribution(self):
-        for tag in ('WSX-Omarchy-4.6.0', 'WSX-Ubuntu-26.04.1', 'WSX-cachyos-plasma-2026.12.3'):
+        for tag in ('WSX-Omarchy-4.6', 'WSX-Omarchy-4.6.0', 'WSX-Ubuntu-26.04.1',
+                    'WSX-Ubuntu-26.10', 'WSX-cachyos-plasma-2026.12', 'WSX-cachyos-plasma-2026.12.3'):
             with self.subTest(tag=tag):
                 self.assertEqual(promotion.stable_tag(tag + '-47627074523'), tag)
                 _, version = promotion.parse_install(tag)

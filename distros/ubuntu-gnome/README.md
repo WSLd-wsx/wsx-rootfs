@@ -5,8 +5,9 @@ Choose Ubuntu `26.04` or `26.10`. The workflow verifies Canonical's signed
 checksum index and selects the latest stable AMD64 Desktop ISO for that series.
 The default profile includes App Center. Releases use the tag
 `WSX-Ubuntu-<version>-<run ID>` and xz level 9, with split assets when the
-archive reaches GitHub's per-asset limit. The initial release in a series uses
-point version `.0` in the WSX tag, for example `WSX-Ubuntu-26.10.0-<run ID>`.
+archive reaches GitHub's per-asset limit. The WSX tag preserves the ISO's
+release number, for example `WSX-Ubuntu-26.10-<run ID>` or
+`WSX-Ubuntu-26.10.1-<run ID>` for a point release.
 
 Install the resulting image with `wsx.exe --install --pre-release <tag>`
 using a compatible Community Edition Host and Core.

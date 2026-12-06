@@ -70,6 +70,15 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(first)
 
+    def test_ubuntu_accepts_the_official_two_part_version_and_point_releases(self):
+        first = manifest('26.10.0-r1', 'WSX-ubuntu')
+        first.update(image_version='26.10-47627074523', upstream_release='26.10',
+                     upstream_image_sha256='f' * 64, archive_format='tar.xz',
+                     asset_name='WSX-Ubuntu-26.10-47627074523-x86_64.rootfs.tar.xz')
+        self.assertEqual(parse_install('WSX-Ubuntu-26.10-47627074523'), ('WSX-ubuntu', '26.10-47627074523'))
+        self.assertEqual(validate(first), first)
+        self.assertEqual(parse_install('WSX-Ubuntu-26.10.1'), ('WSX-ubuntu', '26.10.1'))
+
     def test_hyphenated_distro(self):
         self.assertEqual(parse_install('WSX-cachyos-plasma-4.0.6-r1'), ('WSX-cachyos-plasma', '4.0.6-r1'))
         with self.assertRaises(ValueError):

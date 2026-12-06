@@ -21,10 +21,10 @@ def select(series, checksums):
     for line in checksums.splitlines():
         if match := re.fullmatch(pattern, line):
             sha256, filename, point = match.groups()
-            point = int(point or 0)
-            entry = dict(version=f'{series}.{point}', filename=filename, url=base + filename, sha256=sha256)
-            if releases.setdefault(point, entry) != entry:
-                raise ValueError(f'Conflicting Ubuntu {series}.{point} images')
+            version = filename.removeprefix('ubuntu-').removesuffix('-desktop-amd64.iso')
+            entry = dict(version=version, filename=filename, url=base + filename, sha256=sha256)
+            if releases.setdefault(int(point or 0), entry) != entry:
+                raise ValueError(f'Conflicting Ubuntu {version} images')
     if not releases:
         raise ValueError(f'No stable AMD64 desktop ISO is listed for Ubuntu {series}')
     return releases[max(releases)]
