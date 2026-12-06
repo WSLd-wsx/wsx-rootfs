@@ -95,4 +95,5 @@ def trim_kernel(root):
 if __name__ == "__main__":
     image_root = Path(sys.argv[1])
     trim_kernel(image_root)
-    trim_seed(image_root)
+    if sys.argv[2:] != ["--kernel-only"]:
+        trim_seed(image_root)

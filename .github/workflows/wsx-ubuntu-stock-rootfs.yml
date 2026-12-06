@@ -78,7 +78,11 @@ jobs:
           curl --fail --location --retry 4 --proto '=https' --proto-redir '=https' --output "$iso" "$ISO_URL"
           options=()
           if [[ $BASE_IMAGE == desktop-iso-standard ]]; then
-            options+=(--measure-standard)
+            if [[ $REPORT_ONLY == true ]]; then
+              options+=(--measure-standard)
+            else
+              options+=(--standard)
+            fi
           elif [[ $BASE_IMAGE == desktop-iso-app-center ]]; then
             if [[ $REPORT_ONLY == true ]]; then
               options+=(--measure-app-center)
@@ -96,7 +100,7 @@ jobs:
               "$BASE_IMAGE" "$bytes" "$((bytes - 2147483648))" >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: inputs.base_image == 'desktop-iso-standard' || inputs.iso_report_only
+        if: inputs.iso_report_only
         with:
           name: ubuntu-iso-size-report
           path: |
@@ -105,10 +109,11 @@ jobs:
             out/stock/installed-packages.tsv
             out/stock/removed-packages.log
             out/stock/snap-images.tsv
+            out/stock/snap-seed.sha256
             out/stock/standard-rootfs-xz9.bytes
           if-no-files-found: error
       - name: Publish the verified WSX prerelease
-        if: inputs.base_image != 'desktop-iso-standard' && !inputs.iso_report_only
+        if: ${{ !inputs.iso_report_only }}
         env:
           GH_TOKEN: ${{ github.token }}
           UBUNTU_VERSION: ${{ steps.iso.outputs.version }}
@@ -147,7 +152,14 @@ jobs:
 
           [Build and offline audit](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [WSX source and recipe](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA) · [Canonical Desktop ISO]($ISO_URL)
           EOF
-          if [[ $BASE_IMAGE == desktop-iso-app-center ]]; then
+          if [[ $BASE_IMAGE == desktop-iso-standard ]]; then
+            cat >> "$notes" <<EOF
+
+          ## Ubuntu Desktop ISO
+
+          This image uses the Ubuntu $UBUNTU_VERSION standard desktop installation source. It preserves all Snap images seeded by the ISO, including Firefox and App Center. WSX removes bare-metal packages only where the installed desktop package set can be preserved.
+          EOF
+          elif [[ $BASE_IMAGE == desktop-iso-app-center ]]; then
             cat >> "$notes" <<EOF
 
           ## Ubuntu Desktop ISO

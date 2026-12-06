@@ -9,6 +9,11 @@ archive reaches GitHub's per-asset limit. The WSX tag preserves the ISO's
 release number, for example `WSX-Ubuntu-26.10-<run ID>` or
 `WSX-Ubuntu-26.10.1-<run ID>` for a point release.
 
+Select `desktop-iso-standard` for Ubuntu's standard desktop packages and the
+complete stock Snap seed, including Firefox and App Center. The build preserves
+the seed byte-for-byte and purges only allowlisted bare-metal packages whose
+removal leaves the desktop package set intact.
+
 Install the resulting image with `wsx.exe --install --pre-release <tag>`
 using a compatible Community Edition Host and Core.
 

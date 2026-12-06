@@ -65,6 +65,9 @@ def bundle(args):
                 or iso['url'] != f'https://releases.ubuntu.com/{series}/{iso["filename"]}'):
             raise ValueError('Ubuntu ISO metadata differs from the verified image')
         source['upstream_desktop_iso'] = iso['url']
+    snap_seed = args.build / 'snap-seed.sha256'
+    if snap_seed.is_file():
+        source['iso_snap_seed_inventory_sha256'] = digest(snap_seed)
     if args.run_id:
         archive_format = 'tar.xz'
         version = f'{upstream}-{args.run_id}'

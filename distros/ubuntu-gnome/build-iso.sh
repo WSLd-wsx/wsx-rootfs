@@ -2,12 +2,14 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 set -euo pipefail
 
-[[ $(id -u) == 0 && ( $# == 2 || ( $# == 3 && ( $3 == --report-only || $3 == --measure-standard || $3 == --measure-app-center || $3 == --app-center ) ) ) ]]
+[[ $(id -u) == 0 && ( $# == 2 || ( $# == 3 && ( $3 == --report-only || $3 == --standard || $3 == --measure-standard || $3 == --measure-app-center || $3 == --app-center ) ) ) ]]
 mode=${3:-}
 app_center=false
 if [[ $mode == --measure-app-center || $mode == --app-center ]]; then app_center=true; fi
+full_standard=false
+if [[ $mode == --standard || $mode == --measure-standard ]]; then full_standard=true; fi
 layer=minimal.squashfs
-if [[ $mode == --measure-standard || $app_center == true ]]; then layer=minimal.standard.squashfs; fi
+if [[ $full_standard == true || $app_center == true ]]; then layer=minimal.standard.squashfs; fi
 if [[ ${WSX_ISO_BUILD_NAMESPACE:-} != 1 ]]; then
     exec unshare --mount --propagation private env WSX_ISO_BUILD_NAMESPACE=1 bash "$0" "$@"
 fi
@@ -90,16 +92,35 @@ printf '%s\n' "$iso_sha" > "$output/upstream-iso.sha256"
 if [[ -n ${WSX_UBUNTU_ISO_METADATA:-} ]]; then
     cp "$WSX_UBUNTU_ISO_METADATA" "$output/upstream-iso.json"
 fi
+if [[ $full_standard == true ]]; then
+    python3 - "$root/var/lib/snapd/seed" <<'PY'
+from pathlib import Path
+import sys
+import yaml
+
+seed = Path(sys.argv[1])
+entries = yaml.safe_load((seed / 'seed.yaml').read_text())['snaps']
+if not {'firefox', 'snap-store'}.issubset({entry['name'] for entry in entries}):
+    raise ValueError('Ubuntu standard ISO seed does not include Firefox and App Center')
+for entry in entries:
+    filename = entry['file']
+    if Path(filename).name != filename or not (seed / 'snaps' / filename).is_file():
+        raise ValueError(f'Missing seeded Snap image: {filename}')
+print('Retaining Ubuntu standard ISO Snaps: ' + ', '.join(entry['name'] for entry in entries))
+PY
+    (cd "$root" && find var/lib/snapd/seed -type f -print0 | LC_ALL=C sort -z |
+        xargs -0 sha256sum) > "$output/snap-seed.sha256"
+fi
 
 guest() { LC_ALL=C DEBIAN_FRONTEND=noninteractive chroot "$root" "$@"; }
 series=$(cut -d . -f 1,2 <<< "$version")
 test "$(guest sh -c '. /etc/os-release; printf "%s %s" "$ID" "$VERSION_ID"')" = "ubuntu $series"
 # The Desktop kernel, bootloader, live installer and firmware do not serve WSL 2.
 guest dpkg-query -W -f='${binary:Package}\t${db:Status-Status}\n' > "$stage/packages.tsv"
-mapfile -t obsolete < <(awk -F '\t' -v app_center="$app_center" '$2 == "installed" {
+mapfile -t obsolete < <(awk -F '\t' -v app_center="$app_center" -v standard="$full_standard" '$2 == "installed" {
     name = $1
     sub(/:[^:]+$/, "", name)
-    if ((app_center == "true" && name ~ /^linux-main-modules-zfs-.*-generic$/) ||
+    if (((app_center == "true" || standard == "true") && name ~ /^linux-main-modules-zfs-.*-generic$/) ||
         name ~ /^(casper|ubiquity(-.*)?|ubuntu-desktop-bootstrap|linux-(generic|image|modules|headers|firmware|tools)(-.*)?|grub2?(-.*)?|shim(-.*)?|efibootmgr|os-prober|mokutil|memtest86\+|amd64-microcode|intel-microcode|fwupd(-signed)?|firmware-sof-signed)$/)
         print $1
 }' "$stage/packages.tsv")
@@ -125,7 +146,7 @@ if [[ $layer == minimal.standard.squashfs ]]; then
     done
     obsolete=("${safe[@]}")
 fi
-if ((${#obsolete[@]})) || [[ $app_center == true ]]; then
+if ((${#obsolete[@]})) || [[ $app_center == true || ( $full_standard == true && $series == 26.04 ) ]]; then
     policy="$root/usr/sbin/policy-rc.d"
     if [[ -e "$policy" || -L "$policy" ]]; then mv "$policy" "$stage/policy-rc.d"; fi
     printf '#!/bin/sh\nexit 101\n' > "$policy"
@@ -142,7 +163,7 @@ if ((${#obsolete[@]})) || [[ $app_center == true ]]; then
     if ((${#obsolete[@]})); then
         guest apt-get -o Dpkg::Use-Pty=0 -y --no-download purge "${obsolete[@]}" | tee "$output/removed-packages.log"
     fi
-    if [[ $app_center == true && $series == 26.04 ]]; then
+    if [[ ( $app_center == true || $full_standard == true ) && $series == 26.04 ]]; then
         # Ubuntu's official snapd 2.78 handles the Linux 6.18 mount namespace ordering bug.
         snapd_version=2.78+ubuntu26.04
         if guest dpkg --compare-versions "$(guest dpkg-query -W -f='${Version}' snapd)" lt "$snapd_version"; then
@@ -181,6 +202,8 @@ if [[ -z $mode ]]; then
 fi
 if [[ $app_center == true ]]; then
     python3 "$recipe/trim-iso-app-center.py" "$root"
+elif [[ $full_standard == true ]]; then
+    python3 "$recipe/trim-iso-app-center.py" "$root" --kernel-only
 fi
 python3 "$scripts/sanitize-rootfs.py" "$root"
 bash "$scripts/configure-native-wsl.sh" "$root"
@@ -204,13 +227,18 @@ guest dpkg-query -W -f='${Installed-Size}\t${binary:Package}\t${db:Status-Status
     awk -F '\t' '$3 == "installed"' | sort -nr | sed -n '1,60p' > "$output/package-sizes.tsv"
 cat "$output/rootfs-sizes.txt"
 cat "$output/package-sizes.tsv"
-if [[ $mode == --measure-standard || $mode == --measure-app-center ]]; then
+if [[ $full_standard == true ]]; then
+    (cd "$root" && sha256sum --check --strict "$output/snap-seed.sha256")
+fi
+if [[ $full_standard == true || $mode == --measure-app-center ]]; then
     (cd "$root" && find var/lib/snapd -type f -name '*.snap' -printf '%s\t%p\n' | sort -nr) > "$output/snap-images.tsv"
+fi
+if [[ $mode == --measure-standard || $mode == --measure-app-center ]]; then
     bytes=$(tar -C "$root" "${metadata[@]}" --format=pax -cf - . | xz -9 -T4 --stdout | wc -c)
     printf '%s\n' "$bytes" > "$output/standard-rootfs-xz9.bytes"
     printf '%s: %s bytes; difference from 2 GiB: %+d bytes\n' "$mode" "$bytes" "$((bytes - 2147483648))"
 fi
-if [[ -n $mode && $mode != --app-center ]]; then
+if [[ $mode == --report-only || $mode == --measure-standard || $mode == --measure-app-center ]]; then
     chown --reference="$(dirname "$output")" "$output" "$output"/*
     exit 0
 fi
@@ -219,9 +247,10 @@ tar -C "$root" "${metadata[@]}" --format=pax -czf "$output/$image" .
 python3 "$scripts/verify-wsl-archive.py" "$root" "$output/$image" > "$output/archive-verification.json"
 inputs=("$image" installed-packages.tsv upstream-iso.sha256 graphics-verification.txt dpkg-audit.txt archive-verification.json)
 if [[ -f "$output/upstream-iso.json" ]]; then inputs+=(upstream-iso.json); fi
-if [[ $app_center == true ]]; then
+if [[ $app_center == true || $full_standard == true ]]; then
     printf '%s\n' "$layer" > "$output/iso-install-source.txt"
     inputs+=(iso-install-source.txt)
 fi
+if [[ $full_standard == true ]]; then inputs+=(snap-seed.sha256 snap-images.tsv); fi
 (cd "$output" && sha256sum "${inputs[@]}" > SHA256SUMS)
 chown --reference="$(dirname "$output")" "$output" "$output"/*
