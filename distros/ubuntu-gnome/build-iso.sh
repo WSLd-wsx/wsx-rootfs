@@ -15,7 +15,29 @@ recipe=$(dirname "$(realpath "$0")")
 scripts=$(realpath "$recipe/../../scripts")
 iso=$(realpath "$1")
 output=$(realpath -m "$2")
+version=26.04.1
 iso_sha=601e30fbf5d97759367c632e2c33630665039b7e2158fd068403da3ccf1bda1f
+if [[ -n ${WSX_UBUNTU_ISO_METADATA:-} ]]; then
+    image_fields=$(python3 - "$WSX_UBUNTU_ISO_METADATA" "${iso##*/}" <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+image = json.loads(Path(sys.argv[1]).read_text())
+version = image['version']
+filename = image['filename']
+if (not re.fullmatch(r'26\.(04|10)\.(0|[1-9][0-9]*)', version)
+        or filename != sys.argv[2]
+        or filename not in (f'ubuntu-{version}-desktop-amd64.iso',
+                            f'ubuntu-{version.removesuffix(".0")}-desktop-amd64.iso')
+        or not re.fullmatch(r'[0-9a-f]{64}', image['sha256'])):
+    raise ValueError('Ubuntu ISO metadata does not identify the selected image')
+print(version, image['sha256'])
+PY
+    )
+    read -r version iso_sha <<< "$image_fields"
+fi
 printf '%s  %s\n' "$iso_sha" "$iso" | sha256sum --check --strict
 
 stage=$(mktemp -d)
@@ -65,8 +87,12 @@ tar -C "$source_root" "${metadata[@]}" -cf - . | tar -C "$root" "${metadata[@]}"
 for ((i=${#mounts[@]}-1; i>=0; i--)); do umount "${mounts[i]}"; unset 'mounts[i]'; done
 mkdir "$output"
 printf '%s\n' "$iso_sha" > "$output/upstream-iso.sha256"
+if [[ -n ${WSX_UBUNTU_ISO_METADATA:-} ]]; then
+    cp "$WSX_UBUNTU_ISO_METADATA" "$output/upstream-iso.json"
+fi
 
 guest() { LC_ALL=C DEBIAN_FRONTEND=noninteractive chroot "$root" "$@"; }
+test "$(guest sh -c '. /etc/os-release; printf "%s %s" "$ID" "$VERSION_ID"')" = "ubuntu ${version%.*}"
 # The Desktop kernel, bootloader, live installer and firmware do not serve WSL 2.
 guest dpkg-query -W -f='${binary:Package}\t${db:Status-Status}\n' > "$stage/packages.tsv"
 mapfile -t obsolete < <(awk -F '\t' -v app_center="$app_center" '$2 == "installed" {
@@ -115,7 +141,7 @@ if ((${#obsolete[@]})) || [[ $app_center == true ]]; then
     if ((${#obsolete[@]})); then
         guest apt-get -o Dpkg::Use-Pty=0 -y --no-download purge "${obsolete[@]}" | tee "$output/removed-packages.log"
     fi
-    if [[ $app_center == true ]]; then
+    if [[ $app_center == true && $version == 26.04.* ]]; then
         # Ubuntu's official snapd 2.78 handles the Linux 6.18 mount namespace ordering bug.
         snapd_version=2.78+ubuntu26.04
         if guest dpkg --compare-versions "$(guest dpkg-query -W -f='${Version}' snapd)" lt "$snapd_version"; then
@@ -161,7 +187,9 @@ python3 "$scripts/stage-ubuntu-system-graphics.py" "$root"
 test -s "$root/usr/share/wayland-sessions/ubuntu.desktop"
 test -s "$root/usr/share/vulkan/icd.d/virtio_icd.json"
 test -z "$(find "$root/usr/lib/wsx/runtime" -mindepth 1 -print -quit)"
-graphics=(gnome-shell libmutter-18-0 libegl-mesa0 libgbm1 libgl1-mesa-dri mesa-vulkan-drivers xwayland)
+mapfile -t mutter < <(awk -F '\t' '$2 == "installed" && $1 ~ /^libmutter-[0-9]+-0(:amd64)?$/ {print $1}' "$stage/packages.tsv")
+(( ${#mutter[@]} == 1 ))
+graphics=(gnome-shell "${mutter[0]}" libegl-mesa0 libgbm1 libgl1-mesa-dri mesa-vulkan-drivers xwayland)
 guest dpkg --verify "${graphics[@]}" > "$output/graphics-verification.txt"
 test ! -s "$output/graphics-verification.txt"
 guest dpkg --audit > "$output/dpkg-audit.txt"
@@ -185,10 +213,11 @@ if [[ -n $mode && $mode != --app-center ]]; then
     chown --reference="$(dirname "$output")" "$output" "$output"/*
     exit 0
 fi
-image=WSX-Ubuntu-26.04.1-desktop.wsl
+image="WSX-Ubuntu-$version-desktop.wsl"
 tar -C "$root" "${metadata[@]}" --format=pax -czf "$output/$image" .
 python3 "$scripts/verify-wsl-archive.py" "$root" "$output/$image" > "$output/archive-verification.json"
 inputs=("$image" installed-packages.tsv upstream-iso.sha256 graphics-verification.txt dpkg-audit.txt archive-verification.json)
+if [[ -f "$output/upstream-iso.json" ]]; then inputs+=(upstream-iso.json); fi
 if [[ $app_center == true ]]; then
     printf '%s\n' "$layer" > "$output/iso-install-source.txt"
     inputs+=(iso-install-source.txt)

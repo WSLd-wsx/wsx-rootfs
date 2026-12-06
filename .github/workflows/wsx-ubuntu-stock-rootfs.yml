@@ -1,17 +1,23 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-name: Build WSX Ubuntu 26.04.1 rootfs
+name: Build WSX Ubuntu from official ISO
 on:
   workflow_dispatch:
     inputs:
-      base_image:
-        description: Ubuntu source image
+      release_series:
+        description: Ubuntu release series
         type: choice
         options:
-          - wsl
+          - "26.04"
+          - "26.10"
+        default: "26.04"
+      base_image:
+        description: Desktop ISO installation profile
+        type: choice
+        options:
           - desktop-iso
           - desktop-iso-standard
           - desktop-iso-app-center
-        default: wsl
+        default: desktop-iso-app-center
       iso_report_only:
         description: Inspect ISO rootfs sizes without building or releasing an archive
         type: boolean
@@ -43,41 +49,33 @@ jobs:
           python3 scripts/audit-license-modules.py
           bash scripts/prepare-runner.sh
           sudo apt-get update
-          sudo apt-get install -y acl zstd xz-utils python3-yaml squashfs-tools
-      - name: Download Ubuntu 26.04.1 inputs
-        if: inputs.base_image == 'wsl'
+          sudo apt-get install -y acl gpg xz-utils python3-yaml squashfs-tools
+      - name: Resolve the latest stable AMD64 desktop ISO
+        id: iso
+        env:
+          UBUNTU_SERIES: ${{ inputs.release_series }}
         run: |
           set -euo pipefail
           mkdir -p out/inputs
-          for asset in ubuntu-26.04.1-wsl-amd64.wsl ubuntu-26.04.1-desktop-amd64.manifest; do
-            curl --fail --location --retry 4 --output "out/inputs/$asset" \
-              "https://releases.ubuntu.com/26.04/$asset"
-          done
-      - name: Build and audit the stock graphics rootfs
-        if: inputs.base_image == 'wsl'
-        run: |
-          set -euo pipefail
-          sudo bash distros/ubuntu-gnome/build.sh out/inputs/ubuntu-26.04.1-wsl-amd64.wsl \
-            out/inputs/ubuntu-26.04.1-desktop-amd64.manifest out/stock
-          (cd out/stock && sha256sum --check --strict SHA256SUMS)
-          printf '### Ubuntu 26.04.1 stock graphics\nUbuntu package versions and archive verification are included in the artifact.\n' >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: inputs.base_image == 'wsl'
-        with:
-          name: ubuntu-26.04.1-stock-graphics-amd64
-          path: out/stock/
-          if-no-files-found: error
-          compression-level: 0
+          python3 scripts/select-ubuntu-iso.py "$UBUNTU_SERIES" > out/inputs/ubuntu-iso.json
+          python3 - <<'PY_ISO' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          image = json.loads(Path('out/inputs/ubuntu-iso.json').read_text())
+          for key in ('version', 'filename', 'url'):
+              print(f'{key}={image[key]}')
+          PY_ISO
       - name: Build and audit the Ubuntu desktop from ISO
-        if: inputs.base_image != 'wsl'
         env:
+          ISO_FILENAME: ${{ steps.iso.outputs.filename }}
+          ISO_URL: ${{ steps.iso.outputs.url }}
           REPORT_ONLY: ${{ inputs.iso_report_only }}
           BASE_IMAGE: ${{ inputs.base_image }}
         run: |
           set -euo pipefail
-          mkdir -p out/inputs
-          iso=out/inputs/ubuntu-26.04.1-desktop-amd64.iso
-          curl --fail --location --retry 4 --output "$iso" "https://releases.ubuntu.com/26.04/${iso##*/}"
+          iso="out/inputs/$ISO_FILENAME"
+          printf 'Ubuntu Desktop ISO: %s\n' "$ISO_URL" >> "$GITHUB_STEP_SUMMARY"
+          curl --fail --location --retry 4 --proto '=https' --proto-redir '=https' --output "$iso" "$ISO_URL"
           options=()
           if [[ $BASE_IMAGE == desktop-iso-standard ]]; then
             options+=(--measure-standard)
@@ -90,7 +88,7 @@ jobs:
           elif [[ $REPORT_ONLY == true ]]; then
             options+=(--report-only)
           fi
-          sudo bash distros/ubuntu-gnome/build-iso.sh "$iso" out/stock "${options[@]}"
+          sudo env WSX_UBUNTU_ISO_METADATA="$PWD/out/inputs/ubuntu-iso.json" bash distros/ubuntu-gnome/build-iso.sh "$iso" out/stock "${options[@]}"
           rm "$iso"
           if [[ -f out/stock/standard-rootfs-xz9.bytes ]]; then
             bytes=$(cat out/stock/standard-rootfs-xz9.bytes)
@@ -98,7 +96,7 @@ jobs:
               "$BASE_IMAGE" "$bytes" "$((bytes - 2147483648))" >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: inputs.base_image == 'desktop-iso-standard' || (inputs.base_image != 'wsl' && inputs.iso_report_only)
+        if: inputs.base_image == 'desktop-iso-standard' || inputs.iso_report_only
         with:
           name: ubuntu-iso-size-report
           path: |
@@ -110,15 +108,17 @@ jobs:
             out/stock/standard-rootfs-xz9.bytes
           if-no-files-found: error
       - name: Publish the verified WSX prerelease
-        if: inputs.base_image == 'wsl' || (inputs.base_image != 'desktop-iso-standard' && !inputs.iso_report_only)
+        if: inputs.base_image != 'desktop-iso-standard' && !inputs.iso_report_only
         env:
           GH_TOKEN: ${{ github.token }}
+          UBUNTU_VERSION: ${{ steps.iso.outputs.version }}
+          ISO_URL: ${{ steps.iso.outputs.url }}
           BASE_IMAGE: ${{ inputs.base_image }}
         run: |
           set -euo pipefail
           contract=$(python3 -c 'import json; print(json.load(open("components/desktop-runtime/contract.json"))["runtime_receipt_sha256"])')
           time python3 scripts/bundle-ubuntu-system-graphics.py out/stock out/release "$GITHUB_RUN_ID" "$contract" --public --run-id "$GITHUB_RUN_ID"
-          tag="WSX-Ubuntu-26.04.1-$GITHUB_RUN_ID"
+          tag="WSX-Ubuntu-$UBUNTU_VERSION-$GITHUB_RUN_ID"
           python3 - <<'PY_SUMMARY' | tee -a "$GITHUB_STEP_SUMMARY"
           import json
           from pathlib import Path
@@ -129,7 +129,7 @@ jobs:
           PY_SUMMARY
           notes="$RUNNER_TEMP/ubuntu-release-notes.md"
           cat > "$notes" <<EOF
-          Ubuntu 26.04.1 GNOME with Ubuntu's graphics packages. The rootfs uses xz level 9 and is split only when required by the release asset limit. Requires a WSX Community Edition build with the stock graphics Mutter Guest adapter and staging-copy Host runtime.
+          Ubuntu $UBUNTU_VERSION GNOME with Ubuntu's graphics packages. The rootfs uses xz level 9 and is split only when required by the release asset limit. Requires a WSX Community Edition build with the stock graphics Mutter Guest adapter and staging-copy Host runtime.
 
           ## Install on Windows
 
@@ -145,14 +145,14 @@ jobs:
 
           After validation, run [Promote verified rootfs prerelease](https://github.com/$GITHUB_REPOSITORY/actions/workflows/promote-rootfs.yml) with \`$tag\`.
 
-          [Build and offline audit](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [WSX source and recipe](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA) · [Ubuntu upstream release](https://releases.ubuntu.com/26.04/)
+          [Build and offline audit](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [WSX source and recipe](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA) · [Canonical Desktop ISO]($ISO_URL)
           EOF
           if [[ $BASE_IMAGE == desktop-iso-app-center ]]; then
             cat >> "$notes" <<EOF
 
           ## Ubuntu Desktop ISO
 
-          This image uses the Ubuntu 26.04.1 standard desktop installation source. Ubuntu App Center and its Snap runtimes come preinstalled. Firefox and Thunderbird are available on demand.
+          This image uses the Ubuntu $UBUNTU_VERSION standard desktop installation source. Ubuntu App Center and its Snap runtimes come preinstalled. Firefox and Thunderbird are available on demand.
 
           EOF
           fi

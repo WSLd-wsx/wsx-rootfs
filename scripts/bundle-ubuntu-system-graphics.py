@@ -11,7 +11,7 @@ import subprocess
 import tarfile
 
 from contract import release_tag, validate
-from source_delivery import ubuntu_source_links
+from source_delivery import ubuntu_graphics_packages, ubuntu_source_links
 from payload_contract import RELEASE_ASSET_LIMIT, archive_assets, asset_names, split_archive, validate_completion
 
 
@@ -25,7 +25,12 @@ def write(path, value):
 
 
 def bundle(args):
-    image = args.build / 'WSX-Ubuntu-26.04.1-desktop.wsl'
+    iso_metadata = args.build / 'upstream-iso.json'
+    iso = json.loads(iso_metadata.read_text()) if iso_metadata.is_file() else None
+    upstream = iso['version'] if iso is not None else '26.04.1'
+    if not re.fullmatch(r'26\.(04|10)\.(0|[1-9][0-9]*)', upstream):
+        raise ValueError('Invalid Ubuntu ISO image version')
+    image = args.build / f'WSX-Ubuntu-{upstream}-desktop.wsl'
     subprocess.run(['sha256sum', '--check', '--strict', 'SHA256SUMS'], cwd=args.build, check=True)
     inventory = args.build / 'installed-packages.tsv'
     packages = dict(line.split('\t') for line in inventory.read_text().splitlines())
@@ -53,15 +58,22 @@ def bundle(args):
         if layer not in ('minimal.squashfs', 'minimal.standard.squashfs'):
             raise ValueError('Unknown Ubuntu ISO installation source')
         source.update(upstream_desktop_iso_sha256=upstream_sha, install_source=layer)
+    if iso is not None:
+        series = upstream.rsplit('.', 1)[0]
+        filenames = {f'ubuntu-{upstream}-desktop-amd64.iso', f'ubuntu-{upstream.removesuffix(".0")}-desktop-amd64.iso'}
+        if (not iso_digest.is_file() or iso['sha256'] != upstream_sha or iso['filename'] not in filenames
+                or iso['url'] != f'https://releases.ubuntu.com/{series}/{iso["filename"]}'):
+            raise ValueError('Ubuntu ISO metadata differs from the verified image')
+        source['upstream_desktop_iso'] = iso['url']
     if args.run_id:
         archive_format = 'tar.xz'
-        version = f'26.04.1-{args.run_id}'
+        version = f'{upstream}-{args.run_id}'
         compression = ['xz', '-9', '-T4', '--stdout']
         decompression = ['xz', '-dc']
         source.update(run_id=args.run_id, compression={'codec': 'xz', 'level': 9, 'threads': 4})
     else:
         archive_format = 'tar.zst'
-        version = '26.04.1' if iso_digest.is_file() else f'26.04.1-r{args.revision}'
+        version = upstream if iso_digest.is_file() else f'{upstream}-r{args.revision}'
         compression = ['zstd', '-q', '-T2', f'-{args.compression_level}']
         decompression = ['zstd', '-q', '-dc']
     if not args.run_id and args.compression_level == 22:
@@ -94,7 +106,7 @@ def bundle(args):
     validation = dict(build='passed', offline='passed', wsl_boot='not_run',
                       gpu_first_frame='not_run', desktop='not_run', stability='not_run')
     manifest = dict(
-        schema_version=1, distribution_id='WSX-ubuntu', image_version=version, upstream_release='26.04.1',
+        schema_version=1, distribution_id='WSX-ubuntu', image_version=version, upstream_release=upstream,
         upstream_image_sha256=upstream_sha,
         wsx_revision=args.revision, architecture='x86_64', archive_format=archive_format,
         asset_name=target.name, sha256=digest(target), compressed_size=target.stat().st_size,
@@ -105,7 +117,7 @@ def bundle(args):
         graphics_components=[
             dict(name=name, version=packages[name + ':amd64'] if name + ':amd64' in packages else packages[name],
                  inputs_sha256=source['package_inventory_sha256'])
-            for name in ('gnome-shell', 'libmutter-18-0', 'mesa-vulkan-drivers', 'xwayland')
+            for name in ubuntu_graphics_packages(packages)
         ],
         kernel_requirements=dict(selection_owner='wsx-core', opaque_producer_abi=1, opaque_consumer_abi=2,
                                  drm_embedded_bases_at_allocation_start=True,
@@ -125,7 +137,7 @@ def bundle(args):
     write(args.output / 'manifest.json', manifest)
     sources = dict(build_inputs=source, rootfs_packages=packages)
     if args.public:
-        sources['source_links'] = ubuntu_source_links(commit)
+        sources['source_links'] = ubuntu_source_links(commit, upstream)
     write(args.output / 'sources.json', sources)
     write(args.output / 'validation.json', validation)
     assets = archive_assets(manifest)

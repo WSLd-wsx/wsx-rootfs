@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "28147f55a400d7f69997303c9a6f735d0a643ff9",
+  "head": "73be60048df3991b8186b398c08013654d42ad8c",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -195,6 +195,7 @@
       "source_index": [],
       "first_local_commit": "4f26829299d5b63ded5762ced671cef91d81584a",
       "local_change_commits": [
+        "73be60048df3991b8186b398c08013654d42ad8c",
         "28147f55a400d7f69997303c9a6f735d0a643ff9",
         "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
         "43feff888d1bc8db31419521739d53f7033e413d",
@@ -312,7 +313,7 @@
     },
     {
       "path": ".github/workflows/wsx-ubuntu-stock-rootfs.yml",
-      "sha256": "769e79d63fbdda9193e82979e308cd47ad4c2cd470411bd6a3b935affada931e",
+      "sha256": "fb326f5bb2471fe2b21ee3274b12284d8dc11b41a675ee6a825813454d543f33",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -342,12 +343,12 @@
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         },
         {
-          "line": 42,
+          "line": 48,
           "kind": "mention",
           "text": "          python3 scripts/audit-licenses.py --check"
         },
         {
-          "line": 43,
+          "line": 49,
           "kind": "mention",
           "text": "          python3 scripts/audit-license-modules.py"
         }
@@ -1673,7 +1674,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/README.md",
-      "sha256": "19d71978563a4da7590b9d3af808483a13bd8e8cba3f7278e3921dd506063107",
+      "sha256": "5cc1ddd052c3c3bd9401ad8e3fb78940e82a90af142f0866bf63e41d553bec88",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1707,27 +1708,27 @@
       ],
       "observations": [
         {
-          "line": 150,
+          "line": 157,
           "kind": "mention",
           "text": "shared graphics sources, image recipe and corresponding license materials."
         },
         {
-          "line": 233,
+          "line": 240,
           "kind": "mention",
           "text": "`missing` lists paths that still lack verified source and license evidence."
         },
         {
-          "line": 240,
+          "line": 247,
           "kind": "mention",
           "text": "`licenses` lists. Each list entry has `path` relative to the receipt and"
         },
         {
-          "line": 248,
+          "line": 255,
           "kind": "mention",
           "text": "`outputs` map and the `sources` and `licenses` references above. In a manual"
         },
         {
-          "line": 259,
+          "line": 266,
           "kind": "mention",
           "text": "evidence; license review and authorization for public delivery remain separate."
         }
@@ -1756,7 +1757,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/build-iso.sh",
-      "sha256": "ac3ef18bc030cc2b88723f4bbc34fabc650f7b71bc6ecaf5e8df7ceac1e96fd2",
+      "sha256": "afa675fc5b08388c7f0011ec6de885d6b03b63880b136ef8080c818ac23ea924",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10365,7 +10366,7 @@
     },
     {
       "path": "scripts/bundle-ubuntu-system-graphics.py",
-      "sha256": "a76ef9adebafa185fab73368735566f2ef269a65f1d24775e76f857108f49382",
+      "sha256": "4f9f2adf9670036aa471b5627b8a043d27698234b3b44fc5c234653753c6cfc6",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12358,6 +12359,25 @@
       ]
     },
     {
+      "path": "scripts/select-ubuntu-iso.py",
+      "sha256": "15a76c41bc0b489412a095a748911c40eb473d087eeefc24995db9474a862aff",
+      "group": "conditional-future-license",
+      "rule": "gpl-tools",
+      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
+      "limitation": "Existing third-party expression excluded.",
+      "next_step": "Preserve source and reconstruction permissions.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 2,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        }
+      ]
+    },
+    {
       "path": "scripts/session_venus_policy.py",
       "sha256": "05a3546f8cba610f9dd2299c32ba939e78aae0590282afc5ed5e789d2dea6ca8",
       "group": "conditional-future-license",
@@ -12446,7 +12466,7 @@
     },
     {
       "path": "scripts/source_delivery.py",
-      "sha256": "7804cc240e2c3b995d5ff90a60c7a6c143689a84fd74dd477bdff9b1e1c76e61",
+      "sha256": "4bc3d241c89a32af886f463039267c5866b1528e7744d5e67d6a765ec3d3478f",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12477,47 +12497,47 @@
       ],
       "observations": [
         {
-          "line": 61,
+          "line": 62,
           "kind": "mention",
           "text": "        reason='Retired installer reference omitted; no compiled component source, patch or license removed')"
         },
         {
-          "line": 72,
+          "line": 73,
           "kind": "mention",
           "text": "        'LICENSE','LICENSE-MAP.md','scripts','distros','guest','components','vendor','schema',"
-        },
-        {
-          "line": 74,
-          "kind": "mention",
-          "text": "        'docs/provenance.json','docs/licensing/OUTPUT-LICENSES.md','docs/licensing/PRIVATE-ARTIFACTS.md','docs/licensing/modules.json','docs/licensing/rules.json',"
         },
         {
           "line": 75,
           "kind": "mention",
+          "text": "        'docs/provenance.json','docs/licensing/OUTPUT-LICENSES.md','docs/licensing/PRIVATE-ARTIFACTS.md','docs/licensing/modules.json','docs/licensing/rules.json',"
+        },
+        {
+          "line": 76,
+          "kind": "mention",
           "text": "        'docs/licensing/license-text-sources.json','docs/licensing/licenses'],cwd=ROOT).decode().split('\\0')"
         },
         {
-          "line": 132,
+          "line": 133,
           "kind": "mention",
           "text": "                license_review='pending', scope='Paired component source evidence; full image closure pending')"
         },
         {
-          "line": 189,
+          "line": 190,
           "kind": "mention",
           "text": "        'LICENSE','LICENSE-MAP.md','scripts','distros','guest','components','vendor','schema',"
         },
         {
-          "line": 191,
+          "line": 192,
           "kind": "mention",
           "text": "        'docs/licensing/OUTPUT-LICENSES.md','docs/licensing/PRIVATE-ARTIFACTS.md','docs/licensing/modules.json',"
         },
         {
-          "line": 192,
+          "line": 193,
           "kind": "mention",
           "text": "        'docs/licensing/rules.json','docs/licensing/license-text-sources.json','docs/licensing/licenses'],cwd=ROOT).decode().split('\\0')"
         },
         {
-          "line": 222,
+          "line": 223,
           "kind": "mention",
           "text": "                     'image-materials/component-materials/notices/MODULE-LICENSES.json',"
         }
@@ -14230,6 +14250,25 @@
         "5580e069100eadb038852ce653a184271a54c87a"
       ],
       "observations": []
+    },
+    {
+      "path": "tests/test_select_ubuntu_iso.py",
+      "sha256": "1aa5b83da4c61a808218085cef5e5e0b2c5e7df652e8338b7f98b0e9dd3fee2b",
+      "group": "conditional-future-license",
+      "rule": "independent-candidates",
+      "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
+      "limitation": "Directory is not ownership proof; embedded or upstream-derived fragments excluded.",
+      "next_step": "Apply the active map; preserve exceptions and review new imported expression.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 1,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        }
+      ]
     },
     {
       "path": "tests/test_session_environment.py",

@@ -1,4 +1,17 @@
-# Ubuntu 26.04.1 GNOME rootfs
+# Ubuntu GNOME rootfs
+
+Run **Build WSX Ubuntu from official ISO** on GitHub Actions on `main`.
+Choose Ubuntu `26.04` or `26.10`. The workflow verifies Canonical's signed
+checksum index and selects the latest stable AMD64 Desktop ISO for that series.
+The default profile includes App Center. Releases use the tag
+`WSX-Ubuntu-<version>-<run ID>` and xz level 9, with split assets when the
+archive reaches GitHub's per-asset limit. The initial release in a series uses
+point version `.0` in the WSX tag, for example `WSX-Ubuntu-26.10.0-<run ID>`.
+
+Install the resulting image with `wsx.exe --install --pre-release <tag>`
+using a compatible Community Edition Host and Core.
+
+## Local WSL base recipe
 
 The base recipe builds a fresh amd64 WSL image from Canonical Ubuntu 26.04.1.
 It checks the WSL image and Desktop manifest against pinned SHA-256 hashes,
@@ -7,13 +20,7 @@ verifies the archive against a complete extraction. The build writes the image,
 checksums and installed package inventory. This base uses Ubuntu Mesa and
 registers as `WSX-Ubuntu-26.04.1`.
 
-## Rebuild and validate the base
-
-Run **Build WSX Ubuntu 26.04.1 rootfs** on GitHub Actions on `main` to publish the next `WSX-ubuntu-26.04.1-rN`
-pre-release. Install it with `wsx.exe --install --pre-release WSX-ubuntu-26.04.1-rN`
-using the paired Community Edition Host and Core. The workflow also retains the
-audited WSL image and its package inventory in the
-`ubuntu-26.04.1-stock-graphics-amd64` artifact. The image includes the WSX
+The image includes the WSX
 Guest bootstrap and the shared WSX boot policy. The versioned Mutter Guest
 adapter supplies the input receiver.
 The Mutter adapter uses the Ubuntu packages through the WSX DRM device.

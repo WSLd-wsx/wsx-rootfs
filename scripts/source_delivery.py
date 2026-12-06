@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tarfile
@@ -278,10 +279,18 @@ def required_shared_assets(directory, sources):
     return list(SHARED_SOURCE_ASSETS)
 
 
-def ubuntu_source_links(commit):
+def ubuntu_graphics_packages(packages):
+    mutter = {name.removesuffix(':amd64') for name in packages
+              if re.fullmatch(r'libmutter-[0-9]+-0(?::amd64)?', name)}
+    if len(mutter) != 1:
+        raise ValueError('Ubuntu package inventory must identify one installed Mutter ABI')
+    return ('gnome-shell', mutter.pop(), 'mesa-vulkan-drivers', 'xwayland')
+
+
+def ubuntu_source_links(commit, upstream='26.04.1'):
     return {
         'wsx_recipe': f'https://github.com/WSLd-wsx/wsx-rootfs/tree/{commit}',
-        'canonical_release': 'https://releases.ubuntu.com/26.04/',
+        'canonical_release': f'https://releases.ubuntu.com/{upstream.rsplit(".", 1)[0]}/',
         'gnome-shell': 'https://launchpad.net/ubuntu/+source/gnome-shell',
         'mutter': 'https://launchpad.net/ubuntu/+source/mutter',
         'mesa': 'https://launchpad.net/ubuntu/+source/mesa',
@@ -312,13 +321,13 @@ def check_public_source_delivery(directory, sources):
                 inputs.get('upstream_desktop_iso_sha256') != manifest['upstream_image_sha256']
                 or inputs.get('install_source') not in ('minimal.squashfs', 'minimal.standard.squashfs')):
             raise ValueError('Ubuntu rolling release requires the verified Desktop ISO installation source')
-        if (sources.get('source_links') != ubuntu_source_links(manifest['build_commit'])
+        if (sources.get('source_links') != ubuntu_source_links(manifest['build_commit'], manifest['upstream_release'])
                 or inputs.get('build_commit') != manifest['build_commit']
                 or inputs.get('build_identity') != manifest['build_identity']
                 or inputs.get('guest_profile_sha256') != contract['guest_profile_sha256']
                 or inputs.get('runtime_receipt_sha256') != contract['runtime_receipt_sha256']
                 or {row['name'] for row in manifest['graphics_components']} !=
-                   {'gnome-shell', 'libmutter-18-0', 'mesa-vulkan-drivers', 'xwayland'}
+                   set(ubuntu_graphics_packages(packages))
                 or any(row['version'] != packages.get(row['name'] + ':amd64', packages.get(row['name']))
                        or row['inputs_sha256'] != inputs.get('package_inventory_sha256')
                        for row in manifest['graphics_components'])):
