@@ -164,7 +164,7 @@ jobs:
 
           ## Ubuntu Desktop ISO
 
-          This image uses the Ubuntu $UBUNTU_VERSION standard desktop installation source. Ubuntu App Center and its Snap runtimes come preinstalled. Firefox and Thunderbird are available on demand.
+          This image uses the Ubuntu $UBUNTU_VERSION standard desktop installation source. Firefox, App Center and their Snap runtimes are seeded from the official ISO. Firefox has WebGPU enabled by default. Thunderbird is available on demand.
 
           EOF
           fi

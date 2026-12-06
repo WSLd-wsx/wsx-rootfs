@@ -208,6 +208,9 @@ fi
 python3 "$scripts/sanitize-rootfs.py" "$root"
 bash "$scripts/configure-native-wsl.sh" "$root"
 python3 "$scripts/stage-ubuntu-system-graphics.py" "$root"
+if [[ $app_center == true || $full_standard == true ]]; then
+    python3 "$recipe/configure-iso-firefox.py" "$root"
+fi
 test -s "$root/usr/share/wayland-sessions/ubuntu.desktop"
 test -s "$root/usr/share/vulkan/icd.d/virtio_icd.json"
 test -z "$(find "$root/usr/lib/wsx/runtime" -mindepth 1 -print -quit)"

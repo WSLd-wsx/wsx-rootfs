@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Keep the App Center seed and remove unowned bare-metal kernel files."""
+"""Keep the App Center and Firefox seeds and remove unowned kernel files."""
 
 import re
 import shutil
@@ -17,9 +17,10 @@ def trim_seed(root):
     manifest = seed / "seed.yaml"
     data = yaml.safe_load(manifest.read_text())
     entries = {entry["name"]: entry for entry in data["snaps"]}
-    keep = {"snap-store", "snapd"} & entries.keys()
-    if "snap-store" not in keep:
-        raise SystemExit("Desktop ISO does not seed App Center")
+    desktop = {"snap-store", "firefox"}
+    if missing := desktop - entries.keys():
+        raise SystemExit(f"Desktop ISO is missing required Snaps: {sorted(missing)}")
+    keep = desktop | ({"snapd"} & entries.keys())
     pending = list(keep)
     while pending:
         name = pending.pop()

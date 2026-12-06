@@ -3,7 +3,8 @@
 Run **Build WSX Ubuntu from official ISO** on GitHub Actions on `main`.
 Choose Ubuntu `26.04` or `26.10`. The workflow verifies Canonical's signed
 checksum index and selects the latest stable AMD64 Desktop ISO for that series.
-The default profile includes App Center. Releases use the tag
+The default profile includes Firefox, App Center and their ISO Snap runtimes.
+Firefox's WebGPU preference is enabled by default for new profiles. Releases use the tag
 `WSX-Ubuntu-<version>-<run ID>` and xz level 9, with split assets when the
 archive reaches GitHub's per-asset limit. The WSX tag preserves the ISO's
 release number, for example `WSX-Ubuntu-26.10-<run ID>` or
