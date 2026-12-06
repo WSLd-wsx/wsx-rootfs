@@ -10,14 +10,13 @@ ARCH_GRAPHICS_PACKAGES = {
     'WSX-cachyos-plasma': ('kwin', 'plasma-workspace', 'mesa', 'vulkan-virtio', 'xorg-xwayland'),
 }
 SEMVER = r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
-IMAGE = re.compile(SEMVER + r'-r?([1-9][0-9]*)\Z')
-OMARCHY_IMAGE = re.compile(SEMVER + r'(?:-r?([1-9][0-9]*))?\Z')
+IMAGE = re.compile(SEMVER + r'(?:-r?([1-9][0-9]*))?\Z')
 UBUNTU_IMAGE = re.compile(r'([1-9][0-9])\.(04|10)\.(0|[1-9][0-9]*)(?:-r?([1-9][0-9]*))?\Z')
 HEX = re.compile(r'[0-9a-f]{64}\Z')
 
 
 def image_order(value, distro=None):
-    pattern = {'WSX-ubuntu': UBUNTU_IMAGE, 'WSX-omarchy': OMARCHY_IMAGE}.get(distro, IMAGE)
+    pattern = UBUNTU_IMAGE if distro == 'WSX-ubuntu' else IMAGE
     match = pattern.fullmatch(value)
     if not match:
         raise ValueError('Unsupported image version: ' + value)
@@ -84,12 +83,11 @@ def validate(manifest):
             or ('-r' in image and manifest['wsx_revision'] != order[3])):
         raise ValueError('Revision mismatch')
     upstream, _, suffix = image.partition('-')
-    run_build = suffix.isdecimal()
     if manifest['upstream_release'].removeprefix('v') != upstream:
         raise ValueError('Upstream version mismatch')
     archive_format = manifest['archive_format']
-    iso_stable = distro == 'WSX-omarchy' and not suffix and archive_format == 'tar.xz'
-    if manifest['architecture'] != 'x86_64' or archive_format != ('tar.xz' if run_build or iso_stable else 'tar.zst'):
+    formats = ('tar.zst',) if suffix.startswith('r') else ('tar.zst', 'tar.xz')
+    if manifest['architecture'] != 'x86_64' or archive_format not in formats:
         raise ValueError('Unsupported architecture/archive')
     if manifest['asset_name'] != release_tag(manifest) + '-x86_64.rootfs.' + manifest['archive_format']:
         raise ValueError('Asset name mismatch')

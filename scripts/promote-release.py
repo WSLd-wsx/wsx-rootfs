@@ -19,13 +19,14 @@ from source_delivery import required_assets, check_public_source_delivery
 
 REPO = 'WSLd-wsx/wsx-rootfs'
 API_ROOT = f'repos/{REPO}'
-OMARCHY_RUN = re.compile(r'(WSX-Omarchy-[0-9]+\.[0-9]+\.[0-9]+)-([1-9][0-9]*)\Z')
+RUN_ID = re.compile(r'[1-9][0-9]*\Z')
 RENAMED_METADATA = ('manifest.json', 'SHA256SUMS', 'completion.json')
 
 
 def stable_tag(tag):
-    match = OMARCHY_RUN.fullmatch(tag)
-    return match[1] if match else tag
+    _, version = parse_install(tag)
+    _, _, suffix = (version or '').partition('-')
+    return tag.rsplit('-', 1)[0] if RUN_ID.fullmatch(suffix) else tag
 
 def api(path):
     return json.loads(subprocess.check_output(['gh','api',path],text=True))
@@ -153,6 +154,8 @@ def review(tag, archive_sha, manifest_sha, actor, *, hardware_accepted=False):
 
 
 def stable_release_notes(report):
+    tag = report['tag']
+    target = stable_tag(tag)
     notes = ['Stable WSX desktop image for Windows x64 and WSL 2.']
     if report['graphics_stack'] in ('ubuntu-system', 'arch-system'):
         notes.append('This image uses the distribution’s original graphics packages.')
@@ -163,7 +166,7 @@ def stable_release_notes(report):
         'Use the current [WSX Community Edition](https://github.com/WSLd-wsx/wsld/releases/latest).',
         '',
         '```powershell',
-        f'.\\wsx.exe --install {stable_tag(report["tag"])}',
+        f'.\\wsx.exe --install {target}',
         '```',
         '',
         '## Verification',
@@ -174,6 +177,8 @@ def stable_release_notes(report):
         '',
         f'[WSX source and build recipe](https://github.com/{REPO}/tree/{report["source_commit"]})',
     ])
+    if target != tag:
+        notes.append(f'[Build and offline audit](https://github.com/{REPO}/actions/runs/{tag.rsplit("-", 1)[1]})')
     return '\n'.join(notes) + '\n'
 
 
@@ -218,9 +223,14 @@ def metadata_for_retag(snapshot, directory):
 
 
 def retag_payload(manifest, marker, tag):
-    manifest = dict(manifest, image_version=tag.removeprefix('WSX-Omarchy-'),
-                    asset_name=f'{tag}-x86_64.rootfs.tar.xz')
+    distribution, version = parse_install(tag)
+    if distribution != manifest['distribution_id'] or version is None:
+        raise ValueError('Retag must preserve the distribution')
+    manifest = dict(manifest, image_version=version,
+                    asset_name=f'{tag}-x86_64.rootfs.{manifest["archive_format"]}')
     validate(manifest)
+    if release_tag(manifest) != tag:
+        raise ValueError('Retag requires the canonical release tag')
     records = dict(marker['assets'])
     records.update(archive_assets(manifest))
     files = {'manifest.json': (json.dumps(manifest, indent=2) + '\n').encode()}
@@ -315,28 +325,56 @@ def relocate_release(snapshot, manifest, marker, new_tag, notes, *, prerelease, 
     return obsolete
 
 
-def promote_omarchy(snapshot, notes):
+def source_run_id(snapshot, sources, body=''):
+    inputs = sources.get('build_inputs', {})
+    run = inputs.get('run_id') or inputs.get('inputs', {}).get('run_id')
+    if run is None:
+        tag = snapshot.get('tag')
+        if tag and stable_tag(tag) != tag:
+            run = tag.rsplit('-', 1)[1]
+        else:
+            # Older releases recorded the build run in the release notes.
+            pattern = rf'https://github\.com/{re.escape(REPO)}/actions/runs/([1-9][0-9]*)\b'
+            matches = set(re.findall(pattern, body))
+            if len(matches) != 1:
+                raise ValueError('Original build run ID is missing or ambiguous')
+            run = matches.pop()
+        observed = api(f'{API_ROOT}/actions/runs/{run}')
+        if (str(observed.get('id')) != run or observed.get('head_sha') != snapshot['source_commit']
+                or observed.get('conclusion') != 'success'):
+            raise ValueError('Source build run differs from the release commit')
+    run = str(run)
+    if not RUN_ID.fullmatch(run):
+        raise ValueError('Invalid source build run ID')
+    return run
+
+
+def promote_run(snapshot, notes):
     target = stable_tag(snapshot['tag'])
-    with tempfile.TemporaryDirectory(prefix='wsx-omarchy-retag-') as tmp, ExitStack() as undo:
+    with tempfile.TemporaryDirectory(prefix='wsx-rootfs-retag-') as tmp, ExitStack() as undo:
         root = Path(tmp)
         manifest, marker, sources = metadata_for_retag(snapshot, root / 'candidate')
-        original = sources['build_inputs']['inputs']['run_id']
+        original = source_run_id(snapshot, sources)
         if snapshot['tag'] != f'{target}-{original}':
             raise ValueError('Source run ID differs from the candidate tag')
         old = optional_api(f'{API_ROOT}/releases/tags/{target}')
         obsolete = []
         if old:
-            old_snapshot, _ = release_snapshot(target, prerelease=False)
+            old_snapshot, _ = release_snapshot(target, prerelease=old['prerelease'])
             old_manifest, old_marker, old_sources = metadata_for_retag(old_snapshot, root / 'previous')
-            old_run = str(old_sources['build_inputs']['inputs']['run_id'])
-            if not re.fullmatch(r'[1-9][0-9]*', old_run) or old_run == str(original):
-                raise ValueError('Missing or conflicting original stable run ID')
+            old_notes = old.get('body') or ''
+            old_run = source_run_id(old_snapshot, old_sources, old_notes)
+            if old_run == original:
+                raise ValueError('Conflicting original release run ID')
             archive = f'{target}-{old_run}'
             if optional_api(f'{API_ROOT}/releases/tags/{archive}'):
                 raise ValueError('Existing release occupies the archive tag: ' + archive)
             set_tag(archive, old_snapshot['source_commit'], undo)
+            archived_notes = re.sub(
+                rf'--install (?:--pre-release )?{re.escape(target)}(?=\s|$)',
+                f'--install --pre-release {archive}', old_notes)
             obsolete.extend(relocate_release(old_snapshot, old_manifest, old_marker, archive,
-                                               old.get('body') or '', prerelease=True,
+                                               archived_notes, prerelease=True,
                                                temporary=root, undo=undo))
         set_tag(target, snapshot['source_commit'], undo, replace=old is not None)
         obsolete.extend(relocate_release(snapshot, manifest, marker, target, notes,
@@ -355,7 +393,7 @@ def promote(tag, expected_snapshot, notes):
     if fingerprint != expected_snapshot:
         raise ValueError('Release differs from the verified snapshot')
     if stable_tag(tag) != tag:
-        promote_omarchy(snapshot, notes)
+        promote_run(snapshot, notes)
         return
     path = f'repos/{REPO}/releases/{snapshot["release_id"]}'
     subprocess.run(

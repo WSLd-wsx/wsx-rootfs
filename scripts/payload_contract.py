@@ -49,8 +49,7 @@ def archive_assets(manifest):
         return {name: full}
     parts = manifest['archive_parts']
     _, _, suffix = manifest['image_version'].partition('-')
-    stable_omarchy = manifest['distribution_id'] == 'WSX-omarchy' and not suffix
-    if (manifest.get('archive_format') != 'tar.xz' or not (suffix.isdecimal() or stable_omarchy)
+    if (manifest.get('archive_format') != 'tar.xz' or (suffix and not suffix.isdecimal())
             or not isinstance(parts, list) or not 2 <= len(parts) <= MAX_ARCHIVE_PARTS):
         raise ValueError('Invalid split archive')
     for part in parts:
