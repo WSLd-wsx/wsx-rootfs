@@ -11,12 +11,13 @@ ARCH_GRAPHICS_PACKAGES = {
 }
 SEMVER = r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
 IMAGE = re.compile(SEMVER + r'-r([1-9][0-9]*)\Z')
+OMARCHY_IMAGE = re.compile(SEMVER + r'(?:-r?([1-9][0-9]*))?\Z')
 UBUNTU_IMAGE = re.compile(r'([1-9][0-9])\.(04|10)\.(0|[1-9][0-9]*)(?:-r([1-9][0-9]*))?\Z')
 HEX = re.compile(r'[0-9a-f]{64}\Z')
 
 
 def image_order(value, distro=None):
-    pattern = UBUNTU_IMAGE if distro == 'WSX-ubuntu' else IMAGE
+    pattern = {'WSX-ubuntu': UBUNTU_IMAGE, 'WSX-omarchy': OMARCHY_IMAGE}.get(distro, IMAGE)
     match = pattern.fullmatch(value)
     if not match:
         raise ValueError('Unsupported image version: ' + value)
@@ -25,14 +26,16 @@ def image_order(value, distro=None):
 
 def release_tag(manifest):
     distro, version = manifest['distribution_id'], manifest['image_version']
-    if distro == 'WSX-ubuntu' and '-r' not in version:
-        distro = 'WSX-Ubuntu'
+    if '-r' not in version:
+        distro = {'WSX-ubuntu': 'WSX-Ubuntu', 'WSX-omarchy': 'WSX-Omarchy'}.get(distro, distro)
     return f'{distro}-{version}'
 
 
 def parse_install(value):
     if value.startswith('WSX-Ubuntu-'):
         value = 'WSX-ubuntu-' + value.removeprefix('WSX-Ubuntu-')
+    if value.startswith('WSX-Omarchy-'):
+        value = 'WSX-omarchy-' + value.removeprefix('WSX-Omarchy-')
     for distro in sorted(DISTRIBUTIONS, key=len, reverse=True):
         if value == distro:
             return distro, None
@@ -78,19 +81,24 @@ def validate(manifest):
     image = manifest['image_version']
     order = image_order(image, distro)
     if (type(manifest['wsx_revision']) is not int or manifest['wsx_revision'] < 1
-            or (order[3] and manifest['wsx_revision'] != order[3])):
+            or ('-r' in image and manifest['wsx_revision'] != order[3])):
         raise ValueError('Revision mismatch')
-    if manifest['upstream_release'].removeprefix('v') != image.split('-r', 1)[0]:
+    upstream, _, suffix = image.partition('-')
+    iso_run = distro == 'WSX-omarchy' and suffix.isdecimal()
+    if manifest['upstream_release'].removeprefix('v') != upstream:
         raise ValueError('Upstream version mismatch')
-    if manifest['architecture'] != 'x86_64' or manifest['archive_format'] != 'tar.zst':
+    archive_format = manifest['archive_format']
+    iso_stable = distro == 'WSX-omarchy' and not suffix and archive_format == 'tar.xz'
+    if manifest['architecture'] != 'x86_64' or archive_format != ('tar.xz' if iso_run or iso_stable else 'tar.zst'):
         raise ValueError('Unsupported architecture/archive')
-    if manifest['asset_name'] != release_tag(manifest) + '-x86_64.rootfs.tar.zst':
+    if manifest['asset_name'] != release_tag(manifest) + '-x86_64.rootfs.' + manifest['archive_format']:
         raise ValueError('Asset name mismatch')
     for key in ('sha256', 'build_identity'):
         if not HEX.fullmatch(manifest[key]):
             raise ValueError('Invalid digest: ' + key)
-    if distro == 'WSX-ubuntu' and not HEX.fullmatch(manifest.get('upstream_image_sha256', '')):
-        raise ValueError('Missing or invalid Ubuntu upstream image digest')
+    if (distro == 'WSX-ubuntu' or (distro == 'WSX-omarchy' and '-r' not in image)):
+        if not HEX.fullmatch(manifest.get('upstream_image_sha256', '')):
+            raise ValueError('Missing or invalid upstream image digest')
     for key in (('build_commit',) if distro == 'WSX-ubuntu' else ('build_commit', 'upstream_commit')):
         if not re.fullmatch(r'[0-9a-f]{40}', manifest[key]):
             raise ValueError('Invalid commit: ' + key)
@@ -150,7 +158,7 @@ def resolve(request, releases, compatible):
             validate(manifest)
         except (KeyError, TypeError, ValueError):
             continue
-        if release.get('tag_name') != distro + '-' + manifest['image_version']:
+        if release.get('tag_name') != release_tag(manifest):
             continue
         if release.get('assets_verified') is not True:
             continue

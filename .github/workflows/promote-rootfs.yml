@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: stable-promotion-${{ inputs.release_tag }}
+  group: stable-rootfs-promotion
   cancel-in-progress: false
 
 jobs:
@@ -37,7 +37,12 @@ jobs:
         run: |
           python3 scripts/promote-release.py review --tag "$RELEASE_TAG" --hardware-accepted > "$RUNNER_TEMP/promotion.json"
           source_commit=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_commit"])' "$RUNNER_TEMP/promotion.json")
-          git merge-base --is-ancestor "$source_commit" "$GITHUB_SHA"
+          stable_tag=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["stable_tag"])' "$RUNNER_TEMP/promotion.json")
+          if [[ "$stable_tag" != "$RELEASE_TAG" ]]; then
+            git merge-base --is-ancestor "$source_commit" refs/remotes/origin/codex/omarchy-official-iso
+          else
+            git merge-base --is-ancestor "$source_commit" "$GITHUB_SHA"
+          fi
           printf '### Candidate verification\n\n```json\n' >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/promotion.json" >> "$GITHUB_STEP_SUMMARY"
           printf '```\n' >> "$GITHUB_STEP_SUMMARY"

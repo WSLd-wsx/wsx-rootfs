@@ -17,6 +17,44 @@ spec.loader.exec_module(promotion)
 class PromotionTests(unittest.TestCase):
     tag = 'WSX-omarchy-4.5.0-r3'
 
+    def test_omarchy_split_archive_retag_preserves_hashes(self):
+        old = 'WSX-Omarchy-4.6.0-47494029732'
+        new = 'WSX-Omarchy-4.6.0'
+        manifest = {'distribution_id': 'WSX-omarchy', 'image_version': '4.6.0-47494029732',
+                    'asset_name': old + '-x86_64.rootfs.tar.xz',
+                    'archive_parts': [{'size': 7, 'sha256': 'a' * 64}, {'size': 5, 'sha256': 'b' * 64}],
+                    'compressed_size': 12, 'sha256': 'c' * 64, 'build_identity': 'd' * 64}
+        records = {name: {'size': 1, 'sha256': 'e' * 64} for name in promotion.asset_names(manifest)}
+        records.update(promotion.archive_assets(manifest))
+        marker = {'schema_version': 1, 'build_identity': 'd' * 64, 'assets': records}
+        with patch.object(promotion, 'validate'):
+            updated, files = promotion.retag_payload(manifest, marker, new)
+            archived, archived_files = promotion.retag_payload(updated, json.loads(files['completion.json']), old)
+        self.assertEqual(updated['image_version'], '4.6.0')
+        self.assertEqual(updated['sha256'], manifest['sha256'])
+        self.assertEqual(updated['archive_parts'], manifest['archive_parts'])
+        self.assertNotIn(old.encode(), files['SHA256SUMS'])
+        self.assertIn((new + '-x86_64.rootfs.tar.xz.part01').encode(), files['SHA256SUMS'])
+        self.assertEqual(archived, manifest)
+        self.assertIn((old + '-x86_64.rootfs.tar.xz.part02').encode(), archived_files['SHA256SUMS'])
+
+    def test_rotation_uses_old_artifact_run_and_archives_first(self):
+        candidate = {'tag': 'WSX-Omarchy-4.6.0-222', 'source_commit': 'a' * 40}
+        retained = {'tag': 'WSX-Omarchy-4.6.0', 'source_commit': 'b' * 40}
+        def metadata(run):
+            return {}, {}, {'build_inputs': {'inputs': {'run_id': run}}}
+        with patch.object(promotion, 'metadata_for_retag', side_effect=[metadata('222'), metadata('111')]), \
+             patch.object(promotion, 'optional_api', side_effect=[{'body': 'Old build'}, None]), \
+             patch.object(promotion, 'release_snapshot', side_effect=[(retained, ''), (candidate, '')]), \
+             patch.object(promotion, 'set_tag') as tags, \
+             patch.object(promotion, 'relocate_release', return_value=[]) as releases:
+            promotion.promote_omarchy(candidate, 'New build')
+        self.assertEqual([call.args[:2] for call in tags.call_args_list],
+                         [('WSX-Omarchy-4.6.0-111', 'b' * 40), ('WSX-Omarchy-4.6.0', 'a' * 40)])
+        self.assertEqual([call.args[3] for call in releases.call_args_list],
+                         ['WSX-Omarchy-4.6.0-111', 'WSX-Omarchy-4.6.0'])
+        self.assertEqual([call.kwargs['prerelease'] for call in releases.call_args_list], [True, False])
+
     def test_tag_only_review_derives_hashes_and_requires_explicit_attestation(self):
         manifest_bytes = b'{"candidate": true}'
         archive_sha = 'b' * 64
