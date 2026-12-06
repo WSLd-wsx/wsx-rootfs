@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "25aed2573eb8062090a56dad1d68df9b380d84db",
+  "head": "28147f55a400d7f69997303c9a6f735d0a643ff9",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -186,7 +186,7 @@
     },
     {
       "path": ".github/workflows/promote-rootfs.yml",
-      "sha256": "c24938c0282719be950a69c778fecca3db9aab29a21a63b47bcab57f72818f57",
+      "sha256": "ee1103cdd0dcc7f195efaf7dbf98e8067dd8edafea59ba00d64689346e7819e8",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -195,6 +195,7 @@
       "source_index": [],
       "first_local_commit": "4f26829299d5b63ded5762ced671cef91d81584a",
       "local_change_commits": [
+        "28147f55a400d7f69997303c9a6f735d0a643ff9",
         "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
         "43feff888d1bc8db31419521739d53f7033e413d",
         "d81e98de98113808a655ea49ea9f08abe6a6f424",
@@ -9915,6 +9916,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "28147f55a400d7f69997303c9a6f735d0a643ff9",
         "25aed2573eb8062090a56dad1d68df9b380d84db",
         "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
         "e2852ee2ceb66a25c4fd171958c61f44935e7381",
@@ -10697,6 +10699,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "28147f55a400d7f69997303c9a6f735d0a643ff9",
         "25aed2573eb8062090a56dad1d68df9b380d84db",
         "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
         "e2852ee2ceb66a25c4fd171958c61f44935e7381",
@@ -11291,6 +11294,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "28147f55a400d7f69997303c9a6f735d0a643ff9",
         "25aed2573eb8062090a56dad1d68df9b380d84db",
         "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
         "af10552d7214d5936bfb9ae5f098df60d429ac70",
@@ -11785,6 +11789,7 @@
       "source_index": [],
       "first_local_commit": "4f26829299d5b63ded5762ced671cef91d81584a",
       "local_change_commits": [
+        "28147f55a400d7f69997303c9a6f735d0a643ff9",
         "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
         "af10552d7214d5936bfb9ae5f098df60d429ac70",
         "b434a304205b1bde519f7177511ffcd4ac10a07b",
@@ -14033,6 +14038,7 @@
       "source_index": [],
       "first_local_commit": "4f26829299d5b63ded5762ced671cef91d81584a",
       "local_change_commits": [
+        "28147f55a400d7f69997303c9a6f735d0a643ff9",
         "25aed2573eb8062090a56dad1d68df9b380d84db",
         "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
         "43feff888d1bc8db31419521739d53f7033e413d",

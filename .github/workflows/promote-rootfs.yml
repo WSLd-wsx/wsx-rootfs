@@ -81,7 +81,9 @@ jobs:
           persist-credentials: false
       - name: Recheck verified snapshot and promote
         env:
-          GH_TOKEN: ${{ github.token }}
+          # Moving an existing tag to a commit that changes workflow files
+          # requires the release credential used for Ubuntu tag rotation.
+          GH_TOKEN: ${{ secrets.WSLD_TOKEN || github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
           APPROVED_SNAPSHOT: ${{ needs.review.outputs.snapshot }}
           REVIEWED_NOTES: ${{ needs.review.outputs.notes }}
