@@ -29,14 +29,18 @@ def configure(root):
             'StartupNotify=true\n'
             'StartupWMClass=firefox\n'
         )
-        launcher = root / 'usr/lib/wsx/launch-seeded-firefox'
-        launcher.write_text(
-            '#!/bin/sh\n'
-            'set -eu\n'
-            '/usr/bin/timeout 120 /usr/bin/snap wait system seed.loaded\n'
-            'exec /usr/bin/snap run firefox "$@"\n'
-        )
-        launcher.chmod(0o755)
+    launcher = root / 'usr/lib/wsx/launch-seeded-firefox'
+    launcher.write_text(
+        '#!/bin/sh\n'
+        'set -eu\n'
+        'remaining=120\n'
+        'while [ ! -x /snap/firefox/current/usr/lib/firefox/firefox ] && [ "$remaining" -gt 0 ]; do\n'
+        '    /usr/bin/sleep 1\n'
+        '    remaining=$((remaining - 1))\n'
+        'done\n'
+        'exec /usr/bin/snap run firefox "$@"\n'
+    )
+    launcher.chmod(0o755)
 
 
 if __name__ == '__main__':

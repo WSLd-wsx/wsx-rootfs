@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "d5d2f212fd125acbda83b0b12dcb290deda3a1cc",
+  "head": "5dd28d79d78344b1877b5a9861b2bf2f9265eab0",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -322,6 +322,7 @@
       "source_index": [],
       "first_local_commit": "b27b9986f2596758bb9a35b71bc60d35bb2a88c9",
       "local_change_commits": [
+        "5dd28d79d78344b1877b5a9861b2bf2f9265eab0",
         "d5d2f212fd125acbda83b0b12dcb290deda3a1cc",
         "0855d258b4dc3ba4ed8211ebb38e2e13bf719fa6",
         "25aed2573eb8062090a56dad1d68df9b380d84db",
@@ -1685,6 +1686,7 @@
       "source_index": [],
       "first_local_commit": "f23a313db3237e207d39c0b2d9f6e2a72940ff1a",
       "local_change_commits": [
+        "5dd28d79d78344b1877b5a9861b2bf2f9265eab0",
         "d5d2f212fd125acbda83b0b12dcb290deda3a1cc",
         "b92ab31f265b1b4a25f5f2985fcf7eaa5ced3532",
         "0855d258b4dc3ba4ed8211ebb38e2e13bf719fa6",
@@ -1771,6 +1773,7 @@
       "source_index": [],
       "first_local_commit": "9dccd71f15a7ae6722a08ac316d689ab3473edba",
       "local_change_commits": [
+        "5dd28d79d78344b1877b5a9861b2bf2f9265eab0",
         "d5d2f212fd125acbda83b0b12dcb290deda3a1cc",
         "b92ab31f265b1b4a25f5f2985fcf7eaa5ced3532",
         "0855d258b4dc3ba4ed8211ebb38e2e13bf719fa6",
@@ -1973,15 +1976,17 @@
     },
     {
       "path": "distros/ubuntu-gnome/configure-iso-firefox.py",
-      "sha256": "74e39418d2c8c01db396b6810fe6e38468177bf0e8617b8be56c44f941691196",
+      "sha256": "ffda6bd3af8696659654de6fc711fd43e487e581cc1cd12bd5bf20b88d0151a8",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "5dd28d79d78344b1877b5a9861b2bf2f9265eab0",
+      "local_change_commits": [
+        "5dd28d79d78344b1877b5a9861b2bf2f9265eab0"
+      ],
       "observations": [
         {
           "line": 2,
@@ -2087,6 +2092,7 @@
       "source_index": [],
       "first_local_commit": "fad14503f8603bd0fe9daa69b87668d4961b2ecd",
       "local_change_commits": [
+        "5dd28d79d78344b1877b5a9861b2bf2f9265eab0",
         "d5d2f212fd125acbda83b0b12dcb290deda3a1cc",
         "fad14503f8603bd0fe9daa69b87668d4961b2ecd"
       ],
