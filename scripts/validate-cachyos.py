@@ -14,6 +14,7 @@ p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('root', type=Path)
 p.add_argument('output', type=Path)
 p.add_argument('--system-graphics', action='store_true')
+p.add_argument('--official-iso', action='store_true')
 a = p.parse_args()
 root = a.root.resolve(strict=True)
 check_hygiene(root)
@@ -24,15 +25,30 @@ protocol_reply = dict(scope='External desktop adapter supplied by the Host produ
                       contract=protocol_contract)
 (a.output/'guest-protocol-check.json').write_text(json.dumps(dict(scope='external adapter not exercised during image build',
     contract=protocol_contract,response=protocol_reply),indent=2)+'\n')
-for destination, source in (('etc/os-release', 'iso-os-release'), ('etc/cachyos-release', 'iso-cachyos-release')):
-    if (root/destination).is_symlink() or (root/destination).read_bytes() != (Path(__file__).resolve().parents[1]/'distros/cachyos-plasma/upstream'/source).read_bytes():
-        raise ValueError('Missing or modified official CachyOS identity: '+destination)
+if a.official_iso:
+    os_release = resolve(root, 'etc/os-release').read_text().splitlines()
+    if 'NAME="CachyOS"' not in os_release or not resolve(root, 'etc/cachyos-release').is_file():
+        raise ValueError('Missing official CachyOS identity')
+    if any((root / path).exists() for path in (
+            'etc/sudoers.d/g_wheel', 'etc/polkit-1/rules.d/49-nopasswd_global.rules')):
+        raise ValueError('ISO passwordless administration remains enabled')
+    if any(line.startswith('liveuser:') for line in (root/'etc/passwd').read_text().splitlines()):
+        raise ValueError('ISO live account remains present')
+    if not any(resolve(root, 'usr/bin/' + binary).is_file() for binary in ('dbus-broker', 'dbus-daemon')):
+        raise ValueError('Missing D-Bus implementation')
+else:
+    for destination, source in (('etc/os-release', 'iso-os-release'), ('etc/cachyos-release', 'iso-cachyos-release')):
+        if (root/destination).is_symlink() or (root/destination).read_bytes() != (Path(__file__).resolve().parents[1]/'distros/cachyos-plasma/upstream'/source).read_bytes():
+            raise ValueError('Missing or modified official CachyOS identity: '+destination)
 keyring = root/'etc/pacman.d/gnupg'
 if keyring.is_symlink() or not keyring.is_dir() or any(keyring.iterdir()) or keyring.stat().st_mode & 0o077:
     raise ValueError('Build-time pacman keyring was not cleared')
 packages = dict(line.split(' ', 1) for line in (a.output/'rootfs-packages.txt').read_text().splitlines())
-for name in ('cachyos-keyring', 'cachyos-mirrorlist', 'cachyos-settings', 'cachyos-kde-settings',
-             'plasma-desktop', 'plasma-workspace', 'shelly', 'dolphin', 'konsole', 'polkit', 'sudo'):
+required_packages = ('cachyos-keyring', 'cachyos-mirrorlist', 'cachyos-settings', 'cachyos-kde-settings',
+             'plasma-desktop', 'plasma-workspace', 'dolphin', 'konsole', 'polkit', 'sudo')
+if not a.official_iso:
+    required_packages += ('shelly',)
+for name in required_packages:
     if name not in packages:
         raise ValueError('Missing required CachyOS package: '+name)
 if not a.system_graphics:
@@ -42,9 +58,11 @@ if not a.system_graphics:
             raise ValueError('Private KWin dependency version mismatch: '+name+' '+packages.get(name, '<missing>'))
 required = ['etc/wsl.conf', 'etc/sudoers.d/10-wsx-wheel',
             'usr/bin/startplasma-wayland', 'usr/bin/Xwayland', 'usr/bin/runuser',
-            'usr/bin/localedef', 'usr/bin/dbus-daemon', 'usr/bin/pkexec', 'usr/bin/pacman-key',
+            'usr/bin/localedef', 'usr/bin/pkexec', 'usr/bin/pacman-key',
             'usr/share/pacman/keyrings/archlinux.gpg', 'usr/share/pacman/keyrings/cachyos.gpg',
             'usr/lib/wsx/initialize-user.sh', 'usr/lib/wsx/runtime/wsx-input-guest']
+if not a.official_iso:
+    required += ['usr/bin/dbus-daemon']
 if not a.system_graphics:
     required += ['usr/lib/wsx/plasma-compat.json', 'usr/lib/wsx/runtime/mesa/manifest.json',
                  'usr/lib/wsx/runtime/venus/manifest.json', 'usr/lib/wsx/runtime/kwin-opaque/manifest.json']

@@ -307,12 +307,14 @@ def arch_source_links(distribution, commit, upstream):
     if distribution == 'WSX-omarchy':
         links['omarchy'] = f'https://github.com/omacom/omarchy/tree/{upstream}'
     else:
+        if upstream is None:
+            links['cachyos_live_iso'] = 'https://github.com/CachyOS/CachyOS-Live-ISO'
         links['cachyos_packages'] = 'https://github.com/CachyOS/CachyOS-PKGBUILDS'
     return links
 
 
 def check_public_source_delivery(directory, sources):
-    from contract import arch_system_graphics, identity, ubuntu_system_graphics
+    from contract import arch_system_graphics, cachyos_iso, identity, ubuntu_system_graphics
     manifest = json.loads((directory/'manifest.json').read_text())
     if ubuntu_system_graphics(manifest):
         inputs = sources.get('build_inputs', {})
@@ -339,7 +341,12 @@ def check_public_source_delivery(directory, sources):
         inputs = sources['build_inputs']
         versions = sources['rootfs_packages']
         desktop = manifest['desktop_compatibility']
-        if (sources['source_links'] != arch_source_links(distro, manifest['build_commit'], manifest['upstream_commit'])
+        if cachyos_iso(distro, manifest['image_version']) and (
+                inputs['inputs'].get('upstream_image_sha256') != manifest['upstream_image_sha256']
+                or inputs['inputs'].get('install_source') != 'arch/x86_64/airootfs.sfs'
+                or inputs['inputs'].get('run_id') != manifest['image_version'].split('-', 1)[1]):
+            raise ValueError('CachyOS system graphics sources differ from the official ISO build inputs')
+        if (sources['source_links'] != arch_source_links(distro, manifest['build_commit'], manifest.get('upstream_commit'))
                 or inputs['build_commit'] != manifest['build_commit']
                 or inputs['build_identity'] != manifest['build_identity']
                 or identity(inputs['inputs']) != manifest['build_identity']

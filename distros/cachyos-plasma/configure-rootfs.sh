@@ -4,22 +4,26 @@ set -euo pipefail
 cd /workspace
 root=/output/rootfs
 test -f "$root/etc/os-release"
-# Preserve the distribution's own identity without overwriting Arch's package file.
-rm -f "$root/etc/os-release"
-install -m 0644 distros/cachyos-plasma/upstream/iso-os-release "$root/etc/os-release"
-install -m 0644 distros/cachyos-plasma/upstream/iso-cachyos-release "$root/etc/cachyos-release"
 components=()
 validation=(--system-graphics)
-if [[ ${1:-} != --system-graphics ]]; then
-  components=(/output/private)
-  validation=()
+if [[ ${1:-} == --official-iso ]]; then
+  validation+=(--official-iso)
+else
+  # Stamp package-built images with the upstream distribution identity.
+  rm -f "$root/etc/os-release"
+  install -m 0644 distros/cachyos-plasma/upstream/iso-os-release "$root/etc/os-release"
+  install -m 0644 distros/cachyos-plasma/upstream/iso-cachyos-release "$root/etc/cachyos-release"
+  cp /etc/pacman.conf "$root/etc/pacman.conf"
+  if [[ ${1:-} != --system-graphics ]]; then
+    components=(/output/private)
+    validation=()
+  fi
 fi
 python scripts/stage-cachyos.py "$root" "${components[@]}"
 if (( ${#components[@]} )); then
   mkdir -p "$root/usr/share/licenses/wsx-components"
   cp -a /output/image-materials/component-materials/notices/. "$root/usr/share/licenses/wsx-components/"
 fi
-cp /etc/pacman.conf "$root/etc/pacman.conf"
 install -d -m 0755 "$root/etc/sudoers.d" "$root/etc/polkit-1/rules.d"
 printf '%%wheel ALL=(ALL:ALL) ALL\n' > "$root/etc/sudoers.d/10-wsx-wheel"
 chmod 0440 "$root/etc/sudoers.d/10-wsx-wheel"
@@ -36,7 +40,9 @@ bash scripts/configure-native-wsl.sh "$root"
 printf 'en_US.UTF-8 UTF-8\n' > "$root/etc/locale.gen"
 arch-chroot "$root" locale-gen
 printf 'LANG=en_US.UTF-8\n' > "$root/etc/locale.conf"
-arch-chroot "$root" pacman -Qkk > /output/package-files-check.txt || true
+if [[ ${1:-} != --official-iso ]]; then
+  arch-chroot "$root" pacman -Qkk > /output/package-files-check.txt || true
+fi
 python scripts/sanitize-rootfs.py "$root"
 python scripts/reset-cachyos-keyring.py "$root"
 if (( ${#components[@]} )); then

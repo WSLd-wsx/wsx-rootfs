@@ -25,7 +25,10 @@ def fingerprint(build):
         'tar_version': subprocess.check_output(['tar', '--version'], text=True).splitlines()[0],
         'zstd_version': subprocess.check_output(['zstd', '--version'], text=True).strip(),
     }
-    if not material['upstream_commit'] or not material['recipe_files']:
+    if digest := inputs.get('upstream_image_sha256'):
+        material['upstream_image_sha256'] = digest
+        material['xz_version'] = subprocess.check_output(['xz', '--version'], text=True).splitlines()[0]
+    if not (material['upstream_commit'] or digest) or not material['recipe_files']:
         raise ValueError('Missing archive recipe inputs')
     encoded = json.dumps(material, sort_keys=True, separators=(',', ':')).encode()
     return hashlib.sha256(encoded).hexdigest()

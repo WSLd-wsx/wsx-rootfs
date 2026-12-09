@@ -57,7 +57,7 @@ def check_hygiene(root):
             raise ValueError('Build tree contains a mount: ' + str(mount))
 
 
-def pack(root, output, level=15, threads=2, policy=None):
+def pack(root, output, level=15, threads=2, policy=None, codec="zstd"):
     root = root.resolve(strict=True); output = output.resolve()
     if root == output or root in output.parents or output.exists():
         raise ValueError('Output must be new and outside rootfs')
@@ -65,6 +65,14 @@ def pack(root, output, level=15, threads=2, policy=None):
         raise ValueError('Root required to restore and verify ownership and capabilities')
     if level not in range(1, 20) or threads not in range(1, 5):
         raise ValueError('Compression resource limit exceeded')
+    if codec == 'xz':
+        if level > 9:
+            raise ValueError('XZ compression level must be between 1 and 9')
+        compressor = ['xz', f'-{level}', f'-T{threads}', '-c']
+    elif codec == 'zstd':
+        compressor = ['zstd', f'-{level}', f'-T{threads}', '-c']
+    else:
+        raise ValueError('Unsupported archive codec')
     check_hygiene(root)
     mode = (policy or {}).get('mode', 'full')
     if mode not in ('full', 'stream'):
@@ -87,7 +95,7 @@ def pack(root, output, level=15, threads=2, policy=None):
             try:
                 with partial.open('xb') as stream:
                     compressed = subprocess.run(['/usr/bin/time', '-f', '%e %M', '-o', str(metrics),
-                            'zstd', '-'+str(level), '-T'+str(threads), '-c'], stdin=tar.stdout, stdout=stream)
+                            *compressor], stdin=tar.stdout, stdout=stream)
                 tar.stdout.close()
                 tar_code = tar.wait()
                 if compressed.returncode or tar_code:
@@ -95,12 +103,12 @@ def pack(root, output, level=15, threads=2, policy=None):
             finally:
                 if tar.poll() is None:
                     tar.terminate(); tar.wait()
-            subprocess.run(['zstd', '-t', str(partial)], check=True)
-            verified = ['zstd_stream']
+            subprocess.run([codec, '-t', str(partial)], check=True)
+            verified = [f'{codec}_stream']
             if mode == 'full':
                 extracted = Path(work)/'extracted'; extracted.mkdir()
                 subprocess.run(['tar', *options, '--same-owner', '--same-permissions',
-                                '--zstd', '-xpf', str(partial), '-C', str(extracted)], check=True)
+                                ('--xz' if codec == 'xz' else '--zstd'), '-xpf', str(partial), '-C', str(extracted)], check=True)
                 after = inventory(extracted)
                 if before != after:
                     changed = sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
@@ -109,7 +117,7 @@ def pack(root, output, level=15, threads=2, policy=None):
             elapsed, peak_kib = metrics.read_text().split()
             report = dict(passed=True, logical_size=logical_size, compressed_size=partial.stat().st_size,
                           compression_seconds=float(elapsed), compression_peak_rss_kib=int(peak_kib),
-                          total_seconds=time.monotonic()-started, level=level, threads=threads,
+                          total_seconds=time.monotonic()-started, level=level, threads=threads, codec=codec,
                           metadata_entries=len(before) if before is not None else None, verified=verified,
                           verification_mode=mode, recipe_fingerprint=(policy or {}).get('recipe_fingerprint'),
                           prior_full_verification=(policy or {}).get('evidence'))

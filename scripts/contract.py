@@ -1,4 +1,5 @@
 """Versioned release contract and a conservative client-side resolution example."""
+from datetime import date
 import hashlib
 import json
 import re
@@ -14,10 +15,19 @@ SEMVER = rf'{NUMBER}\.{NUMBER}\.{NUMBER}'
 IMAGE_SUFFIX = rf'(?:\.{NUMBER})?(?:-r?([1-9][0-9]*))?\Z'
 IMAGE = re.compile(rf'{NUMBER}\.{NUMBER}{IMAGE_SUFFIX}')
 UBUNTU_IMAGE = re.compile(rf'([1-9][0-9])\.(04|10){IMAGE_SUFFIX}')
+CACHYOS_ISO_IMAGE = re.compile(r'([1-9][0-9])([0-9]{2})([0-9]{2})-([1-9][0-9]*)\Z')
 HEX = re.compile(r'[0-9a-f]{64}\Z')
 
 
+def cachyos_iso(distro, version):
+    return distro == 'WSX-cachyos-plasma' and CACHYOS_ISO_IMAGE.fullmatch(version) is not None
+
+
 def image_order(value, distro=None):
+    if cachyos_iso(distro, value):
+        year, month, day, run = map(int, CACHYOS_ISO_IMAGE.fullmatch(value).groups())
+        day_of_release = date(year + 2000, month, day)
+        return day_of_release.year, day_of_release.month, day_of_release.day, run
     pattern = UBUNTU_IMAGE if distro == 'WSX-ubuntu' else IMAGE
     match = pattern.fullmatch(value)
     if not match:
@@ -27,12 +37,20 @@ def image_order(value, distro=None):
 
 def release_tag(manifest):
     distro, version = manifest['distribution_id'], manifest['image_version']
+    if cachyos_iso(distro, version):
+        return f'WSX-CachyOS-{version}'
     if '-r' not in version:
         distro = {'WSX-ubuntu': 'WSX-Ubuntu', 'WSX-omarchy': 'WSX-Omarchy'}.get(distro, distro)
     return f'{distro}-{version}'
 
 
 def parse_install(value):
+    if value.startswith('WSX-CachyOS-'):
+        version = value.removeprefix('WSX-CachyOS-')
+        if cachyos_iso('WSX-cachyos-plasma', version):
+            image_order(version, 'WSX-cachyos-plasma')
+            return 'WSX-cachyos-plasma', version
+        raise ValueError('Unsupported CachyOS ISO release tag')
     if value.startswith('WSX-Ubuntu-'):
         value = 'WSX-ubuntu-' + value.removeprefix('WSX-Ubuntu-')
     if value.startswith('WSX-Omarchy-'):
@@ -96,10 +114,11 @@ def validate(manifest):
     for key in ('sha256', 'build_identity'):
         if not HEX.fullmatch(manifest[key]):
             raise ValueError('Invalid digest: ' + key)
-    if (distro == 'WSX-ubuntu' or (distro == 'WSX-omarchy' and '-r' not in image)):
+    iso = cachyos_iso(distro, image)
+    if distro == 'WSX-ubuntu' or iso or (distro == 'WSX-omarchy' and '-r' not in image):
         if not HEX.fullmatch(manifest.get('upstream_image_sha256', '')):
             raise ValueError('Missing or invalid upstream image digest')
-    for key in (('build_commit',) if distro == 'WSX-ubuntu' else ('build_commit', 'upstream_commit')):
+    for key in (('build_commit',) if distro == 'WSX-ubuntu' or iso else ('build_commit', 'upstream_commit')):
         if not re.fullmatch(r'[0-9a-f]{40}', manifest[key]):
             raise ValueError('Invalid commit: ' + key)
     for key in ('compressed_size', 'unpacked_size', 'installation_space_required'):

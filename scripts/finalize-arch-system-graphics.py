@@ -13,7 +13,7 @@ from archive_policy import fingerprint
 from component_materials import sha
 from contract import ARCH_GRAPHICS_PACKAGES, identity, parse_install, validate
 from desktop_contract import declaration, runtime_pin
-from payload_contract import asset_names
+from payload_contract import RELEASE_ASSET_LIMIT, asset_names, split_archive, verify_archive
 from source_delivery import arch_source_links, check_public_source_delivery
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,16 +44,17 @@ def finalize(work):
     upstream = inputs.get('upstream_commit', inputs.get('installer_commit'))
     payload = work/'payload'
     payload.mkdir()
-    name = build['tag']+'-x86_64.rootfs.tar.zst'
-    compression = pack(rootfs, payload/name, policy={'mode': 'full', 'recipe_fingerprint': fingerprint(build)})
+    iso_digest = inputs.get('upstream_image_sha256')
+    codec = 'xz' if iso_digest else 'zstd'
+    name = build['tag'] + '-x86_64.rootfs.tar.' + codec
+    compression = pack(rootfs, payload/name, level=9 if iso_digest else 15, codec=codec,
+                       policy={'mode': 'full', 'recipe_fingerprint': fingerprint(build)})
     size = compression['compressed_size']
     unpacked = compression['logical_size']
-    if size >= 2**31:
-        raise ValueError('Archive exceeds GitHub asset limit')
     manifest = dict(
         schema_version=1, distribution_id=distro, image_version=version,
-        upstream_release=version.split('-r', 1)[0], upstream_commit=upstream,
-        wsx_revision=inputs['wsx_revision'], architecture='x86_64', archive_format='tar.zst',
+        upstream_release=version.split('-', 1)[0],
+        wsx_revision=inputs['wsx_revision'], architecture='x86_64', archive_format=f'tar.{codec}',
         asset_name=name, sha256=sha(payload/name), compressed_size=size, unpacked_size=unpacked,
         installation_space_required=unpacked*3+size+1024**3,
         build_commit=build['build_commit'], build_identity=build['build_identity'], guest_interface_abi=1,
@@ -65,6 +66,15 @@ def finalize(work):
                                  rejected_module_sha256=[]),
         validation=validation,
     )
+    if upstream:
+        manifest['upstream_commit'] = upstream
+    if iso_digest:
+        manifest['upstream_image_sha256'] = iso_digest
+    if size >= RELEASE_ASSET_LIMIT:
+        if not iso_digest:
+            raise ValueError('Archive exceeds GitHub asset limit')
+        manifest['archive_parts'] = split_archive(payload/name)
+        verify_archive(payload, manifest)
     if distro == 'WSX-cachyos-plasma':
         manifest['cpu_requirements'] = {'architecture_level': 'x86-64-v3'}
     validate(manifest)
