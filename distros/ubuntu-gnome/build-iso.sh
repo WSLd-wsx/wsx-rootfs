@@ -108,8 +108,11 @@ for entry in entries:
         raise ValueError(f'Missing seeded Snap image: {filename}')
 print('Retaining Ubuntu standard ISO Snaps: ' + ', '.join(entry['name'] for entry in entries))
 PY
-    (cd "$root" && find var/lib/snapd/seed -type f -print0 | LC_ALL=C sort -z |
-        xargs -0 sha256sum) > "$output/snap-seed.sha256"
+fi
+seed_firefox_graphics=false
+if [[ $version == 26.10* && ( $app_center == true || $full_standard == true ) ]]; then
+    seed_firefox_graphics=true
+    python3 "$recipe/seed-firefox-graphics.py" "$root/var/lib/snapd/seed"
 fi
 
 guest() { LC_ALL=C DEBIAN_FRONTEND=noninteractive chroot "$root" "$@"; }
@@ -205,6 +208,13 @@ if [[ $app_center == true ]]; then
 elif [[ $full_standard == true ]]; then
     python3 "$recipe/trim-iso-app-center.py" "$root" --kernel-only
 fi
+if [[ $seed_firefox_graphics == true ]]; then
+    snap debug validate-seed "$root/var/lib/snapd/seed/seed.yaml"
+fi
+if [[ $full_standard == true || $seed_firefox_graphics == true ]]; then
+    (cd "$root" && find var/lib/snapd/seed -type f -print0 | LC_ALL=C sort -z |
+        xargs -0 sha256sum) > "$output/snap-seed.sha256"
+fi
 python3 "$scripts/sanitize-rootfs.py" "$root"
 bash "$scripts/configure-native-wsl.sh" "$root"
 python3 "$scripts/stage-ubuntu-system-graphics.py" "$root"
@@ -230,10 +240,10 @@ guest dpkg-query -W -f='${Installed-Size}\t${binary:Package}\t${db:Status-Status
     awk -F '\t' '$3 == "installed"' | sort -nr | sed -n '1,60p' > "$output/package-sizes.tsv"
 cat "$output/rootfs-sizes.txt"
 cat "$output/package-sizes.tsv"
-if [[ $full_standard == true ]]; then
+if [[ -f $output/snap-seed.sha256 ]]; then
     (cd "$root" && sha256sum --check --strict "$output/snap-seed.sha256")
 fi
-if [[ $full_standard == true || $mode == --measure-app-center ]]; then
+if [[ $full_standard == true || $mode == --measure-app-center || $seed_firefox_graphics == true ]]; then
     (cd "$root" && find var/lib/snapd -type f -name '*.snap' -printf '%s\t%p\n' | sort -nr) > "$output/snap-images.tsv"
 fi
 if [[ $mode == --measure-standard || $mode == --measure-app-center ]]; then
@@ -254,6 +264,6 @@ if [[ $app_center == true || $full_standard == true ]]; then
     printf '%s\n' "$layer" > "$output/iso-install-source.txt"
     inputs+=(iso-install-source.txt)
 fi
-if [[ $full_standard == true ]]; then inputs+=(snap-seed.sha256 snap-images.tsv); fi
+if [[ -f $output/snap-seed.sha256 ]]; then inputs+=(snap-seed.sha256 snap-images.tsv); fi
 (cd "$output" && sha256sum "${inputs[@]}" > SHA256SUMS)
 chown --reference="$(dirname "$output")" "$output" "$output"/*

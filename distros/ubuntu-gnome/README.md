@@ -3,7 +3,7 @@
 Run **Build WSX Ubuntu from official ISO** on GitHub Actions on `main`.
 Choose Ubuntu `26.04` or `26.10`. The workflow verifies Canonical's signed
 checksum index and selects the latest stable AMD64 Desktop ISO for that series.
-The default profile includes Firefox, App Center and their ISO Snap runtimes.
+The default profile includes Firefox, App Center and their Snap runtimes.
 Firefox's WebGPU preference is enabled by default for new profiles. Releases use the tag
 `WSX-Ubuntu-<version>-<run ID>` and xz level 9, with split assets when the
 archive reaches GitHub's per-asset limit. The WSX tag preserves the ISO's
@@ -11,9 +11,16 @@ release number, for example `WSX-Ubuntu-26.10-<run ID>` or
 `WSX-Ubuntu-26.10.1-<run ID>` for a point release.
 
 Select `desktop-iso-standard` for Ubuntu's standard desktop packages and the
-complete stock Snap seed, including Firefox and App Center. The build preserves
-the seed byte-for-byte and purges only allowlisted bare-metal packages whose
+full desktop Snap seed. WSX purges only allowlisted bare-metal packages whose
 removal leaves the desktop package set intact.
+
+Both seeded Ubuntu 26.10 profiles include Firefox revision 9303 and
+`mesa-2604` revision 360, plus the required core26 and GNOME runtime
+revisions. The build downloads the pinned Snap Store images and signed
+assertions and validates the resulting seed with snapd. Firefox tracks
+`latest/stable` and `mesa-2604` tracks `latest/beta`, the channel that
+contains the tested Mesa 26.2.4 release. A Community Edition build with
+Firefox Snap Venus integration connects the seeded runtime to the WSX GPU.
 
 Install the resulting image with `wsx.exe --install --pre-release <tag>`
 using a compatible Community Edition Host and Core.

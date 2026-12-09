@@ -49,7 +49,7 @@ jobs:
           python3 scripts/audit-license-modules.py
           bash scripts/prepare-runner.sh
           sudo apt-get update
-          sudo apt-get install -y acl gpg xz-utils python3-yaml squashfs-tools
+          sudo apt-get install -y acl gpg xz-utils python3-yaml snapd squashfs-tools
       - name: Resolve the latest stable AMD64 desktop ISO
         id: iso
         env:
@@ -157,15 +157,21 @@ jobs:
 
           ## Ubuntu Desktop ISO
 
-          This image uses the Ubuntu $UBUNTU_VERSION standard desktop installation source. It preserves all Snap images seeded by the ISO, including Firefox and App Center. WSX removes bare-metal packages only where the installed desktop package set can be preserved.
+          This image uses the Ubuntu $UBUNTU_VERSION standard desktop installation source. It retains the ISO desktop snaps and their runtimes. WSX removes bare-metal packages only where the installed desktop package set can be preserved.
           EOF
           elif [[ $BASE_IMAGE == desktop-iso-app-center ]]; then
             cat >> "$notes" <<EOF
 
           ## Ubuntu Desktop ISO
 
-          This image uses the Ubuntu $UBUNTU_VERSION standard desktop installation source. Firefox, App Center and their Snap runtimes are seeded from the official ISO. Firefox has WebGPU enabled by default. Thunderbird is available on demand.
+          This image uses the Ubuntu $UBUNTU_VERSION standard desktop installation source and seeds Firefox, App Center and their Snap runtimes. Firefox has WebGPU enabled by default. Thunderbird is available on demand.
 
+          EOF
+          fi
+          if [[ $UBUNTU_VERSION == 26.10* && $BASE_IMAGE != desktop-iso ]]; then
+            cat >> "$notes" <<'EOF'
+
+          The 26.10 Snap seed includes Mozilla Firefox 161.0.1 and Canonical Mesa 26.2.4 from the signed Snap Store. Use a Community Edition build with Firefox Snap Venus integration for hardware acceleration.
           EOF
           fi
           cat "$notes" >> "$GITHUB_STEP_SUMMARY"

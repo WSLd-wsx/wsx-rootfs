@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "5dd28d79d78344b1877b5a9861b2bf2f9265eab0",
+  "head": "99c3eae837f452bc0d05a95ddefff925ed5e6865",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -313,7 +313,7 @@
     },
     {
       "path": ".github/workflows/wsx-ubuntu-stock-rootfs.yml",
-      "sha256": "bb4c68f5f11ce988a40be4c216c43f6284931756531cdd2424826166fc9e2b83",
+      "sha256": "17189b9aee591873c5f79280e695681f9d008ada233a4a1f20e5a7f83767517f",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1677,7 +1677,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/README.md",
-      "sha256": "b944fa5bfe0d3c4b0656fc992602612a1a32779b58697ab3edfc8d1927fd1834",
+      "sha256": "3b95cf304f82cfda708712c308100f4ced5568a3eb9b1eb6219e8864e97fc36c",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1715,27 +1715,27 @@
       ],
       "observations": [
         {
-          "line": 164,
+          "line": 171,
           "kind": "mention",
           "text": "shared graphics sources, image recipe and corresponding license materials."
         },
         {
-          "line": 247,
+          "line": 254,
           "kind": "mention",
           "text": "`missing` lists paths that still lack verified source and license evidence."
         },
         {
-          "line": 254,
+          "line": 261,
           "kind": "mention",
           "text": "`licenses` lists. Each list entry has `path` relative to the receipt and"
         },
         {
-          "line": 262,
+          "line": 269,
           "kind": "mention",
           "text": "`outputs` map and the `sources` and `licenses` references above. In a manual"
         },
         {
-          "line": 273,
+          "line": 280,
           "kind": "mention",
           "text": "evidence; license review and authorization for public delivery remain separate."
         }
@@ -1764,7 +1764,7 @@
     },
     {
       "path": "distros/ubuntu-gnome/build-iso.sh",
-      "sha256": "928878b223a88609c0bbfb0aeb0447cf107d887405ba6a05f08676462f880663",
+      "sha256": "0c4ef59be534ae60d479dc2ae95f0ca4c6cbafb8218e1d6c0485b032c9b7a9ca",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1985,6 +1985,7 @@
       "source_index": [],
       "first_local_commit": "5dd28d79d78344b1877b5a9861b2bf2f9265eab0",
       "local_change_commits": [
+        "99c3eae837f452bc0d05a95ddefff925ed5e6865",
         "5dd28d79d78344b1877b5a9861b2bf2f9265eab0"
       ],
       "observations": [
@@ -2080,6 +2081,25 @@
         "41e5ff7e28330ecec88ba1b09bc39d0995c746ee"
       ],
       "observations": []
+    },
+    {
+      "path": "distros/ubuntu-gnome/seed-firefox-graphics.py",
+      "sha256": "0b2e8f210d48d862aeab9937c55276f45c46797d5f8aa2664d58972a5bc66e9a",
+      "group": "conditional-future-license",
+      "rule": "gpl-tools",
+      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
+      "limitation": "Existing third-party expression excluded.",
+      "next_step": "Preserve source and reconstruction permissions.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 2,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        }
+      ]
     },
     {
       "path": "distros/ubuntu-gnome/trim-iso-app-center.py",
