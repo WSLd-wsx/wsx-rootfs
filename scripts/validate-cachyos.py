@@ -27,8 +27,10 @@ protocol_reply = dict(scope='External desktop adapter supplied by the Host produ
     contract=protocol_contract,response=protocol_reply),indent=2)+'\n')
 if a.official_iso:
     os_release = resolve(root, 'etc/os-release').read_text().splitlines()
-    if 'NAME="CachyOS"' not in os_release or not resolve(root, 'etc/cachyos-release').is_file():
-        raise ValueError('Missing official CachyOS identity')
+    if not {'NAME="CachyOS"', 'NAME=CachyOS'}.intersection(os_release):
+        raise ValueError('Missing CachyOS NAME in etc/os-release')
+    if not resolve(root, 'etc/cachyos-release').is_file():
+        raise ValueError('Missing etc/cachyos-release')
     if any((root / path).exists() for path in (
             'etc/sudoers.d/g_wheel', 'etc/polkit-1/rules.d/49-nopasswd_global.rules')):
         raise ValueError('ISO passwordless administration remains enabled')

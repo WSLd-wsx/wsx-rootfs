@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
+  "head": "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -59,6 +59,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
         "4609a17406b0c6dc218866344ab35e2a861c7c7e",
@@ -1262,6 +1263,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
         "fb867f5897d9153508d841987408196c0fad4371",
         "29a018c0825991464071387091e73492e89b1110",
@@ -1333,6 +1335,7 @@
       "source_index": [],
       "first_local_commit": "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
       "local_change_commits": [
+        "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49"
       ],
       "observations": [
@@ -1352,8 +1355,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
+      "local_change_commits": [
+        "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a"
+      ],
       "observations": [
         {
           "line": 2,
@@ -1364,7 +1369,7 @@
     },
     {
       "path": "distros/cachyos-plasma/configure-rootfs.sh",
-      "sha256": "6743f37a6755f6fc3397f77237f2ab00ab1cd9b2a01df2f6cfd9005c0a6d7cd5",
+      "sha256": "9fa0d92fe277bea40766e8ae89630c3c13439fb8b915eb4e4bc7e0b9508c9291",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1373,6 +1378,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
         "10f52a602354b4e4e1ffa0c6b518b1a47281ef52",
@@ -1387,17 +1393,17 @@
       ],
       "observations": [
         {
-          "line": 24,
+          "line": 37,
           "kind": "mention",
           "text": "  mkdir -p \"$root/usr/share/licenses/wsx-components\""
         },
         {
-          "line": 25,
+          "line": 38,
           "kind": "mention",
           "text": "  cp -a /output/image-materials/component-materials/notices/. \"$root/usr/share/licenses/wsx-components/\""
         },
         {
-          "line": 47,
+          "line": 60,
           "kind": "mention",
           "text": "  python scripts/write-image-license-map.py /output"
         }
@@ -10917,6 +10923,7 @@
       "source_index": [],
       "first_local_commit": "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
       "local_change_commits": [
+        "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
         "159efa96134a29f25e45e2058db5c8ba606a6b56",
         "e2852ee2ceb66a25c4fd171958c61f44935e7381",
@@ -11488,6 +11495,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
@@ -12035,6 +12043,7 @@
       "source_index": [],
       "first_local_commit": "248ceb6fa69c8593444c3261b38b3a809a54480f",
       "local_change_commits": [
+        "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
         "48ae0afd43037622d30e41f492904685fe110957",
@@ -12407,6 +12416,7 @@
       "source_index": [],
       "first_local_commit": "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
       "local_change_commits": [
+        "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49"
       ],
       "observations": [
@@ -12850,7 +12860,7 @@
     },
     {
       "path": "scripts/validate-cachyos.py",
-      "sha256": "f2bd66202bd767183a1ed7ed090a7f4cbedede908aeab4b38e0b3c4b39d5552c",
+      "sha256": "6390f9a199253aae3d6d87e00a3d5d8912d7be0935f37c8a7a7ea3165eff5dc5",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",

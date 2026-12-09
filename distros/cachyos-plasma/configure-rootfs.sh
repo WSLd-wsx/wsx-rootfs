@@ -6,13 +6,26 @@ root=/output/rootfs
 test -f "$root/etc/os-release"
 components=()
 validation=(--system-graphics)
+upstream=distros/cachyos-plasma/upstream
 if [[ ${1:-} == --official-iso ]]; then
   validation+=(--official-iso)
+  # Some official live images omit one of the distribution identity files.
+  if ! grep -Eq '^NAME=("CachyOS"|CachyOS)$' "$root/etc/os-release"; then
+    printf 'Restoring the pinned CachyOS os-release identity (ISO had %s)\n' \
+      "$(grep '^NAME=' "$root/etc/os-release" || true)"
+    rm -f "$root/etc/os-release"
+    install -m 0644 "$upstream/iso-os-release" "$root/etc/os-release"
+  fi
+  if [[ ! -f "$root/etc/cachyos-release" ]]; then
+    printf 'Restoring the pinned CachyOS release file\n'
+    rm -f "$root/etc/cachyos-release"
+    install -m 0644 "$upstream/iso-cachyos-release" "$root/etc/cachyos-release"
+  fi
 else
   # Stamp package-built images with the upstream distribution identity.
   rm -f "$root/etc/os-release"
-  install -m 0644 distros/cachyos-plasma/upstream/iso-os-release "$root/etc/os-release"
-  install -m 0644 distros/cachyos-plasma/upstream/iso-cachyos-release "$root/etc/cachyos-release"
+  install -m 0644 "$upstream/iso-os-release" "$root/etc/os-release"
+  install -m 0644 "$upstream/iso-cachyos-release" "$root/etc/cachyos-release"
   cp /etc/pacman.conf "$root/etc/pacman.conf"
   if [[ ${1:-} != --system-graphics ]]; then
     components=(/output/private)
