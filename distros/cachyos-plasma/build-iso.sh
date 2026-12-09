@@ -5,8 +5,10 @@ cd /workspace
 root=/output/rootfs
 
 # Install build tools in the container, leaving the ISO's packages intact.
-pacman -Syu --noconfirm --needed arch-install-scripts gcc python
+source distros/cachyos-plasma/builder-pacman.sh
+retry_package_operation pacman --config "$download_config" -Syu --noconfirm --needed archlinux-keyring arch-install-scripts gcc python
 pacman -Q > /output/build-packages.txt
+pacman-conf > /output/build-repositories.conf
 
 # WSX supplies the kernel, mounts, networking and desktop session.
 mkdir -p "$root/boot" "$root/usr/lib/modules"

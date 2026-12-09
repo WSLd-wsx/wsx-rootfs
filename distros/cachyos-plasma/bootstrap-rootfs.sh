@@ -7,23 +7,7 @@ cp /etc/pacman.d/mirrorlist /tmp/wsx-rolling-mirrorlist
 read -r arch_snapshot < distros/cachyos-plasma/arch-snapshot
 printf 'Server = %s$repo/os/$arch\n' "$arch_snapshot" > /etc/pacman.d/mirrorlist
 
-retry_package_operation() {
-    local delay
-    for delay in 5 10 20 40; do
-        if "$@"; then
-            return 0
-        fi
-        printf 'Package operation failed, retrying in %s seconds using the existing cache\n' "$delay" >&2
-        sleep "$delay"
-    done
-    "$@"
-}
-
-# The pinned builder already has curl. Time out individual transfers so pacman
-# can release its database lock normally.
-download_config=/tmp/wsx-pacman-download.conf
-cp /etc/pacman.conf "$download_config"
-sed -i '/^\[options\]$/a DisableDownloadTimeout\nXferCommand = /usr/bin/curl --fail --location --connect-timeout 20 --max-time 120 --continue-at - --output %o %u' "$download_config"
+source distros/cachyos-plasma/builder-pacman.sh
 retry_package_operation pacman --config "$download_config" -Syu --noconfirm --needed archlinux-keyring aria2 gcc
 
 # Keep the download configuration in the builder. The finished system uses /etc/pacman.conf.

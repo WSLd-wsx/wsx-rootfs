@@ -88,6 +88,14 @@ def finalize(work):
         stock_graphics_package_check=package_check, offline_checks=offline, compression=compression,
         source_links=arch_source_links(distro, build['build_commit'], upstream),
     )
+    if distro == 'WSX-cachyos-plasma':
+        for filename, field in (
+            ('build-repositories.conf', 'build_repositories'),
+            ('package-files-check.txt', 'package_files_check'),
+        ):
+            evidence = work/filename
+            if evidence.is_file():
+                sources[field] = evidence.read_text()
     (payload/'manifest.json').write_text(json.dumps(manifest, indent=2)+'\n')
     (payload/'sources.json').write_text(json.dumps(sources, indent=2)+'\n')
     check_public_source_delivery(payload, sources)

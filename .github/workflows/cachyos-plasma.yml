@@ -25,32 +25,50 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Check source and prepare runner
+      - name: Check recipe provenance
         run: |
           set -euo pipefail
           python3 scripts/check-provenance.py
           python3 scripts/audit-licenses.py --check
           python3 scripts/audit-license-modules.py
           python3 scripts/desktop_contract.py --check-pin
-          bash scripts/prepare-runner.sh
-          sudo apt-get update
-          sudo apt-get install -y acl gpg libcap2-bin python3-jsonschema squashfs-tools xorriso xz-utils zstd
-      - name: Resolve the official CachyOS Desktop ISO
+      - name: Resolve the official CachyOS Desktop ISO and check the release slot
+        id: iso
         env:
+          GH_TOKEN: ${{ github.token }}
           REQUESTED_VERSION: ${{ inputs.upstream_version }}
         run: |
           set -euo pipefail
           mkdir -p out
-          python3 scripts/select-cachyos-iso.py "$REQUESTED_VERSION" > out/build.json
+          options=()
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            options+=(--repo "$GITHUB_REPOSITORY")
+          fi
+          python3 scripts/select-cachyos-iso.py "${options[@]}" -- "$REQUESTED_VERSION" > out/build.json
+          test "$(jq -er .build_commit out/build.json)" = "$GITHUB_SHA"
+          completed=$(jq -r .completed out/build.json)
+          printf 'completed=%s\n' "$completed" >> "$GITHUB_OUTPUT"
+          if [[ "$completed" == true ]]; then
+            printf 'Verified existing release `%s`.\n' "$(jq -r .tag out/build.json)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Prepare build runner
+        if: steps.iso.outputs.completed != 'true'
+        run: |
+          bash scripts/prepare-runner.sh
+          sudo apt-get update
+          sudo apt-get install -y acl gpg libcap2-bin python3-jsonschema squashfs-tools xorriso xz-utils zstd
       - name: Verify and extract the ISO root filesystem
+        if: steps.iso.outputs.completed != 'true'
         run: sudo bash distros/cachyos-plasma/extract-iso.sh out
       - name: Adapt and validate the ISO desktop
+        if: steps.iso.outputs.completed != 'true'
         run: |
           set -euo pipefail
           image=$(jq -er .image components/builder.json)
           docker run --rm --privileged -v "$PWD:/workspace:ro" -v "$PWD/out:/output" "$image" \
             bash /workspace/distros/cachyos-plasma/build-iso.sh
       - name: Verify archive and finalize candidate
+        if: steps.iso.outputs.completed != 'true'
         run: |
           sudo /usr/bin/python3 scripts/finalize-arch-system-graphics.py out
           printf '### %s\n\nOfficial ISO: %s\n\nRootfs archive: **%s bytes**\n' \
@@ -66,7 +84,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
       - name: Publish verified prerelease
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.iso.outputs.completed != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

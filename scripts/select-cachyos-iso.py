@@ -11,6 +11,7 @@ import subprocess
 from pathlib import Path
 
 from contract import identity, release_tag
+from release_access import completed_candidate
 
 MIRROR = 'https://build.cachyos.org/ISO/desktop/'
 
@@ -59,6 +60,7 @@ def select(version):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('version', nargs='?', default='')
+    parser.add_argument('--repo', help='Check for an already-published candidate')
     args = parser.parse_args()
     run_id = os.environ['GITHUB_RUN_ID']
     if not re.fullmatch(r'[1-9][0-9]*', run_id):
@@ -74,7 +76,12 @@ def main():
     ).splitlines()
     inputs['recipe_files'] = {'git_tree': tree}
     tag = release_tag(dict(distribution_id=inputs['distribution_id'], image_version=f'{version}-{run_id}'))
-    print(json.dumps(dict(inputs=inputs, build_identity=identity(inputs), tag=tag, build_commit=commit), indent=2))
+    build_id = identity(inputs)
+    completed = bool(args.repo and completed_candidate(
+        args.repo, tag, inputs['distribution_id'], build_id, published=True,
+    ))
+    print(json.dumps(dict(inputs=inputs, build_identity=build_id, tag=tag, build_commit=commit,
+                          completed=completed), indent=2))
 
 
 if __name__ == '__main__':

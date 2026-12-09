@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later OR Apache-2.0
 """Read and verify release assets for recipe selection and archive evidence."""
 from source_delivery import required_assets, check_public_source_delivery, check_private_source_delivery
-from payload_contract import asset_names, source_asset_names
+from payload_contract import asset_names, source_asset_names, validate_completion
 import argparse
 import hashlib
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import time
-from contract import validate
+from contract import release_tag, validate
 
 
 def digest(path):
@@ -64,3 +64,39 @@ def verify_remote(repo, release, completion):
             download(repo, assets[name], path)
             if digest(path) != expected['sha256']:
                 raise ValueError('Remote hash mismatch: ' + name)
+
+
+def completed_candidate(repo, tag, distribution, build_id, *, published=False):
+    """Check an immutable release slot before allocating a build runner."""
+    matches = [release for release in releases(repo) if release['tag_name'] == tag]
+    if not matches:
+        return False
+    if len(matches) != 1:
+        raise ValueError('Ambiguous release tag: ' + tag)
+    release = matches[0]
+    if release['prerelease'] and not published:
+        raise ValueError('Existing version is a prerelease')
+    assets = api(f'repos/{repo}/releases/{release["id"]}/assets?per_page=100')
+    documents = {}
+    with tempfile.TemporaryDirectory() as temp:
+        for asset in assets:
+            name = asset['name']
+            if name not in ('manifest.json', 'completion.json'):
+                continue
+            path = Path(temp)/name
+            download(repo, asset, path)
+            item = json.loads(path.read_text())
+            if item.get('build_identity') != build_id:
+                raise ValueError('Version slot has different inputs: ' + tag)
+            documents[name] = item
+    if 'completion.json' not in documents:
+        if not release['draft']:
+            raise ValueError('Public version is incomplete and immutable')
+        return False
+    manifest = validate(documents['manifest.json'])
+    marker = documents['completion.json']
+    if manifest['distribution_id'] != distribution or release_tag(manifest) != tag:
+        raise ValueError('Release identity mismatch')
+    validate_completion(manifest, marker)
+    verify_remote(repo, release, marker)
+    return not published or not release['draft']

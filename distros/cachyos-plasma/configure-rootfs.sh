@@ -40,9 +40,7 @@ bash scripts/configure-native-wsl.sh "$root"
 printf 'en_US.UTF-8 UTF-8\n' > "$root/etc/locale.gen"
 arch-chroot "$root" locale-gen
 printf 'LANG=en_US.UTF-8\n' > "$root/etc/locale.conf"
-if [[ ${1:-} != --official-iso ]]; then
-  arch-chroot "$root" pacman -Qkk > /output/package-files-check.txt || true
-fi
+arch-chroot "$root" pacman -Qkk > /output/package-files-check.txt 2>&1 || true
 python scripts/sanitize-rootfs.py "$root"
 python scripts/reset-cachyos-keyring.py "$root"
 if (( ${#components[@]} )); then
