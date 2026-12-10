@@ -49,6 +49,24 @@ class PromotionTests(unittest.TestCase):
         self.assertEqual(archived['sha256'], current['sha256'])
         promotion.validate_completion(archived, json.loads(files['completion.json']))
 
+    def test_cachyos_iso_promotes_in_place_with_audit_link(self):
+        run = '48504069794'
+        tag = f'WSX-CachyOS-261123-{run}'
+        notes = promotion.stable_release_notes({
+            'tag': tag, 'graphics_stack': 'arch-system', 'source_commit': 'c' * 40,
+            'verified_asset_hashes': {'archive_sha256': 'b' * 64},
+        })
+        self.assertIn(f'.\\wsx.exe --install {tag}\n', notes)
+        self.assertIn(f'https://github.com/{promotion.REPO}/actions/runs/{run}', notes)
+        published = {'tag_name': tag, 'draft': False, 'prerelease': False, 'body': notes}
+        with patch.object(promotion, 'release_snapshot', return_value=({'release_id': 7}, 'a' * 64)), \
+             patch.object(promotion, 'promote_run') as retag, \
+             patch.object(promotion, 'api', return_value=published), \
+             patch.object(promotion.subprocess, 'run') as call:
+            promotion.promote(tag, 'a' * 64, notes)
+        retag.assert_not_called()
+        self.assertEqual(json.loads(call.call_args.kwargs['input']), {'prerelease': False, 'body': notes})
+
     def test_omarchy_split_archive_retag_preserves_hashes(self):
         old = 'WSX-Omarchy-4.6.0-47494029732'
         new = 'WSX-Omarchy-4.6.0'
