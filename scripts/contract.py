@@ -15,7 +15,7 @@ SEMVER = rf'{NUMBER}\.{NUMBER}\.{NUMBER}'
 IMAGE_SUFFIX = rf'(?:\.{NUMBER})?(?:-r?([1-9][0-9]*))?\Z'
 IMAGE = re.compile(rf'{NUMBER}\.{NUMBER}{IMAGE_SUFFIX}')
 UBUNTU_IMAGE = re.compile(rf'([1-9][0-9])\.(04|10){IMAGE_SUFFIX}')
-CACHYOS_ISO_IMAGE = re.compile(r'([1-9][0-9])([0-9]{2})([0-9]{2})-([1-9][0-9]*)\Z')
+CACHYOS_ISO_IMAGE = re.compile(r'([1-9][0-9])([0-9]{2})([0-9]{2})(?:-([1-9][0-9]*))?\Z')
 HEX = re.compile(r'[0-9a-f]{64}\Z')
 
 
@@ -25,7 +25,7 @@ def cachyos_iso(distro, version):
 
 def image_order(value, distro=None):
     if cachyos_iso(distro, value):
-        year, month, day, run = map(int, CACHYOS_ISO_IMAGE.fullmatch(value).groups())
+        year, month, day, run = (int(part or 0) for part in CACHYOS_ISO_IMAGE.fullmatch(value).groups())
         day_of_release = date(year + 2000, month, day)
         return day_of_release.year, day_of_release.month, day_of_release.day, run
     pattern = UBUNTU_IMAGE if distro == 'WSX-ubuntu' else IMAGE

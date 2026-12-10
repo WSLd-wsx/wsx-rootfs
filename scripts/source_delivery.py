@@ -341,11 +341,14 @@ def check_public_source_delivery(directory, sources):
         inputs = sources['build_inputs']
         versions = sources['rootfs_packages']
         desktop = manifest['desktop_compatibility']
-        if cachyos_iso(distro, manifest['image_version']) and (
-                inputs['inputs'].get('upstream_image_sha256') != manifest['upstream_image_sha256']
-                or inputs['inputs'].get('install_source') != 'arch/x86_64/airootfs.sfs'
-                or inputs['inputs'].get('run_id') != manifest['image_version'].split('-', 1)[1]):
-            raise ValueError('CachyOS system graphics sources differ from the official ISO build inputs')
+        if cachyos_iso(distro, manifest['image_version']):
+            _, _, tag_run = manifest['image_version'].partition('-')
+            build_run = inputs['inputs'].get('run_id')
+            if (inputs['inputs'].get('upstream_image_sha256') != manifest['upstream_image_sha256']
+                    or inputs['inputs'].get('install_source') != 'arch/x86_64/airootfs.sfs'
+                    or not isinstance(build_run, str) or not re.fullmatch(r'[1-9][0-9]*', build_run)
+                    or (tag_run and build_run != tag_run)):
+                raise ValueError('CachyOS system graphics sources differ from the official ISO build inputs')
         if (sources['source_links'] != arch_source_links(distro, manifest['build_commit'], manifest.get('upstream_commit'))
                 or inputs['build_commit'] != manifest['build_commit']
                 or inputs['build_identity'] != manifest['build_identity']

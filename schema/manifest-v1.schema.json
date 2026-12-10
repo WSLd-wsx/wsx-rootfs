@@ -32,7 +32,7 @@
     "else": {
       "if": {"properties": {
         "distribution_id": {"const": "WSX-cachyos-plasma"},
-        "image_version": {"pattern": "^[1-9][0-9]{5}-[1-9][0-9]*$"}
+        "image_version": {"pattern": "^[1-9][0-9]{5}(-[1-9][0-9]*)?$"}
       }},
       "then": {"required": ["upstream_image_sha256"]},
       "else": {

@@ -159,6 +159,10 @@ source delivery and the exact recipe's license inventory and provenance. The
 publish job rechecks the
 release ID, tag commit, and asset snapshot immediately before it changes
 the existing prerelease to stable, and reads back its status. It uses this
-repository's workflow token and does not rebuild or replace any assets.
+repository's release credentials. For run-suffixed candidates such as
+`WSX-CachyOS-261123-48504069794`, it removes the run suffix from the stable
+release tag and archive filenames, and regenerates the corresponding manifest,
+checksums and completion record. Archive bytes stay the same. An existing
+release for the same stable tag is archived under its original run suffix.
 
 Keep the candidate unchanged while promotion runs.

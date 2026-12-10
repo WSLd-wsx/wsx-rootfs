@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Exact prerelease tag. Run only after boot, account, GPU first frame, input and normal stop pass.'
+        description: 'Exact prerelease tag including its run suffix, if present. Run only after boot, account, GPU first frame, input and normal stop pass.'
         type: string
         required: true
 

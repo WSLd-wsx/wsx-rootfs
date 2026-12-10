@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -49,23 +50,35 @@ class PromotionTests(unittest.TestCase):
         self.assertEqual(archived['sha256'], current['sha256'])
         promotion.validate_completion(archived, json.loads(files['completion.json']))
 
-    def test_cachyos_iso_promotes_in_place_with_audit_link(self):
+    def test_cachyos_iso_stable_retag_and_archive_preserve_payload(self):
+        from test_contract import manifest
         run = '48504069794'
-        tag = f'WSX-CachyOS-261123-{run}'
+        stable = 'WSX-CachyOS-261123'
+        tag = f'{stable}-{run}'
+        current = manifest('2026.11.1-r1', 'WSX-cachyos-plasma')
+        current.update(image_version=f'261123-{run}', upstream_release='261123',
+                       upstream_image_sha256='f' * 64, asset_name=f'{tag}-x86_64.rootfs.tar.zst',
+                       cpu_requirements={'architecture_level': 'x86-64-v3'})
+        del current['upstream_commit']
+        records = {name: {'size': 1, 'sha256': 'e' * 64} for name in promotion.asset_names(current)}
+        records.update(promotion.archive_assets(current))
+        marker = {'schema_version': 1, 'build_identity': current['build_identity'], 'assets': records}
+        self.assertEqual(promotion.stable_tag(tag), stable)
+        self.assertEqual(promotion.stable_tag(stable), stable)
         notes = promotion.stable_release_notes({
             'tag': tag, 'graphics_stack': 'arch-system', 'source_commit': 'c' * 40,
             'verified_asset_hashes': {'archive_sha256': 'b' * 64},
         })
-        self.assertIn(f'.\\wsx.exe --install {tag}\n', notes)
+        self.assertIn(f'.\\wsx.exe --install {stable}\n', notes)
         self.assertIn(f'https://github.com/{promotion.REPO}/actions/runs/{run}', notes)
-        published = {'tag_name': tag, 'draft': False, 'prerelease': False, 'body': notes}
-        with patch.object(promotion, 'release_snapshot', return_value=({'release_id': 7}, 'a' * 64)), \
-             patch.object(promotion, 'promote_run') as retag, \
-             patch.object(promotion, 'api', return_value=published), \
-             patch.object(promotion.subprocess, 'run') as call:
-            promotion.promote(tag, 'a' * 64, notes)
-        retag.assert_not_called()
-        self.assertEqual(json.loads(call.call_args.kwargs['input']), {'prerelease': False, 'body': notes})
+        updated, files = promotion.retag_payload(current, marker, stable)
+        self.assertEqual(updated['image_version'], '261123')
+        self.assertEqual(updated['asset_name'], f'{stable}-x86_64.rootfs.tar.zst')
+        self.assertEqual(updated['sha256'], current['sha256'])
+        completion = json.loads(files['completion.json'])
+        promotion.validate_completion(updated, completion)
+        archived, _ = promotion.retag_payload(updated, completion, tag)
+        self.assertEqual(archived, current)
 
     def test_omarchy_split_archive_retag_preserves_hashes(self):
         old = 'WSX-Omarchy-4.6.0-47494029732'
@@ -104,6 +117,36 @@ class PromotionTests(unittest.TestCase):
         self.assertEqual([call.args[3] for call in releases.call_args_list],
                          ['WSX-Omarchy-4.6.0-111', 'WSX-Omarchy-4.6.0'])
         self.assertEqual([call.kwargs['prerelease'] for call in releases.call_args_list], [True, False])
+
+    def test_cachyos_iso_source_audit_preserves_build_run_on_stable_tag(self):
+        from contract import ARCH_GRAPHICS_PACKAGES, identity
+        from source_delivery import arch_source_links
+        distro = 'WSX-cachyos-plasma'
+        run = '48504069794'
+        commit = 'a' * 40
+        iso_digest = 'b' * 64
+        desktop = {'guest_bootstrap_major': 2}
+        versions = dict.fromkeys(ARCH_GRAPHICS_PACKAGES[distro], '1')
+        inputs = dict(distribution_id=distro, graphics_stack='arch-system',
+                      upstream_image_sha256=iso_digest,
+                      install_source='arch/x86_64/airootfs.sfs', run_id=run)
+        build = dict(build_commit=commit, build_identity=identity(inputs), inputs=inputs)
+        sources = dict(build_inputs=build, rootfs_packages=versions, desktop_compatibility=desktop,
+                       source_links=arch_source_links(distro, commit, None))
+        image = dict(distribution_id=distro, image_version='261123', build_commit=commit,
+                     build_identity=build['build_identity'], upstream_image_sha256=iso_digest,
+                     graphics_stack='arch-system', desktop_compatibility=desktop,
+                     graphics_components=[dict(name=name, version=version, inputs_sha256=identity(versions))
+                                          for name, version in versions.items()])
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            manifest_path = directory / 'manifest.json'
+            for version in ('261123', f'261123-{run}'):
+                manifest_path.write_text(json.dumps(image | {'image_version': version}))
+                promotion.check_public_source_delivery(directory, sources)
+            manifest_path.write_text(json.dumps(image | {'image_version': '261123-123'}))
+            with self.assertRaisesRegex(ValueError, 'official ISO build inputs'):
+                promotion.check_public_source_delivery(directory, sources)
 
     def test_tag_only_review_derives_hashes_and_requires_explicit_attestation(self):
         manifest_bytes = b'{"candidate": true}'

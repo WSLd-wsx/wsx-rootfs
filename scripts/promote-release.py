@@ -13,7 +13,7 @@ import re
 import subprocess
 import tempfile
 from uuid import uuid4
-from contract import cachyos_iso, release_tag, system_graphics, parse_install, validate
+from contract import release_tag, system_graphics, parse_install, validate
 from payload_contract import archive_assets, asset_names, source_asset_names, validate_completion, verify_archive
 from source_delivery import required_assets, check_public_source_delivery
 
@@ -24,9 +24,7 @@ RENAMED_METADATA = ('manifest.json', 'SHA256SUMS', 'completion.json')
 
 
 def stable_tag(tag):
-    distro, version = parse_install(tag)
-    if version and cachyos_iso(distro, version):
-        return tag
+    _, version = parse_install(tag)
     _, _, suffix = (version or '').partition('-')
     return tag.rsplit('-', 1)[0] if RUN_ID.fullmatch(suffix) else tag
 
@@ -179,8 +177,7 @@ def stable_release_notes(report):
         '',
         f'[WSX source and build recipe](https://github.com/{REPO}/tree/{report["source_commit"]})',
     ])
-    distro, version = parse_install(tag)
-    if target != tag or (version and cachyos_iso(distro, version)):
+    if target != tag:
         notes.append(f'[Build and offline audit](https://github.com/{REPO}/actions/runs/{tag.rsplit("-", 1)[1]})')
     return '\n'.join(notes) + '\n'
 
