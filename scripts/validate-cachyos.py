@@ -47,7 +47,7 @@ if keyring.is_symlink() or not keyring.is_dir() or any(keyring.iterdir()) or key
     raise ValueError('Build-time pacman keyring was not cleared')
 packages = dict(line.split(' ', 1) for line in (a.output/'rootfs-packages.txt').read_text().splitlines())
 required_packages = ('cachyos-keyring', 'cachyos-mirrorlist', 'cachyos-settings', 'cachyos-kde-settings',
-             'plasma-desktop', 'plasma-workspace', 'dolphin', 'konsole', 'polkit', 'sudo')
+             'plasma-desktop', 'plasma-workspace', 'dolphin', 'konsole', 'polkit', 'sudo', 'seatd')
 if not a.official_iso:
     required_packages += ('shelly',)
 for name in required_packages:
@@ -59,7 +59,7 @@ if not a.system_graphics:
         if packages.get(name) != version:
             raise ValueError('Private KWin dependency version mismatch: '+name+' '+packages.get(name, '<missing>'))
 required = ['etc/wsl.conf', 'etc/sudoers.d/10-wsx-wheel',
-            'usr/bin/startplasma-wayland', 'usr/bin/Xwayland', 'usr/bin/runuser',
+            'usr/bin/startplasma-wayland', 'usr/bin/Xwayland', 'usr/bin/runuser', 'usr/bin/seatd',
             'usr/bin/localedef', 'usr/bin/pkexec', 'usr/bin/pacman-key',
             'usr/share/pacman/keyrings/archlinux.gpg', 'usr/share/pacman/keyrings/cachyos.gpg',
             'usr/lib/wsx/initialize-user.sh', 'usr/lib/wsx/runtime/wsx-input-guest']
