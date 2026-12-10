@@ -47,9 +47,8 @@ if keyring.is_symlink() or not keyring.is_dir() or any(keyring.iterdir()) or key
     raise ValueError('Build-time pacman keyring was not cleared')
 packages = dict(line.split(' ', 1) for line in (a.output/'rootfs-packages.txt').read_text().splitlines())
 required_packages = ('cachyos-keyring', 'cachyos-mirrorlist', 'cachyos-settings', 'cachyos-kde-settings',
-             'plasma-desktop', 'plasma-workspace', 'dolphin', 'konsole', 'polkit', 'sudo', 'seatd')
-if not a.official_iso:
-    required_packages += ('shelly',)
+             'plasma-desktop', 'plasma-workspace', 'dolphin', 'konsole', 'polkit', 'sudo', 'seatd',
+             'shelly', 'cachyos-packageinstaller', 'ark', 'unzip', 'unrar', 'plasma-systemmonitor')
 for name in required_packages:
     if name not in packages:
         raise ValueError('Missing required CachyOS package: '+name)

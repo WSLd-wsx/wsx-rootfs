@@ -19,11 +19,13 @@ rm -f "$root/etc/fstab" "$root/etc/crypttab" "$root/etc/sudoers.d/g_wheel" \
 # The ISO uses a permissive CachyOS repository policy for installation media.
 # An installed Guest uses the normal package signature policy and its own keyring.
 sed -i '/^[[:space:]]*SigLevel[[:space:]]*=[[:space:]]*Optional TrustAll[[:space:]]*$/d' "$root/etc/pacman.conf"
-# The Plasma Guest adapter starts its own seatd, which the live ISO may omit.
-if ! test -x "$root/usr/bin/seatd"; then
+# Fill in the desktop tools omitted by the live ISO and the WSX seat daemon.
+desktop_packages=(seatd shelly cachyos-packageinstaller ark unzip unrar plasma-systemmonitor)
+if ! test -x "$root/usr/bin/seatd" ||
+    ! arch-chroot "$root" pacman -Q "${desktop_packages[@]}" >/dev/null 2>&1; then
     arch-chroot "$root" pacman-key --init
     arch-chroot "$root" pacman-key --populate archlinux cachyos
-    retry_package_operation arch-chroot "$root" pacman -Sy --noconfirm --needed seatd
+    retry_package_operation arch-chroot "$root" pacman -Sy --noconfirm --needed "${desktop_packages[@]}"
 fi
 rm -rf "$root/etc/systemd/system/getty@tty1.service.d"
 if arch-chroot "$root" getent passwd liveuser >/dev/null; then

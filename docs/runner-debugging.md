@@ -1,3 +1,3 @@
 # Hosted builds
 
-See [local builds](local-build.md) for development and validation.
+See [hosted rootfs builds](local-build.md) for build workflow selection.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
+  "head": "1964a52141f2306e4acfc0491b4434cb327297c3",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -382,7 +382,7 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "19f51721adcbf1bf21435909c2e6563012d196f221534a097b72c160d2788e0a",
+      "sha256": "26724aa92348fa01ec6e7d721238ef4ffc3ac560ccba15240848262eac05e7aa",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -1326,7 +1326,7 @@
     },
     {
       "path": "distros/cachyos-plasma/build-iso.sh",
-      "sha256": "f409416366cbbbfeea9390998bb80852533bab7405afdf14279b4afc839095fb",
+      "sha256": "b4dbef3034fe4a361bb7dc890c8ec0decfd9788e6937d458a0205cfb32e1ec78",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1335,6 +1335,7 @@
       "source_index": [],
       "first_local_commit": "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
       "local_change_commits": [
+        "1964a52141f2306e4acfc0491b4434cb327297c3",
         "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49"
       ],
@@ -1378,6 +1379,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "fe2db2d60877df6d6e3886771e55aad2d729ac1a",
         "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
@@ -6424,7 +6426,7 @@
     },
     {
       "path": "docs/local-build.md",
-      "sha256": "ce27cfde073f188934c0bee44674b3fd90b8374b646a4fdefbb3a170ec659cfe",
+      "sha256": "fb6571f79deb43ac92412705dab435a5b2307ffa9969294a410e55531d6c57b2",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -6441,13 +6443,7 @@
         "4b4ad8c8b111a56ff139f6b8f6e1f544f2b2e84c",
         "248ceb6fa69c8593444c3261b38b3a809a54480f"
       ],
-      "observations": [
-        {
-          "line": 58,
-          "kind": "mention",
-          "text": "source/license checks before any publication. Building does not establish WSL,"
-        }
-      ]
+      "observations": []
     },
     {
       "path": "docs/omarchy-wsl-reference.json",
@@ -6602,7 +6598,7 @@
     },
     {
       "path": "docs/runner-debugging.md",
-      "sha256": "71eaea30ecca9eb18ca892adeb071413aaf3dd973d0da735a285a8d457e659eb",
+      "sha256": "487804f27f77014d8c8a1dfe7b11d02b3ed6b36b909bce8271787ee437e23ea7",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -12860,7 +12856,7 @@
     },
     {
       "path": "scripts/validate-cachyos.py",
-      "sha256": "6390f9a199253aae3d6d87e00a3d5d8912d7be0935f37c8a7a7ea3165eff5dc5",
+      "sha256": "ba5e1f940ecea758f1c4d3bb99feefa288c75ac2ad599328f1535347855e5e69",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12869,6 +12865,8 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "1964a52141f2306e4acfc0491b4434cb327297c3",
+        "fe2db2d60877df6d6e3886771e55aad2d729ac1a",
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
         "401480087d384fb9c23b68158b53a6675dcbf402",
