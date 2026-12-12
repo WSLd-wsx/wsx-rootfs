@@ -15,6 +15,10 @@ on:
         description: Stable Omarchy version; empty selects latest
         type: string
         default: ''
+      test_only:
+        description: Upload an Actions artifact and skip all GitHub Release changes
+        type: boolean
+        default: false
       pre_release:
         description: Publish a pre-release (leave unchecked to keep a draft)
         type: boolean
@@ -168,7 +172,7 @@ jobs:
             "$(jq -r .upstream.iso_url out/build.json)" \
             "$(jq -r .compressed_size out/payload/manifest.json)" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload verified payload
-        if: ${{ github.ref != 'refs/heads/main' }}
+        if: ${{ inputs.test_only || github.ref != 'refs/heads/main' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: omarchy-system-graphics-amd64
@@ -176,7 +180,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
       - name: Publish verified candidate
-        if: ${{ github.ref == 'refs/heads/main' }}
+        if: ${{ !inputs.test_only && github.ref == 'refs/heads/main' }}
         env:
           GH_TOKEN: ${{ github.token }}
           PRE_RELEASE: ${{ inputs.pre_release }}

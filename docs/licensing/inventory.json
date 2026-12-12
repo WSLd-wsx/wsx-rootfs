@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "38e0fbe3fd21da9bbed3b6c647c2dc08082b207d",
+  "head": "d61058b8850b1c29d470db64678efae08c4680d0",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -137,7 +137,7 @@
     },
     {
       "path": ".github/workflows/omarchy.yml",
-      "sha256": "dc47b7a84d0e00feff9922e9b63853842c19499df9f5b5a3cda922ec1c07f5fa",
+      "sha256": "fef93380dbc8b189f972284b2bf2ff7a3e5e7555d76943cd2ce24ba22d42a565",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -146,6 +146,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "d61058b8850b1c29d470db64678efae08c4680d0",
         "38e0fbe3fd21da9bbed3b6c647c2dc08082b207d",
         "ad33c43a1c6b4c107c245ea99cc8c6c2091eb0f7",
         "9ec57d59d1840cf571d22864c2ace74275f413bd",
@@ -177,12 +178,12 @@
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         },
         {
-          "line": 52,
+          "line": 56,
           "kind": "mention",
           "text": "          python3 scripts/audit-licenses.py --check"
         },
         {
-          "line": 53,
+          "line": 57,
           "kind": "mention",
           "text": "          python3 scripts/audit-license-modules.py"
         }
@@ -551,6 +552,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "d61058b8850b1c29d470db64678efae08c4680d0",
         "38e0fbe3fd21da9bbed3b6c647c2dc08082b207d",
         "ad33c43a1c6b4c107c245ea99cc8c6c2091eb0f7",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
@@ -1679,6 +1681,7 @@
       "source_index": [],
       "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
       "local_change_commits": [
+        "d61058b8850b1c29d470db64678efae08c4680d0",
         "cd504c721828b3b2067b0e68f00c7666fc37d25a",
         "2103dd61a2f2642b7d96c0d6b503964ec113fa80",
         "0911c1c2ae5411e839d4ee5abaadbc7595ae2aaf",
@@ -1706,6 +1709,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "d61058b8850b1c29d470db64678efae08c4680d0",
         "2103dd61a2f2642b7d96c0d6b503964ec113fa80",
         "1412efb33ce6b83b0fa46abd93d675f1644d5638",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
@@ -1749,6 +1753,7 @@
       "source_index": [],
       "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
       "local_change_commits": [
+        "d61058b8850b1c29d470db64678efae08c4680d0",
         "d3773bc0cfdfb529e1454a93bd92a109eff77c40",
         "0b7400c99af5779c05a49157aa12861018586f1a",
         "03311134e786fc7059c9b7158be5200cc4ee49cb",
@@ -10034,6 +10039,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "d61058b8850b1c29d470db64678efae08c4680d0",
         "03311134e786fc7059c9b7158be5200cc4ee49cb",
         "18e6a1f6613a5b6d9424ab3e231a053a8ace338b",
         "9063176f3ee386053e091d82209b6875df530549",
@@ -10056,6 +10062,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "d61058b8850b1c29d470db64678efae08c4680d0",
         "bc9f1220abc002aa56cef843962ec6abdf077f23",
         "18e6a1f6613a5b6d9424ab3e231a053a8ace338b",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
@@ -10987,6 +10994,7 @@
       "source_index": [],
       "first_local_commit": "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
       "local_change_commits": [
+        "d61058b8850b1c29d470db64678efae08c4680d0",
         "824f40a383988bdff6db0da4f6a7a7e0618ce856",
         "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
@@ -11525,6 +11533,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "d61058b8850b1c29d470db64678efae08c4680d0",
         "38e0fbe3fd21da9bbed3b6c647c2dc08082b207d",
         "ad33c43a1c6b4c107c245ea99cc8c6c2091eb0f7",
         "e2852ee2ceb66a25c4fd171958c61f44935e7381",
@@ -12138,6 +12147,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "d61058b8850b1c29d470db64678efae08c4680d0",
         "9ec57d59d1840cf571d22864c2ace74275f413bd",
         "af10552d7214d5936bfb9ae5f098df60d429ac70",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
@@ -12711,6 +12721,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "d61058b8850b1c29d470db64678efae08c4680d0",
         "b9b6d3b8601f54272e3c2d928e99457de3f5a32f",
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
         "b92ab31f265b1b4a25f5f2985fcf7eaa5ced3532",
@@ -12968,6 +12979,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "d61058b8850b1c29d470db64678efae08c4680d0",
         "e41420acf24d7254135b3fa7138ead6f9eb88152",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
@@ -14453,6 +14465,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "d61058b8850b1c29d470db64678efae08c4680d0",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
         "48ae0afd43037622d30e41f492904685fe110957",
