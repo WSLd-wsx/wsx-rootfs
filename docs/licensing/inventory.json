@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "b9b6d3b8601f54272e3c2d928e99457de3f5a32f",
+  "head": "e6f93d6d54479bc609e4ea482d3beba0bcca29a3",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -809,6 +809,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "e6f93d6d54479bc609e4ea482d3beba0bcca29a3",
         "401480087d384fb9c23b68158b53a6675dcbf402",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
@@ -6540,6 +6541,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "e6f93d6d54479bc609e4ea482d3beba0bcca29a3",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "401480087d384fb9c23b68158b53a6675dcbf402",
         "fa1f2a095808a5a330fde4ad69f30ee5c1600b1d",
@@ -10918,7 +10920,7 @@
     },
     {
       "path": "scripts/finalize-arch-system-graphics.py",
-      "sha256": "831245a290ba1fcf693b01437de182362016839fc094afca5525838472f98063",
+      "sha256": "583efc0c667db06f18acafa44b5da651d923078609ec631d0ef78f8ac1d75607",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -13158,7 +13160,7 @@
     },
     {
       "path": "tests/test_archive.py",
-      "sha256": "89f73d3de6658565040961ef44f34ada8bef67a9ba3157d66d29fcd23c70cc7d",
+      "sha256": "33959481a47eef358ac96097d79ef9eb9dc1be385a436a4c5f439c5e0ed06034",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -13929,6 +13931,7 @@
       "source_index": [],
       "first_local_commit": "b3ea477ce427d443144a435ce541de445f71f8fc",
       "local_change_commits": [
+        "e6f93d6d54479bc609e4ea482d3beba0bcca29a3",
         "d5544dbb72a6fa1b1fdce36674b4cb2bae436e93",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
@@ -16293,6 +16296,7 @@
       ],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "e6f93d6d54479bc609e4ea482d3beba0bcca29a3",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
@@ -16465,6 +16469,7 @@
       "source_index": [],
       "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
       "local_change_commits": [
+        "e6f93d6d54479bc609e4ea482d3beba0bcca29a3",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779"
       ],
       "observations": []
@@ -16480,6 +16485,7 @@
       "source_index": [],
       "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
       "local_change_commits": [
+        "e6f93d6d54479bc609e4ea482d3beba0bcca29a3",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779"
       ],
       "observations": []
@@ -16495,6 +16501,7 @@
       "source_index": [],
       "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
       "local_change_commits": [
+        "e6f93d6d54479bc609e4ea482d3beba0bcca29a3",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779"
       ],
       "observations": []

@@ -1,3 +1,4 @@
+import importlib
 import os
 from pathlib import Path
 import shutil
@@ -7,6 +8,13 @@ import tempfile
 import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from archive import check_hygiene, pack
+
+
+class ArchArchiveTests(unittest.TestCase):
+    def test_arch_codec_and_manifest_format(self):
+        settings = importlib.import_module('finalize-arch-system-graphics').archive_settings
+        self.assertEqual(settings(None), ('zstd', 'tar.zst'))
+        self.assertEqual(settings('a' * 64), ('xz', 'tar.xz'))
 
 
 class HygieneTests(unittest.TestCase):

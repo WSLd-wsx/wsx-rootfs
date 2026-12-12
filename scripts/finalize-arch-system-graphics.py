@@ -19,6 +19,10 @@ from source_delivery import arch_source_links, check_public_source_delivery
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def archive_settings(iso_digest):
+    return ('xz', 'tar.xz') if iso_digest else ('zstd', 'tar.zst')
+
+
 def finalize(work):
     build = json.loads((work/'build.json').read_text())
     inputs = build['inputs']
@@ -45,8 +49,8 @@ def finalize(work):
     payload = work/'payload'
     payload.mkdir()
     iso_digest = inputs.get('upstream_image_sha256')
-    codec = 'xz' if iso_digest else 'zstd'
-    name = build['tag'] + '-x86_64.rootfs.tar.' + codec
+    codec, archive_format = archive_settings(iso_digest)
+    name = build['tag'] + '-x86_64.rootfs.' + archive_format
     compression = pack(rootfs, payload/name, level=9 if iso_digest else 15, codec=codec,
                        policy={'mode': 'full', 'recipe_fingerprint': fingerprint(build)})
     size = compression['compressed_size']
@@ -54,7 +58,7 @@ def finalize(work):
     manifest = dict(
         schema_version=1, distribution_id=distro, image_version=version,
         upstream_release=version.split('-', 1)[0],
-        wsx_revision=inputs['wsx_revision'], architecture='x86_64', archive_format=f'tar.{codec}',
+        wsx_revision=inputs['wsx_revision'], architecture='x86_64', archive_format=archive_format,
         asset_name=name, sha256=sha(payload/name), compressed_size=size, unpacked_size=unpacked,
         installation_space_required=unpacked*3+size+1024**3,
         build_commit=build['build_commit'], build_identity=build['build_identity'], guest_interface_abi=1,
