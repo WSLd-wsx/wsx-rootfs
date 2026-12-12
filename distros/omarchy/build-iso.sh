@@ -27,9 +27,14 @@ if ! arch-chroot "$root" pacman -Q vulkan-virtio >/dev/null 2>&1; then
     fi
     package="$name-$version-x86_64.pkg.tar.zst"
     for asset in "$package" "$package.sig"; do
-      curl --fail --location --retry 3 \
-        --output "$root/var/tmp/wsx-iso/$asset" \
-        "https://archive.archlinux.org/packages/v/$name/${asset//:/%3A}"
+      printf 'Fetching %s\n' "$asset"
+      target="$root/var/tmp/wsx-iso/$asset"
+      fetch=(curl --fail --silent --show-error --location --connect-timeout 12 --max-time 180
+             --retry-all-errors --retry-delay 3 --output "$target")
+      # Current packages may have rotated off the mirror. Keep the exact ISO
+      # version on both paths and verify the detached signatures with pacman.
+      "${fetch[@]}" --retry 1 "https://geo.mirror.pkgbuild.com/extra/os/x86_64/${asset//:/%3A}" ||
+        "${fetch[@]}" --retry 6 "https://archive.archlinux.org/packages/v/$name/${asset//:/%3A}"
     done
     packages+=("/var/tmp/wsx-iso/$package")
   done
