@@ -18,6 +18,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--version')
     p.add_argument('--run-id', type=int)
+    p.add_argument('--official-iso', action='store_true')
     p.add_argument('--revision', type=int, default=0)
     p.add_argument('--system-graphics', action='store_true')
     p.add_argument('--repo', required=True)
@@ -28,6 +29,11 @@ def main():
     argv = ['python3', str(ROOT/'scripts/releases.py')]
     if args.version:
         argv += ['--version', args.version]
+    if args.official_iso:
+        if not args.system_graphics or not args.run_id or args.run_id < 1 or args.revision:
+            p.error('Official ISO builds require system graphics, a positive run ID and no revision')
+        argv.append('--official-iso')
+        args.revision = 1
     upstream = json.loads(subprocess.check_output(argv, text=True))
     if args.revision == 0:
         mapping = json.loads((ROOT/'distros/omarchy/revisions.json').read_text())
@@ -43,6 +49,9 @@ def main():
                   recipe_files=hashes)
     if args.system_graphics:
         inputs['graphics_stack'] = 'arch-system'
+    if args.official_iso:
+        inputs.update(run_id=str(args.run_id), upstream_iso_url=upstream['iso_url'],
+                      upstream_image_sha256=upstream['iso_sha256'])
     inputs = attach_operations(inputs)
     build_id = identity(inputs)
     if args.run_id is not None and (args.run_id < 1 or not args.system_graphics):

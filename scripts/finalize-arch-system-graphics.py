@@ -52,6 +52,7 @@ def finalize(work):
     codec, archive_format = archive_settings(iso_digest)
     name = build['tag'] + '-x86_64.rootfs.' + archive_format
     compression = pack(rootfs, payload/name, level=9 if iso_digest else 15, codec=codec,
+                       threads=4 if iso_digest and distro == 'WSX-omarchy' else 2,
                        policy={'mode': 'full', 'recipe_fingerprint': fingerprint(build)})
     size = compression['compressed_size']
     unpacked = compression['logical_size']

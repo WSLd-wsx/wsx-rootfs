@@ -341,6 +341,11 @@ def check_public_source_delivery(directory, sources):
         inputs = sources['build_inputs']
         versions = sources['rootfs_packages']
         desktop = manifest['desktop_compatibility']
+        if distro == 'WSX-omarchy' and 'upstream_image_sha256' in manifest:
+            recipe = inputs['inputs']
+            if (recipe.get('upstream_image_sha256') != manifest['upstream_image_sha256']
+                    or not recipe.get('upstream_iso_url', '').startswith('https://iso.omarchy.org/')):
+                raise ValueError('Omarchy sources differ from the official ISO build inputs')
         if cachyos_iso(distro, manifest['image_version']):
             _, _, tag_run = manifest['image_version'].partition('-')
             build_run = inputs['inputs'].get('run_id')
