@@ -169,7 +169,10 @@
       "vendor/wsx-guest-sources/network/omarchy-4.0.6/wifi.sh.patch",
       "vendor/wsx-guest-sources/network/wifi.sh.patch",
       "vendor/wsx-guest-sources/network/omarchy-4.5.0/Panel.qml.patch",
-      "vendor/wsx-guest-sources/network/omarchy-4.5.0/wifi.sh.patch"
+      "vendor/wsx-guest-sources/network/omarchy-4.5.0/wifi.sh.patch",
+      "vendor/wsx-guest-sources/network/omarchy-4.6.0/Panel.qml.patch",
+      "vendor/wsx-guest-sources/network/omarchy-4.6.0/manifest.json",
+      "vendor/wsx-guest-sources/network/omarchy-4.6.0/wifi.sh.patch"
     ],
     "scripts/license_inputs.py": [
       "components/license-boundaries.json",

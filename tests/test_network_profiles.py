@@ -15,6 +15,28 @@ spec.loader.exec_module(installer)
 
 
 class NetworkProfiles(unittest.TestCase):
+    def test_reviewed_network_sources(self):
+        profiles = list(installer.reviewed_profiles(Path(installer.__file__).parent))
+        panel = 'shell/plugins/panels/network/Panel.qml'
+        wifi = 'install/user/first-run/wifi.sh'
+        expected = {
+            # Upstream panel and first-run SHA-256 prefixes, grouped by identical inputs.
+            '0f34423d4879': '22a63b336590',  # 4.0.0
+            'b6fe8c8b7546': '4cc2621157be',  # 4.0.1
+            '84d81680cfd2': '4cc2621157be',  # 4.0.2 to 4.0.4
+            '1e551a8d1095': '4cc2621157be',  # 4.0.5 and 4.0.6
+            '8beba301a1d8': 'af88e353b3ff',  # 4.5.0
+            '1956d6c14a2c': '4c66d0751bfd',  # 4.6.0 and 4.6.1
+        }
+        for profile, files in profiles:
+            for name in (panel, wifi):
+                self.assertTrue((profile / (Path(name).name + '.patch')).is_file())
+                for key in ('before', 'after'):
+                    self.assertRegex(files[name][key], '^[0-9a-f]{64}$')
+        actual = {files[panel]['before'][:12]: files[wifi]['before'][:12]
+                  for _, files in profiles}
+        self.assertLessEqual(expected.items(), actual.items())
+
     def test_reuse_allows_only_exact_recorded_provenance_update(self):
         sys.path.insert(0, str(ROOT / 'scripts'))
         self.addCleanup(sys.path.remove, str(ROOT / 'scripts'))

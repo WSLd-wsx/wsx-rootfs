@@ -25,20 +25,40 @@ PROFILE_450 = {
 }
 
 
+# These panels use the 4.0.6 patch and the same first-run script.
+EARLY_40_PANELS = (
+    # 4.0.1
+    {
+        'before': 'b6fe8c8b75460074c8bf4942ed541e650f72102cdb4b6f772b6da9ace9bb15b9',
+        'after': '5a76fa57b79f742da9608adc23a2eff75df502e0f6aadf6eb7452e461c2504a9',
+    },
+    # 4.0.2 through 4.0.4
+    {
+        'before': '84d81680cfd2e06b4f07d40129c7e40e6e173e9d4794471c003e14a8f1b1e693',
+        'after': '532c578dd3c676bee0eb8653f5d1dd95cc3ec096e4e87bb055095829d3ed6cbc',
+    },
+)
+
+
+def reviewed_profiles(here):
+    for profile in (here, here / 'omarchy-4.0.6', here / 'omarchy-4.6.0'):
+        manifest = profile / 'manifest.json'
+        if not manifest.is_file():
+            continue
+        files = json.loads(manifest.read_text())['files']
+        yield profile, files
+        if profile.name == 'omarchy-4.0.6':
+            for panel in EARLY_40_PANELS:
+                yield profile, {**files, 'shell/plugins/panels/network/Panel.qml': panel}
+    yield here / 'omarchy-4.5.0', PROFILE_450
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('omarchy', type=Path)
     args = parser.parse_args()
     here = Path(__file__).resolve().parent
-    profiles = [here, here / 'omarchy-4.0.6', here / 'omarchy-4.5.0']
-    for profile in profiles:
-        manifest = profile / 'manifest.json'
-        if profile.name == 'omarchy-4.5.0':
-            files = PROFILE_450
-        elif manifest.is_file():
-            files = json.loads(manifest.read_text())['files']
-        else:
-            continue
+    for profile, files in reviewed_profiles(here):
         if all((args.omarchy / relative).is_file() and
                sha(args.omarchy / relative) in (hashes['before'], hashes['after'])
                for relative, hashes in files.items()):

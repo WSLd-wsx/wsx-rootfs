@@ -5,10 +5,10 @@
   "files": [
     {
       "source_path": "network/install.py",
-      "sha256": "67c68172a5f82235b0c1f418d7b800e9573250588614d5cb597e6c8819b60bba",
+      "sha256": "82ce78847a4688823737536ac1c01d24474c8f1c62e70eca5242850d00da24e2",
       "vendored": true,
       "derived_from_sha256": "40ed88fff12ce0b278eb25400970fb714dd5079349157d6a787b4608326c9392",
-      "adaptation": "Add the reviewed Omarchy 4.5.0 exact-hash profile; prototype source retained unchanged."
+      "adaptation": "Add the reviewed Omarchy 4.0.1–4.0.4, 4.5.0 and 4.6.0–4.6.1 exact-hash profiles; prototype source retained unchanged."
     },
     {
       "source_path": "network/README.md",

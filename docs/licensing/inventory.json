@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "88b83b20cb8bfdf61f82beef1777daee586c803a",
+  "head": "b9b6d3b8601f54272e3c2d928e99457de3f5a32f",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -197,6 +197,7 @@
       "source_index": [],
       "first_local_commit": "4f26829299d5b63ded5762ced671cef91d81584a",
       "local_change_commits": [
+        "b9b6d3b8601f54272e3c2d928e99457de3f5a32f",
         "73be60048df3991b8186b398c08013654d42ad8c",
         "28147f55a400d7f69997303c9a6f735d0a643ff9",
         "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
@@ -799,7 +800,7 @@
     },
     {
       "path": "components/license-boundaries.json",
-      "sha256": "4666799c2b2cb3bbb9f8a1be2a05fdcd87d67b639cb67c0114606bae6aedbc37",
+      "sha256": "90e1d106f6dc3ddcadf3232df65c2948f9bb6aec47669568de201c4c07ac7077",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -837,292 +838,292 @@
           "text": "      \"scripts/write-image-license-map.py\","
         },
         {
-          "line": 174,
+          "line": 177,
           "kind": "mention",
           "text": "    \"scripts/license_inputs.py\": ["
         },
         {
-          "line": 175,
-          "kind": "mention",
-          "text": "      \"components/license-boundaries.json\","
-        },
-        {
-          "line": 176,
-          "kind": "mention",
-          "text": "      \"docs/licensing/license-text-sources.json\","
-        },
-        {
-          "line": 177,
-          "kind": "mention",
-          "text": "      \"docs/licensing/licenses/Apache-2.0.txt\","
-        },
-        {
           "line": 178,
           "kind": "mention",
-          "text": "      \"docs/licensing/licenses/CC0-1.0.txt\","
+          "text": "      \"components/license-boundaries.json\","
         },
         {
           "line": 179,
           "kind": "mention",
-          "text": "      \"docs/licensing/licenses/GPL-2.0.txt\","
+          "text": "      \"docs/licensing/license-text-sources.json\","
         },
         {
           "line": 180,
           "kind": "mention",
-          "text": "      \"docs/licensing/licenses/MIT.txt\","
+          "text": "      \"docs/licensing/licenses/Apache-2.0.txt\","
         },
         {
           "line": 181,
           "kind": "mention",
-          "text": "      \"docs/licensing/licenses/PolyForm-Noncommercial-1.0.0.txt\","
+          "text": "      \"docs/licensing/licenses/CC0-1.0.txt\","
         },
         {
           "line": 182,
           "kind": "mention",
-          "text": "      \"docs/licensing/licenses/upstream/aquamarine-LICENSE\","
+          "text": "      \"docs/licensing/licenses/GPL-2.0.txt\","
         },
         {
           "line": 183,
           "kind": "mention",
-          "text": "      \"docs/licensing/licenses/upstream/glaze-LICENSE\","
+          "text": "      \"docs/licensing/licenses/MIT.txt\","
         },
         {
           "line": 184,
           "kind": "mention",
-          "text": "      \"docs/licensing/licenses/upstream/hyprland-LICENSE\","
+          "text": "      \"docs/licensing/licenses/PolyForm-Noncommercial-1.0.0.txt\","
         },
         {
           "line": 185,
           "kind": "mention",
-          "text": "      \"docs/licensing/licenses/upstream/udis86-LICENSE\","
-        },
-        {
-          "line": 188,
-          "kind": "mention",
-          "text": "      \"LICENSE\","
-        },
-        {
-          "line": 189,
-          "kind": "mention",
-          "text": "      \"LICENSE-MAP.md\","
-        },
-        {
-          "line": 190,
-          "kind": "mention",
-          "text": "      \"docs/licensing/OUTPUT-LICENSES.md\","
-        },
-        {
-          "line": 192,
-          "kind": "mention",
-          "text": "      \"docs/licensing/licenses/WSX-MIT.txt\""
-        },
-        {
-          "line": 194,
-          "kind": "mention",
-          "text": "    \"scripts/product_licenses.py\": ["
-        },
-        {
-          "line": 195,
-          "kind": "mention",
-          "text": "      \"components/license-boundaries.json\","
-        },
-        {
-          "line": 196,
-          "kind": "mention",
-          "text": "      \"docs/licensing/license-text-sources.json\","
-        },
-        {
-          "line": 197,
-          "kind": "mention",
-          "text": "      \"docs/licensing/licenses/Apache-2.0.txt\","
-        },
-        {
-          "line": 198,
-          "kind": "mention",
-          "text": "      \"docs/licensing/licenses/CC0-1.0.txt\","
-        },
-        {
-          "line": 199,
-          "kind": "mention",
-          "text": "      \"docs/licensing/licenses/GPL-2.0.txt\","
-        },
-        {
-          "line": 200,
-          "kind": "mention",
-          "text": "      \"docs/licensing/licenses/MIT.txt\","
-        },
-        {
-          "line": 201,
-          "kind": "mention",
-          "text": "      \"docs/licensing/licenses/PolyForm-Noncommercial-1.0.0.txt\","
-        },
-        {
-          "line": 202,
-          "kind": "mention",
           "text": "      \"docs/licensing/licenses/upstream/aquamarine-LICENSE\","
         },
         {
-          "line": 203,
+          "line": 186,
           "kind": "mention",
           "text": "      \"docs/licensing/licenses/upstream/glaze-LICENSE\","
         },
         {
-          "line": 204,
+          "line": 187,
           "kind": "mention",
           "text": "      \"docs/licensing/licenses/upstream/hyprland-LICENSE\","
         },
         {
-          "line": 205,
+          "line": 188,
           "kind": "mention",
           "text": "      \"docs/licensing/licenses/upstream/udis86-LICENSE\","
         },
         {
-          "line": 208,
+          "line": 191,
           "kind": "mention",
           "text": "      \"LICENSE\","
         },
         {
-          "line": 209,
+          "line": 192,
           "kind": "mention",
           "text": "      \"LICENSE-MAP.md\","
         },
         {
-          "line": 210,
+          "line": 193,
           "kind": "mention",
           "text": "      \"docs/licensing/OUTPUT-LICENSES.md\","
         },
         {
-          "line": 212,
+          "line": 195,
           "kind": "mention",
           "text": "      \"docs/licensing/licenses/WSX-MIT.txt\""
         },
         {
-          "line": 229,
+          "line": 197,
+          "kind": "mention",
+          "text": "    \"scripts/product_licenses.py\": ["
+        },
+        {
+          "line": 198,
+          "kind": "mention",
+          "text": "      \"components/license-boundaries.json\","
+        },
+        {
+          "line": 199,
+          "kind": "mention",
+          "text": "      \"docs/licensing/license-text-sources.json\","
+        },
+        {
+          "line": 200,
+          "kind": "mention",
+          "text": "      \"docs/licensing/licenses/Apache-2.0.txt\","
+        },
+        {
+          "line": 201,
+          "kind": "mention",
+          "text": "      \"docs/licensing/licenses/CC0-1.0.txt\","
+        },
+        {
+          "line": 202,
+          "kind": "mention",
+          "text": "      \"docs/licensing/licenses/GPL-2.0.txt\","
+        },
+        {
+          "line": 203,
+          "kind": "mention",
+          "text": "      \"docs/licensing/licenses/MIT.txt\","
+        },
+        {
+          "line": 204,
+          "kind": "mention",
+          "text": "      \"docs/licensing/licenses/PolyForm-Noncommercial-1.0.0.txt\","
+        },
+        {
+          "line": 205,
+          "kind": "mention",
+          "text": "      \"docs/licensing/licenses/upstream/aquamarine-LICENSE\","
+        },
+        {
+          "line": 206,
+          "kind": "mention",
+          "text": "      \"docs/licensing/licenses/upstream/glaze-LICENSE\","
+        },
+        {
+          "line": 207,
+          "kind": "mention",
+          "text": "      \"docs/licensing/licenses/upstream/hyprland-LICENSE\","
+        },
+        {
+          "line": 208,
+          "kind": "mention",
+          "text": "      \"docs/licensing/licenses/upstream/udis86-LICENSE\","
+        },
+        {
+          "line": 211,
+          "kind": "mention",
+          "text": "      \"LICENSE\","
+        },
+        {
+          "line": 212,
+          "kind": "mention",
+          "text": "      \"LICENSE-MAP.md\","
+        },
+        {
+          "line": 213,
+          "kind": "mention",
+          "text": "      \"docs/licensing/OUTPUT-LICENSES.md\","
+        },
+        {
+          "line": 215,
+          "kind": "mention",
+          "text": "      \"docs/licensing/licenses/WSX-MIT.txt\""
+        },
+        {
+          "line": 232,
           "kind": "mention",
           "text": "      \"scripts/audit-licenses.py\","
         },
         {
-          "line": 230,
+          "line": 233,
           "kind": "mention",
           "text": "      \"scripts/audit-license-modules.py\","
         },
         {
-          "line": 286,
+          "line": 289,
           "kind": "mention",
           "text": "      \"license_treatment\": \"Exact Mesa and dependency terms plus retained MIT adapters\","
         },
         {
-          "line": 288,
+          "line": 291,
           "kind": "mention",
           "text": "      \"license_grant\": false"
         },
         {
-          "line": 305,
+          "line": 308,
           "kind": "mention",
           "text": "      \"license_treatment\": \"Exact Venus/Mesa and dependency terms plus retained MIT adapters\","
         },
         {
-          "line": 307,
+          "line": 310,
           "kind": "mention",
           "text": "      \"license_grant\": false"
         },
         {
-          "line": 326,
+          "line": 329,
           "kind": "mention",
           "text": "      \"license_treatment\": \"Upstream BSD/MIT and exact dependency terms; not the KWin GPL license\","
         },
         {
-          "line": 328,
+          "line": 331,
           "kind": "mention",
           "text": "      \"license_grant\": false"
         },
         {
-          "line": 347,
+          "line": 350,
           "kind": "mention",
           "text": "      \"license_treatment\": \"GPL-covered combined output; retain original per-file MIT/GPL declarations\","
         },
         {
-          "line": 349,
+          "line": 352,
           "kind": "mention",
           "text": "      \"license_grant\": false"
         },
         {
-          "line": 365,
+          "line": 368,
           "kind": "mention",
           "text": "      \"license_treatment\": \"MIT source and Apache-2.0 header; preserve both notices\","
         },
         {
-          "line": 367,
+          "line": 370,
           "kind": "mention",
           "text": "      \"license_grant\": false"
         },
         {
-          "line": 381,
+          "line": 384,
           "kind": "mention",
           "text": "      \"license_treatment\": \"Apache-2.0 for approved owner-original helpers/adaptations; earlier grants retained; upstream patch context retains its terms\","
         },
         {
-          "line": 383,
+          "line": 386,
           "kind": "mention",
           "text": "      \"license_grant\": true"
         },
         {
-          "line": 396,
+          "line": 399,
           "kind": "mention",
           "text": "      \"license_treatment\": \"Apache-2.0 for approved owner-original helpers/adaptations; earlier grants retained; upstream patch context retains its terms\","
         },
         {
-          "line": 398,
+          "line": 401,
           "kind": "mention",
           "text": "      \"license_grant\": true"
         },
         {
-          "line": 411,
+          "line": 414,
           "kind": "mention",
           "text": "      \"license_treatment\": \"Apache-2.0 for owner-original Guest expression; earlier grants retained and explicitly covered generated templates\","
         },
         {
-          "line": 413,
+          "line": 416,
           "kind": "mention",
           "text": "      \"license_grant\": true"
         },
         {
-          "line": 426,
+          "line": 429,
           "kind": "mention",
           "text": "      \"license_treatment\": \"Apache-2.0 for owner-original Guest expression; earlier grants retained and explicitly covered generated templates\","
         },
         {
-          "line": 428,
+          "line": 431,
           "kind": "mention",
           "text": "      \"license_grant\": true"
         },
         {
-          "line": 441,
+          "line": 444,
           "kind": "mention",
           "text": "      \"license_treatment\": \"Apache-2.0 for owner-original Guest expression; earlier grants retained and explicitly covered generated templates\","
         },
         {
-          "line": 443,
+          "line": 446,
           "kind": "mention",
           "text": "      \"license_grant\": true"
         },
         {
-          "line": 456,
+          "line": 459,
           "kind": "mention",
           "text": "      \"license_treatment\": \"Generated link to a system package helper; target package rights reviewed separately\","
         },
         {
-          "line": 458,
+          "line": 461,
           "kind": "mention",
           "text": "      \"license_grant\": false"
         },
         {
-          "line": 472,
+          "line": 475,
           "kind": "mention",
           "text": "      \"license_treatment\": \"Apache-2.0 owner-original reconstruction metadata; earlier grants retained\","
         },
         {
-          "line": 474,
+          "line": 477,
           "kind": "mention",
           "text": "      \"license_grant\": true"
         }
@@ -6530,7 +6531,7 @@
     },
     {
       "path": "docs/provenance.json",
-      "sha256": "4f45e411b09bd53140fcf32880493b3bf6916b9cbdb7e04c1ee585bb8ed043e3",
+      "sha256": "e902d2acab346f819ac3b8872f1e0410a4e74bb0f74939e9393461e6efcec750",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -6564,6 +6565,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "b9b6d3b8601f54272e3c2d928e99457de3f5a32f",
         "fa1f2a095808a5a330fde4ad69f30ee5c1600b1d",
         "d81e98de98113808a655ea49ea9f08abe6a6f424",
         "5227c66933e726003546cb65bef2515bbe353526",
@@ -10046,6 +10048,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "b9b6d3b8601f54272e3c2d928e99457de3f5a32f",
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
         "b92ab31f265b1b4a25f5f2985fcf7eaa5ced3532",
         "28147f55a400d7f69997303c9a6f735d0a643ff9",
@@ -10836,6 +10839,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "b9b6d3b8601f54272e3c2d928e99457de3f5a32f",
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
         "b92ab31f265b1b4a25f5f2985fcf7eaa5ced3532",
         "28147f55a400d7f69997303c9a6f735d0a643ff9",
@@ -11931,6 +11935,7 @@
       "source_index": [],
       "first_local_commit": "4f26829299d5b63ded5762ced671cef91d81584a",
       "local_change_commits": [
+        "b9b6d3b8601f54272e3c2d928e99457de3f5a32f",
         "88b83b20cb8bfdf61f82beef1777daee586c803a",
         "28147f55a400d7f69997303c9a6f735d0a643ff9",
         "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
@@ -12643,6 +12648,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "b9b6d3b8601f54272e3c2d928e99457de3f5a32f",
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
         "b92ab31f265b1b4a25f5f2985fcf7eaa5ced3532",
         "0855d258b4dc3ba4ed8211ebb38e2e13bf719fa6",
@@ -13914,7 +13920,7 @@
     },
     {
       "path": "tests/test_network_profiles.py",
-      "sha256": "eafa3feec920be2bf27f7b7a463913abdfe4d4a387ae159b28c1bff8e8658e07",
+      "sha256": "6bded5d010b5628d2e188383b02421baf0c36a504ff916f2d95337a86dfd82f7",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -14234,6 +14240,7 @@
       "source_index": [],
       "first_local_commit": "4f26829299d5b63ded5762ced671cef91d81584a",
       "local_change_commits": [
+        "b9b6d3b8601f54272e3c2d928e99457de3f5a32f",
         "88b83b20cb8bfdf61f82beef1777daee586c803a",
         "b92ab31f265b1b4a25f5f2985fcf7eaa5ced3532",
         "28147f55a400d7f69997303c9a6f735d0a643ff9",
@@ -16269,7 +16276,7 @@
     },
     {
       "path": "vendor/wsx-guest-sources/network/install.py",
-      "sha256": "67c68172a5f82235b0c1f418d7b800e9573250588614d5cb597e6c8819b60bba",
+      "sha256": "82ce78847a4688823737536ac1c01d24474c8f1c62e70eca5242850d00da24e2",
       "group": "conditional-future-license",
       "rule": "approved-imported-helpers",
       "basis": "Owner attested independent WSX authorship and explicitly approved GPL-2.0-or-later for these imported original helpers.",
@@ -16280,7 +16287,7 @@
           "index": "docs/provenance.json",
           "source_path": "network/install.py",
           "reference_commit": "b39c1ca3345688ccd71b422aeb31162ab4322bb6",
-          "expected_sha256": "67c68172a5f82235b0c1f418d7b800e9573250588614d5cb597e6c8819b60bba",
+          "expected_sha256": "82ce78847a4688823737536ac1c01d24474c8f1c62e70eca5242850d00da24e2",
           "hash_matches": true
         }
       ],
@@ -16444,6 +16451,51 @@
         "48ae0afd43037622d30e41f492904685fe110957",
         "4b4ad8c8b111a56ff139f6b8f6e1f544f2b2e84c",
         "b3ea477ce427d443144a435ce541de445f71f8fc"
+      ],
+      "observations": []
+    },
+    {
+      "path": "vendor/wsx-guest-sources/network/omarchy-4.6.0/Panel.qml.patch",
+      "sha256": "ef4ffc3c842f0d9d44c323fc1b3ecaa2a34b471908476b96ba427c97b403e2e9",
+      "group": "retain-original",
+      "rule": "upstream-patches",
+      "basis": "Upstream modifications and context, including named upstream copyright.",
+      "limitation": "No blanket noncommercial grant over upstream context or covered combinations; exact upstream terms need original source.",
+      "next_step": "Reviewer: collect exact upstream license texts and distinguish additions from context.",
+      "source_index": [],
+      "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
+      "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779"
+      ],
+      "observations": []
+    },
+    {
+      "path": "vendor/wsx-guest-sources/network/omarchy-4.6.0/manifest.json",
+      "sha256": "62aef4c61eac7e3af7c767f5dfd7f8cfc1e4b49d57e7032768d3b3bef4d3a335",
+      "group": "insufficient-evidence",
+      "rule": "imported-helpers",
+      "basis": "Imported bytes mapped by local provenance.",
+      "limitation": "Hashes establish neither rights nor independent authorship.",
+      "next_step": "Owner: supply source-era license and contribution records; reviewer: examine derivation.",
+      "source_index": [],
+      "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
+      "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779"
+      ],
+      "observations": []
+    },
+    {
+      "path": "vendor/wsx-guest-sources/network/omarchy-4.6.0/wifi.sh.patch",
+      "sha256": "cb1683165b24bf461f1fde4715ec59532708a7f6dc1b46bfdd4c4f900498485b",
+      "group": "retain-original",
+      "rule": "upstream-patches",
+      "basis": "Upstream modifications and context, including named upstream copyright.",
+      "limitation": "No blanket noncommercial grant over upstream context or covered combinations; exact upstream terms need original source.",
+      "next_step": "Reviewer: collect exact upstream license texts and distinguish additions from context.",
+      "source_index": [],
+      "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
+      "local_change_commits": [
+        "0e38311b97b4b176855e30990b7cfa3ca9d8d779"
       ],
       "observations": []
     },
