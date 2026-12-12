@@ -28,6 +28,19 @@ def release(m=None, **changes):
 
 
 class ContractTests(unittest.TestCase):
+    def test_omarchy_package_candidate_and_stable_names(self):
+        from contract import ARCH_GRAPHICS_PACKAGES
+        m = manifest()
+        m.update(graphics_stack='arch-system', desktop_compatibility={'guest_bootstrap_major': 2},
+                 graphics_components=[dict(m['graphics_components'][0], name=name)
+                                      for name in ARCH_GRAPHICS_PACKAGES['WSX-omarchy']])
+        for version in ('4.0.6-48990050190', '4.0.6'):
+            m.update(image_version=version, asset_name=f'WSX-omarchy-{version}-x86_64.rootfs.tar.zst')
+            self.assertEqual(validate(m), m)
+        m.update(archive_format='tar.xz', asset_name='WSX-Omarchy-4.0.6-x86_64.rootfs.tar.xz')
+        with self.assertRaisesRegex(ValueError, 'upstream image digest'):
+            validate(m)
+
     def test_build_only_report_and_legacy_report(self):
         m = manifest()
         m['validation'] = {'build': 'passed', 'offline': 'passed'}

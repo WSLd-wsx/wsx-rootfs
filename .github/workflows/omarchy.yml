@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
       revision:
-        description: Optional WSX revision; empty selects the next available revision
+        description: Recipe revision only. The release tag uses the GitHub run ID.
         type: string
         default: ''
 permissions:
@@ -62,7 +62,7 @@ jobs:
           EXPECTED_UPSTREAM_COMMIT: ${{ steps.select.outputs.upstream_commit }}
         run: |
           set -euo pipefail
-          python3 scripts/prepare-build.py --system-graphics --version "$VERSION" --revision "$REVISION" --repo WSLd-wsx/wsx-rootfs --output out/build.json
+          python3 scripts/prepare-build.py --system-graphics --run-id "$GITHUB_RUN_ID" --version "$VERSION" --revision "$REVISION" --repo WSLd-wsx/wsx-rootfs --output out/build.json
           python3 - <<'PYTHON'
           import base64,json,os
           data=json.load(open('out/build.json'))

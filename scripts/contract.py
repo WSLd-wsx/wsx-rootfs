@@ -35,11 +35,16 @@ def image_order(value, distro=None):
     return tuple(int(part or 0) for part in match.groups())
 
 
+def omarchy_package_image(manifest):
+    return (manifest['distribution_id'] == 'WSX-omarchy' and arch_system_graphics(manifest)
+            and manifest.get('archive_format') == 'tar.zst' and 'upstream_image_sha256' not in manifest)
+
+
 def release_tag(manifest):
     distro, version = manifest['distribution_id'], manifest['image_version']
     if cachyos_iso(distro, version):
         return f'WSX-CachyOS-{version}'
-    if '-r' not in version:
+    if '-r' not in version and not omarchy_package_image(manifest):
         distro = {'WSX-ubuntu': 'WSX-Ubuntu', 'WSX-omarchy': 'WSX-Omarchy'}.get(distro, distro)
     return f'{distro}-{version}'
 
@@ -115,7 +120,7 @@ def validate(manifest):
         if not HEX.fullmatch(manifest[key]):
             raise ValueError('Invalid digest: ' + key)
     iso = cachyos_iso(distro, image)
-    if distro == 'WSX-ubuntu' or iso or (distro == 'WSX-omarchy' and '-r' not in image):
+    if distro == 'WSX-ubuntu' or iso or (distro == 'WSX-omarchy' and '-r' not in image and not omarchy_package_image(manifest)):
         if not HEX.fullmatch(manifest.get('upstream_image_sha256', '')):
             raise ValueError('Missing or invalid upstream image digest')
     for key in (('build_commit',) if distro == 'WSX-ubuntu' or iso else ('build_commit', 'upstream_commit')):

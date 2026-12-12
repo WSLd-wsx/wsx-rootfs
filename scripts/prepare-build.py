@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--version')
+    p.add_argument('--run-id', type=int)
     p.add_argument('--revision', type=int, default=0)
     p.add_argument('--system-graphics', action='store_true')
     p.add_argument('--repo', required=True)
@@ -44,7 +45,10 @@ def main():
         inputs['graphics_stack'] = 'arch-system'
     inputs = attach_operations(inputs)
     build_id = identity(inputs)
-    tag = 'WSX-omarchy-' + upstream['upstream_release'].removeprefix('v') + '-r' + str(args.revision)
+    if args.run_id is not None and (args.run_id < 1 or not args.system_graphics):
+        raise ValueError('A positive run ID requires system graphics')
+    suffix = str(args.run_id) if args.run_id else f'r{args.revision}'
+    tag = 'WSX-omarchy-' + upstream['upstream_release'].removeprefix('v') + '-' + suffix
     completed = False
     for release in releases(args.repo):
         if release['tag_name'] != tag:
@@ -76,6 +80,8 @@ def main():
             raise ValueError('Public version is incomplete and immutable')
     output = dict(inputs=inputs, build_identity=build_id, tag=tag, completed=completed,
                   upstream=upstream, build_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip())
+    if args.run_id:
+        output['run_id'] = args.run_id
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(output,indent=2)+'\n')
     print(json.dumps({'tag':tag,'build_identity':build_id,'completed':completed}))

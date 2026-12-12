@@ -42,7 +42,13 @@
           "distribution_id": {"const": "WSX-omarchy"},
           "image_version": {"pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$"}
         }},
-        "then": {"required": ["upstream_image_sha256"]}
+        "then": {"anyOf": [
+          {"required": ["upstream_image_sha256"]},
+          {"required": ["graphics_stack"], "properties": {
+            "graphics_stack": {"const": "arch-system"},
+            "archive_format": {"const": "tar.zst"}
+          }}
+        ]}
       }
     }
   }],

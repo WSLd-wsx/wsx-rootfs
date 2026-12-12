@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "e6f93d6d54479bc609e4ea482d3beba0bcca29a3",
+  "head": "824f40a383988bdff6db0da4f6a7a7e0618ce856",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -137,7 +137,7 @@
     },
     {
       "path": ".github/workflows/omarchy.yml",
-      "sha256": "fbb34a4eaabb4f0e8798b2b2ab2b81cee99bdc64b809cf7238064a413d02986e",
+      "sha256": "31c614041cf35b2b5cbbd2ba6a5b04f7b6e4d6d0ac9821dd72d6fc585f10521a",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -540,7 +540,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "43d8ba502410aeca6f2bb9b3393bf154f8b56ca9c30bfb4c0835ef5657fe61f0",
+      "sha256": "b667facf7d6a94843dc02d8806cc6d4205eed8a8986059532534d8775dc66d26",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -574,32 +574,32 @@
           "text": "record compiler inputs and retain source and license materials. Distribution"
         },
         {
-          "line": 197,
+          "line": 199,
           "kind": "mention",
           "text": "Source materials and license boundaries are documented in"
         },
         {
-          "line": 198,
+          "line": 200,
           "kind": "mention",
           "text": "[LICENSE-MAP.md](LICENSE-MAP.md) and [components/SOURCE-DELIVERY.md](components/SOURCE-DELIVERY.md)."
         },
         {
-          "line": 200,
+          "line": 202,
           "kind": "mention",
           "text": "MIT contributions and each upstream component retain their existing licenses."
         },
         {
-          "line": 202,
+          "line": 204,
           "kind": "mention",
           "text": "blanket WSX license. WSX recipe and Guest additions are identified separately."
         },
         {
-          "line": 204,
+          "line": 206,
           "kind": "mention",
           "text": "This repository uses multiple licenses. Prior grants remain intact."
         },
         {
-          "line": 205,
+          "line": 207,
           "kind": "mention",
           "text": "Individual third-party terms remain in force; source and license evidence is not"
         }
@@ -10041,7 +10041,7 @@
     },
     {
       "path": "schema/manifest-v1.schema.json",
-      "sha256": "c512e76017ccbaef3bf50fcb7eaaeefbec6e8d56c0cb2058d8d30694d649ffc2",
+      "sha256": "1ecb19a461dbcb4df1194933023ae55ed709245a6403a8b4006f352469e660a0",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10832,7 +10832,7 @@
     },
     {
       "path": "scripts/contract.py",
-      "sha256": "6452fa6b4acf013351269da4b3f6a5a9dd3f175d31d0f7f8ebcba0f4beef18fb",
+      "sha256": "c3046738756cda1b48a2491cc293c22df60bbfbf33d7abd08b383381f2e1240e",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10929,6 +10929,7 @@
       "source_index": [],
       "first_local_commit": "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
       "local_change_commits": [
+        "824f40a383988bdff6db0da4f6a7a7e0618ce856",
         "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
         "159efa96134a29f25e45e2058db5c8ba606a6b56",
@@ -11457,7 +11458,7 @@
     },
     {
       "path": "scripts/prepare-build.py",
-      "sha256": "f2981801725606a5454c3e785c6f3d7723accdd0710b7a5e4dfdb2fcc384f96a",
+      "sha256": "1af63f36d2cb731183b0fb6e058309f8f2bd10b50fbe270e075d83e67c9c7871",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11479,12 +11480,12 @@
       ],
       "observations": [
         {
-          "line": 36,
+          "line": 37,
           "kind": "mention",
           "text": "    # Hash tracked and non-ignored recipe inputs, including operational license metadata."
         },
         {
-          "line": 38,
+          "line": 39,
           "kind": "mention",
           "text": "              'LICENSE','LICENSE-MAP.md','components','vendor','schema','guest','docs/licensing/OUTPUT-LICENSES.md','docs/licensing/PRIVATE-ARTIFACTS.md','docs/licensing/modules.json','docs/licensing/rules.json','docs/licensing/license-text-sources.json','docs/licensing/licenses'], cwd=ROOT).decode().split('\\0')"
         }
@@ -13169,6 +13170,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "824f40a383988bdff6db0da4f6a7a7e0618ce856",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
         "48ae0afd43037622d30e41f492904685fe110957",
@@ -13643,7 +13645,7 @@
     },
     {
       "path": "tests/test_contract.py",
-      "sha256": "5b98fe9039d05ddc082b564616715adbf437f03a76c5fc8fa323877e830352f6",
+      "sha256": "68645c80099828f3afd04b5d3ceed9fa5b8a2cae59060bc5dd177e703fdd2a43",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
