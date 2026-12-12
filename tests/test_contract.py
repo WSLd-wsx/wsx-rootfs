@@ -35,8 +35,10 @@ class ContractTests(unittest.TestCase):
                  graphics_components=[dict(m['graphics_components'][0], name=name)
                                       for name in ARCH_GRAPHICS_PACKAGES['WSX-omarchy']])
         for version in ('4.0.6-48990050190', '4.0.6'):
-            m.update(image_version=version, asset_name=f'WSX-omarchy-{version}-x86_64.rootfs.tar.zst')
+            m.update(image_version=version, asset_name=f'WSX-Omarchy-{version}-x86_64.rootfs.tar.zst')
             self.assertEqual(validate(m), m)
+            for prefix in ('WSX-Omarchy', 'WSX-omarchy'):
+                self.assertEqual(parse_install(f'{prefix}-{version}'), ('WSX-omarchy', version))
         m.update(archive_format='tar.xz', asset_name='WSX-Omarchy-4.0.6-x86_64.rootfs.tar.xz')
         with self.assertRaisesRegex(ValueError, 'upstream image digest'):
             validate(m)

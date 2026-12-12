@@ -48,7 +48,7 @@ logs. No private GHCR token is needed for the local source build described here.
 Run the command blocks in the same Bash shell. Choose **one** profile and set a
 version and a positive WSX revision. Omarchy uses an official stable upstream
 Release, resolved to its commit. The hosted Omarchy package build uses
-`WSX-omarchy-<version>-<github-run-id>` for the candidate tag and archive prefix.
+`WSX-Omarchy-<version>-<github-run-id>` for the candidate tag and archive prefix.
 The recipe revision remains a separate build input. CachyOS uses a `YYYY.M.D` WSX snapshot label,
 not an official upstream release version; its long-term naming policy is not yet
 settled. The example versions are placeholders: inspect existing Releases and

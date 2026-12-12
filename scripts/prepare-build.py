@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
-from contract import identity, validate
+from contract import identity, release_tag, validate
 from operations_provenance import attach as attach_operations
 from payload_contract import validate_completion
 from release_access import releases, api, download, verify_remote
@@ -48,7 +48,8 @@ def main():
     if args.run_id is not None and (args.run_id < 1 or not args.system_graphics):
         raise ValueError('A positive run ID requires system graphics')
     suffix = str(args.run_id) if args.run_id else f'r{args.revision}'
-    tag = 'WSX-omarchy-' + upstream['upstream_release'].removeprefix('v') + '-' + suffix
+    version = upstream['upstream_release'].removeprefix('v') + '-' + suffix
+    tag = release_tag(dict(distribution_id=inputs['distribution_id'], image_version=version))
     completed = False
     for release in releases(args.repo):
         if release['tag_name'] != tag:
@@ -70,7 +71,7 @@ def main():
                 if 'manifest.json' not in documents:
                     raise ValueError('Completion marker lacks a manifest')
                 manifest = validate(documents['manifest.json'])
-                if manifest['distribution_id'] != inputs['distribution_id'] or tag != manifest['distribution_id']+'-'+manifest['image_version']:
+                if manifest['distribution_id'] != inputs['distribution_id'] or tag != release_tag(manifest):
                     raise ValueError('Release tag and manifest identity mismatch')
                 marker = documents['completion.json']
                 validate_completion(manifest, marker)

@@ -44,7 +44,7 @@ def release_tag(manifest):
     distro, version = manifest['distribution_id'], manifest['image_version']
     if cachyos_iso(distro, version):
         return f'WSX-CachyOS-{version}'
-    if '-r' not in version and not omarchy_package_image(manifest):
+    if '-r' not in version:
         distro = {'WSX-ubuntu': 'WSX-Ubuntu', 'WSX-omarchy': 'WSX-Omarchy'}.get(distro, distro)
     return f'{distro}-{version}'
 
