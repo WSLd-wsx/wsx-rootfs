@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "03fefd2e9c3ab92dd10e09d6c0639a3bb5dab1de",
+  "head": "f68c4c966cd25daa4db711f750c798c16746eaef",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -230,6 +230,35 @@
         },
         {
           "line": 65,
+          "kind": "mention",
+          "text": "          python3 scripts/audit-license-modules.py"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/publish-omarchy-artifact.yml",
+      "sha256": "520f299ebba1aae35ec0a33d47d8249d6bb975cb4c031e42e722fcf5fc4b4264",
+      "group": "conditional-future-license",
+      "rule": "gpl-tools",
+      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
+      "limitation": "Existing third-party expression excluded.",
+      "next_step": "Preserve source and reconstruction permissions.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 1,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        },
+        {
+          "line": 51,
+          "kind": "mention",
+          "text": "          python3 scripts/audit-licenses.py --check"
+        },
+        {
+          "line": 52,
           "kind": "mention",
           "text": "          python3 scripts/audit-license-modules.py"
         }

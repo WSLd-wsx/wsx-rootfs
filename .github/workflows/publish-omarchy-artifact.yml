@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Publish Omarchy build artifact as prerelease
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: Successful Omarchy artifact build run ID
+        type: string
+        required: true
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: omarchy-artifact-publication-${{ inputs.build_run_id }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'WSLd-wsx/wsx-rootfs' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Resolve the verified Omarchy build
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN_ID" |
+            jq -er --arg repo "$GITHUB_REPOSITORY" '
+              select(.path == ".github/workflows/omarchy.yml" and
+                     .event == "workflow_dispatch" and .conclusion == "success" and
+                     .head_branch == "main" and .head_repository.full_name == $repo)
+              | .head_sha | select(test("^[a-f0-9]{40}$"))')
+          printf 'sha=%s\n' "$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ steps.source.outputs.sha }}
+          persist-credentials: false
+      - name: Check source provenance and download the artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+        run: |
+          set -euo pipefail
+          python3 scripts/check-provenance.py
+          python3 scripts/audit-licenses.py --check
+          python3 scripts/audit-license-modules.py
+          gh run download "$BUILD_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name omarchy-system-graphics-amd64 --dir "$RUNNER_TEMP/payload"
+      - name: Verify and publish the prerelease
+        env:
+          GH_TOKEN: ${{ secrets.WSLD_TOKEN || github.token }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        run: |
+          set -euo pipefail
+          manifest="$RUNNER_TEMP/payload/manifest.json"
+          tag=$(PYTHONPATH=scripts python3 -c '
+          import json, sys
+          from contract import release_tag, validate
+          with open(sys.argv[1]) as stream:
+              print(release_tag(validate(json.load(stream))))
+          ' "$manifest")
+          [[ "$tag" == WSX-Omarchy-*-"$BUILD_RUN_ID" ]]
+          jq -e --arg sha "$SOURCE_SHA" '.build_commit == $sha' "$manifest" >/dev/null
+          notes="$RUNNER_TEMP/omarchy-release-notes.md"
+          {
+            printf 'Omarchy rootfs for WSX. Hardware acceptance has not been recorded.\n\n'
+            printf '```powershell\n.\\wsx.exe --install --pre-release %s\n```\n\n' "$tag"
+            printf '[Build and offline audit](https://github.com/%s/actions/runs/%s)\n' "$GITHUB_REPOSITORY" "$BUILD_RUN_ID"
+          } > "$notes"
+          python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory "$RUNNER_TEMP/payload" \
+            --public-prerelease --notes-file "$notes"
