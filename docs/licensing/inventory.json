@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "c9e29c7603b592c35df1941c56734310be9d13f8",
+  "head": "03fefd2e9c3ab92dd10e09d6c0639a3bb5dab1de",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -137,7 +137,7 @@
     },
     {
       "path": ".github/workflows/omarchy.yml",
-      "sha256": "fef93380dbc8b189f972284b2bf2ff7a3e5e7555d76943cd2ce24ba22d42a565",
+      "sha256": "54e8ec43771e3c1be7674beb99053f02f5b460f4bf30641faae0092648577e88",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -146,6 +146,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "03fefd2e9c3ab92dd10e09d6c0639a3bb5dab1de",
         "c9e29c7603b592c35df1941c56734310be9d13f8",
         "d61058b8850b1c29d470db64678efae08c4680d0",
         "38e0fbe3fd21da9bbed3b6c647c2dc08082b207d",
@@ -192,7 +193,7 @@
     },
     {
       "path": ".github/workflows/promote-rootfs.yml",
-      "sha256": "a9375f9518b1ce00edc641f1669c30ef7f5a7514186c1076557ca4257f22ec45",
+      "sha256": "52d836eb4661f83f10edb1e696f5bf3c02539d5adfef297278c5c69455b39a5b",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -201,6 +202,7 @@
       "source_index": [],
       "first_local_commit": "4f26829299d5b63ded5762ced671cef91d81584a",
       "local_change_commits": [
+        "f45ade8ba60940b5ad4767acfe71890126e5c3b5",
         "b9b6d3b8601f54272e3c2d928e99457de3f5a32f",
         "73be60048df3991b8186b398c08013654d42ad8c",
         "28147f55a400d7f69997303c9a6f735d0a643ff9",
@@ -217,17 +219,17 @@
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         },
         {
-          "line": 65,
+          "line": 62,
           "kind": "mention",
           "text": "      - name: Audit candidate license inventory and provenance"
         },
         {
-          "line": 67,
+          "line": 64,
           "kind": "mention",
           "text": "          python3 scripts/audit-licenses.py --check"
         },
         {
-          "line": 68,
+          "line": 65,
           "kind": "mention",
           "text": "          python3 scripts/audit-license-modules.py"
         }
@@ -1673,7 +1675,7 @@
     },
     {
       "path": "distros/omarchy/build-iso.sh",
-      "sha256": "7780f872972533de91f1fa0a925682132d3ae85f93f040f5a4424c898781b168",
+      "sha256": "2283cb6624623b7426ceca359287367e0c2705a488df04723dc00b27d613b09a",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1682,6 +1684,8 @@
       "source_index": [],
       "first_local_commit": "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
       "local_change_commits": [
+        "03fefd2e9c3ab92dd10e09d6c0639a3bb5dab1de",
+        "aeb38216eac9661dfc6c1b73a1bf4d0eb99b6914",
         "d61058b8850b1c29d470db64678efae08c4680d0",
         "cd504c721828b3b2067b0e68f00c7666fc37d25a",
         "2103dd61a2f2642b7d96c0d6b503964ec113fa80",
@@ -1701,7 +1705,7 @@
     },
     {
       "path": "distros/omarchy/build-rootfs.sh",
-      "sha256": "94c1424ed9da5e0b64037cbc885dfab4200fe5dc2dada6d2610fa4a50f99e55f",
+      "sha256": "33be2a6ee877254eabdae29680fe749bf93fb79d595b1d6434ca965b25ce9813",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1710,6 +1714,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "03fefd2e9c3ab92dd10e09d6c0639a3bb5dab1de",
         "d61058b8850b1c29d470db64678efae08c4680d0",
         "2103dd61a2f2642b7d96c0d6b503964ec113fa80",
         "1412efb33ce6b83b0fa46abd93d675f1644d5638",
@@ -1727,17 +1732,17 @@
       ],
       "observations": [
         {
-          "line": 85,
+          "line": 88,
           "kind": "mention",
           "text": "  mkdir -p \"/output/rootfs/usr/share/licenses/wsx-components\""
         },
         {
-          "line": 86,
+          "line": 89,
           "kind": "mention",
           "text": "  cp -a /output/image-materials/component-materials/notices/. \"/output/rootfs/usr/share/licenses/wsx-components/\""
         },
         {
-          "line": 131,
+          "line": 134,
           "kind": "mention",
           "text": "  python scripts/write-image-license-map.py /output"
         }
@@ -1759,6 +1764,27 @@
         "0b7400c99af5779c05a49157aa12861018586f1a",
         "03311134e786fc7059c9b7158be5200cc4ee49cb",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779"
+      ],
+      "observations": [
+        {
+          "line": 2,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        }
+      ]
+    },
+    {
+      "path": "distros/omarchy/install-stock-mesa.sh",
+      "sha256": "152c2f3319eebd30dcb13c80ea233d87d37fe9f50906690ccd15c1289463e80d",
+      "group": "conditional-future-license",
+      "rule": "gpl-tools",
+      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
+      "limitation": "Existing third-party expression excluded.",
+      "next_step": "Preserve source and reconstruction permissions.",
+      "source_index": [],
+      "first_local_commit": "03fefd2e9c3ab92dd10e09d6c0639a3bb5dab1de",
+      "local_change_commits": [
+        "03fefd2e9c3ab92dd10e09d6c0639a3bb5dab1de"
       ],
       "observations": [
         {
@@ -10176,7 +10202,6 @@
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
-        "159efa96134a29f25e45e2058db5c8ba606a6b56",
         "e2852ee2ceb66a25c4fd171958c61f44935e7381",
         "9063176f3ee386053e091d82209b6875df530549",
         "984049eb1ee9fc9e6719e2e31ccc277ac0fb2f8b",
@@ -10999,7 +11024,6 @@
         "824f40a383988bdff6db0da4f6a7a7e0618ce856",
         "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
-        "159efa96134a29f25e45e2058db5c8ba606a6b56",
         "e2852ee2ceb66a25c4fd171958c61f44935e7381",
         "af10552d7214d5936bfb9ae5f098df60d429ac70",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
