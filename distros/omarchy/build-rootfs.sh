@@ -4,6 +4,9 @@ cd /workspace
 test -f /output/rootfs/etc/os-release
 root=/output/rootfs
 source="$root/usr/share/omarchy"
+if [[ ${1:-} == --system-graphics ]]; then
+  bash distros/omarchy/install-stock-mesa.sh "$root"
+fi
 if [[ ${2:-} == --official-iso ]]; then
   python vendor/wsx-guest-sources/network/install.py "$source"
 else

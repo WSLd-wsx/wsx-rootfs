@@ -14,33 +14,6 @@ pacman -Q > /output/build-packages.txt
 arch-chroot "$root" env OMARCHY_PATH=/usr/share/omarchy omarchy-apply-pacman stable
 arch-chroot "$root" pacman-key --init
 arch-chroot "$root" pacman-key --populate archlinux omarchy
-if ! arch-chroot "$root" pacman -Q vulkan-virtio >/dev/null 2>&1; then
-  # The split Vulkan driver must match the exact Mesa build shipped by the ISO.
-  version=$(arch-chroot "$root" pacman -Q mesa)
-  version=${version#mesa }
-  printf 'Adding the signed Vulkan Virtio driver for Mesa %s\n' "$version"
-  mkdir -p "$root/var/tmp/wsx-iso"
-  packages=()
-  for name in vulkan-virtio vulkan-mesa-implicit-layers; do
-    if arch-chroot "$root" pacman -Q "$name" >/dev/null 2>&1; then
-      continue
-    fi
-    package="$name-$version-x86_64.pkg.tar.zst"
-    for asset in "$package" "$package.sig"; do
-      printf 'Fetching %s\n' "$asset"
-      target="$root/var/tmp/wsx-iso/$asset"
-      fetch=(curl --fail --silent --show-error --location --connect-timeout 12 --max-time 180
-             --retry-all-errors --retry-delay 3 --output "$target")
-      # Current packages may have rotated off the mirror. Keep the exact ISO
-      # version on both paths and verify the detached signatures with pacman.
-      "${fetch[@]}" --retry 1 "https://geo.mirror.pkgbuild.com/extra/os/x86_64/${asset//:/%3A}" ||
-        "${fetch[@]}" --retry 6 "https://archive.archlinux.org/packages/v/$name/${asset//:/%3A}"
-    done
-    packages+=("/var/tmp/wsx-iso/$package")
-  done
-  printf '[options]\nArchitecture = auto\nSigLevel = Required\nLocalFileSigLevel = Required\n' > "$root/var/tmp/wsx-iso/pacman.conf"
-  arch-chroot "$root" pacman -U --noconfirm --config /var/tmp/wsx-iso/pacman.conf "${packages[@]}"
-fi
 arch-chroot "$root" pacman-conf > /output/rootfs-repositories.conf
 arch-chroot "$root" pacman -Sl > /output/repository-packages.txt || :
 # Remove disk boot artifacts before configuring the WSL-owned boot.

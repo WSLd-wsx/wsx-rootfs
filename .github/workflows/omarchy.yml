@@ -151,6 +151,12 @@ jobs:
       - name: Build and validate signed-package rootfs
         if: inputs.base_image != 'official-iso'
         run: docker exec wsx-rootfs-builder bash /workspace/distros/omarchy/build-rootfs.sh --system-graphics
+      - name: Record installed Mesa and Venus versions
+        run: |
+          printf '### Stock Arch Mesa packages\n\n```text\n' >> "$GITHUB_STEP_SUMMARY"
+          awk '$1 == "mesa" || $1 == "vulkan-virtio" || $1 == "vulkan-mesa-implicit-layers"' \
+            out/rootfs-packages.txt >> "$GITHUB_STEP_SUMMARY"
+          printf '```\n' >> "$GITHUB_STEP_SUMMARY"
       - name: Stop the owned isolated builder
         if: always()
         run: |
