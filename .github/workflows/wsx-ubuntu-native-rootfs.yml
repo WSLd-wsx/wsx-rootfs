@@ -7,7 +7,7 @@ on:
       pre_release:
         description: Publish the audited Ubuntu rootfs as a public pre-release
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read

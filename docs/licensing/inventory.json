@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "f68c4c966cd25daa4db711f750c798c16746eaef",
+  "head": "8e61cc887065bae28e1e89b2710a60774e050e18",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -137,7 +137,7 @@
     },
     {
       "path": ".github/workflows/omarchy.yml",
-      "sha256": "54e8ec43771e3c1be7674beb99053f02f5b460f4bf30641faae0092648577e88",
+      "sha256": "e35fbdf5ad941c7dc26c0521342223ba2f70ce597cdaa8f95ecf258d4b5ef0ea",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -244,8 +244,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "8e61cc887065bae28e1e89b2710a60774e050e18",
+      "local_change_commits": [
+        "8e61cc887065bae28e1e89b2710a60774e050e18"
+      ],
       "observations": [
         {
           "line": 1,
@@ -266,7 +268,7 @@
     },
     {
       "path": ".github/workflows/wsx-ubuntu-native-rootfs.yml",
-      "sha256": "20ad9f6eaef7613a80fd05e300413a8e6abd478dd7546adba06389387e1c845d",
+      "sha256": "49020c4f3bcc668a464dcdcb257e7bf51f75eecfa1cd8fe96876614582b8978c",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",

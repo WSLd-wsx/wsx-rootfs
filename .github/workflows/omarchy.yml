@@ -22,7 +22,7 @@ on:
       pre_release:
         description: Publish a pre-release (leave unchecked to keep a draft)
         type: boolean
-        default: false
+        default: true
       revision:
         description: Package builds only. Leave empty for official ISO builds.
         type: string
