@@ -3,7 +3,7 @@
 set -euo pipefail
 
 root=$1
-version=1:26.3.1-3
+version=1:26.3.2-1
 stage=$(mktemp -d "$root/var/tmp/wsx-mesa.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 guest_stage="${stage#"$root"}"

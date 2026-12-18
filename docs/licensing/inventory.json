@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "8e61cc887065bae28e1e89b2710a60774e050e18",
+  "head": "24bf629934f2ce4ddfa4fa298dcc3a6480324cb6",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -146,6 +146,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "24bf629934f2ce4ddfa4fa298dcc3a6480324cb6",
         "03fefd2e9c3ab92dd10e09d6c0639a3bb5dab1de",
         "c9e29c7603b592c35df1941c56734310be9d13f8",
         "d61058b8850b1c29d470db64678efae08c4680d0",
@@ -277,6 +278,7 @@
       "source_index": [],
       "first_local_commit": "9484d7518cabe852940af03c13f51ab6d984e366",
       "local_change_commits": [
+        "24bf629934f2ce4ddfa4fa298dcc3a6480324cb6",
         "e88e109628865647ca52cd21f1ca3d5570ee38ab",
         "c0565ed5834defe9aa6eb0b54c53242d444065d7",
         "cfc393f0d675197257c8f86e1a146a497b5f5589",
@@ -1806,7 +1808,7 @@
     },
     {
       "path": "distros/omarchy/install-stock-mesa.sh",
-      "sha256": "152c2f3319eebd30dcb13c80ea233d87d37fe9f50906690ccd15c1289463e80d",
+      "sha256": "fb4dc5b9480e8c4b3712ae92ce08b35e965fb5a3479d612e1d4b676f5bacba6f",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
