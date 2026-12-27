@@ -3,26 +3,17 @@
 set -euo pipefail
 
 root=$1
-version=1:26.3.2-1
+# Preserve the base image's Mesa and only supply missing Vulkan split packages.
+installed_mesa=$(arch-chroot "$root" pacman -Q mesa)
+version=${installed_mesa#mesa }
 stage=$(mktemp -d "$root/var/tmp/wsx-mesa.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 guest_stage="${stage#"$root"}"
 
-# Keep installed split packages in lockstep, including multilib if present.
-name_list=$(
-  {
-    printf '%s\n' mesa vulkan-virtio vulkan-mesa-implicit-layers
-    awk '
-      $0 == "%NAME%" { getline name }
-      $0 == "%BASE%" { getline base; if (base == "mesa" || base == "lib32-mesa") print name }
-    ' "$root"/var/lib/pacman/local/*/desc
-  } | sort -u
-)
-mapfile -t names <<< "$name_list"
-
+names=(vulkan-virtio vulkan-mesa-implicit-layers)
 packages=()
 for name in "${names[@]}"; do
-  if [[ $(arch-chroot "$root" pacman -Q "$name" 2>/dev/null || :) == "$name $version" ]]; then
+  if arch-chroot "$root" pacman -Q "$name" >/dev/null 2>&1; then
     continue
   fi
   package="$name-$version-x86_64.pkg.tar.zst"
@@ -41,7 +32,7 @@ if (( ${#packages[@]} )); then
   arch-chroot "$root" pacman -U --noconfirm --config "$guest_stage/pacman.conf" "${packages[@]}"
 fi
 
-for name in "${names[@]}"; do
+for name in mesa "${names[@]}"; do
   installed=$(arch-chroot "$root" pacman -Q "$name")
   if [[ "$installed" != "$name $version" ]]; then
     printf 'Expected %s %s, found %s\n' "$name" "$version" "$installed" >&2

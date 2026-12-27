@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "24bf629934f2ce4ddfa4fa298dcc3a6480324cb6",
+  "head": "e77f9e050984d592f3252417f67fa128daf5daa0",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -137,7 +137,7 @@
     },
     {
       "path": ".github/workflows/omarchy.yml",
-      "sha256": "e35fbdf5ad941c7dc26c0521342223ba2f70ce597cdaa8f95ecf258d4b5ef0ea",
+      "sha256": "f328c7442b2029221ae1715198fbe998e72bceaa972f8d5a08869607258683f2",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1808,7 +1808,7 @@
     },
     {
       "path": "distros/omarchy/install-stock-mesa.sh",
-      "sha256": "fb4dc5b9480e8c4b3712ae92ce08b35e965fb5a3479d612e1d4b676f5bacba6f",
+      "sha256": "f055d8f16821981413adc8016c5afc212327d0421287f82b8f45032e1172bc15",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1817,6 +1817,7 @@
       "source_index": [],
       "first_local_commit": "03fefd2e9c3ab92dd10e09d6c0639a3bb5dab1de",
       "local_change_commits": [
+        "e77f9e050984d592f3252417f67fa128daf5daa0",
         "03fefd2e9c3ab92dd10e09d6c0639a3bb5dab1de"
       ],
       "observations": [
