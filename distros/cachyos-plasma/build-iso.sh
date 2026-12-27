@@ -25,6 +25,17 @@ if ! test -x "$root/usr/bin/seatd" ||
     ! arch-chroot "$root" pacman -Q "${desktop_packages[@]}" >/dev/null 2>&1; then
     arch-chroot "$root" pacman-key --init
     arch-chroot "$root" pacman-key --populate archlinux cachyos
+    # GStreamer plugins pin their sibling libraries to the exact package
+    # release. Include the ISO's installed split packages in one transaction.
+    gst_targets=$(awk '
+        FNR == 1 { name = "" }
+        $0 == "%NAME%" { getline name }
+        $0 == "%BASE%" { getline base; if (base == "gstreamer" && name != "") print name }
+    ' "$root"/var/lib/pacman/local/*/desc)
+    if [[ -n $gst_targets ]]; then
+        mapfile -t gst_packages <<< "$gst_targets"
+        desktop_packages+=("${gst_packages[@]}")
+    fi
     retry_package_operation arch-chroot "$root" pacman -Sy --noconfirm --needed "${desktop_packages[@]}"
 fi
 rm -rf "$root/etc/systemd/system/getty@tty1.service.d"
