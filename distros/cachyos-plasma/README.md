@@ -12,6 +12,19 @@ configures account setup, service startup and boot for WSL. Image sanitization
 removes the live user's data and build-time pacman keyring. The Guest initializes
 its own pacman keyring using the installed Arch and CachyOS keys.
 
+The signed ISO determines the installed package versions. The build never
+synchronizes the Guest with a rolling repository or adds optional desktop
+applications. The WSX Plasma adapter starts `/usr/bin/seatd`. If the ISO
+omits it, the recipe installs only the pinned Arch package after SHA-256
+and pacman signature verification. Missing dependencies or a broken ISO
+copy stop the build. The builder container has its own package database.
+
+The build compares the final package list against the ISO plus that single
+permitted addition. In `sources.json`, `repository_package_versions` records
+the original ISO inventory and `rootfs_packages` records the delivered set.
+Use the same ISO version, ISO digest and recipe revision to reproduce the
+Guest package selection. Archive metadata and build identifiers can vary.
+
 The workflow audits the staged rootfs, verifies the xz archive and splits it
 when required by GitHub's asset limit. Main-branch runs publish a prerelease
 with the tag `WSX-CachyOS-<YYMMDD>-<run-id>`. Other branches upload the verified

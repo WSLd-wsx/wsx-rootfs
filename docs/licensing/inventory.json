@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "bb801165e5b52491ab1cc2c364aaee3cb949a33c",
+  "head": "c534ea04bbadd0493111380555556dee916a3518",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -1231,7 +1231,7 @@
     },
     {
       "path": "distros/cachyos-plasma/README.md",
-      "sha256": "1e5ee56d054eb86ae241cadf4898ab419d7db8d179364c1d60dec200fd64c92a",
+      "sha256": "dbf80454ce9d09f0a4907906edb14ffb4095041238da32fc08f59dfd2892be51",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1343,7 +1343,7 @@
     },
     {
       "path": "distros/cachyos-plasma/build-iso.sh",
-      "sha256": "121633348d4089094b47ee6a0ba211bd6af79b90cd739dc070b14a58a4c23833",
+      "sha256": "fbd5fef14b5279f817a59031d0798caf3386d12cadae1f21197b5108f6636441",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1352,6 +1352,7 @@
       "source_index": [],
       "first_local_commit": "ca50015a1f5b09c6ae303e3282ae9017a4d08c49",
       "local_change_commits": [
+        "c534ea04bbadd0493111380555556dee916a3518",
         "8ffc7003e6c469285ab0afa563bad1db5d63930e",
         "1964a52141f2306e4acfc0491b4434cb327297c3",
         "71c7cb87b969d8586b81f8b5d4cac75bd54bc95a",
@@ -1444,6 +1445,25 @@
         "bb801165e5b52491ab1cc2c364aaee3cb949a33c",
         "ca50015a1f5b09c6ae303e3282ae9017a4d08c49"
       ],
+      "observations": [
+        {
+          "line": 2,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        }
+      ]
+    },
+    {
+      "path": "distros/cachyos-plasma/iso-packages.sh",
+      "sha256": "b7bdeb7fad23a607ac85ebd318ccf0314bae05dc67537fcd33dec5405a9061dd",
+      "group": "conditional-future-license",
+      "rule": "gpl-tools",
+      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
+      "limitation": "Existing third-party expression excluded.",
+      "next_step": "Preserve source and reconstruction permissions.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
       "observations": [
         {
           "line": 2,
@@ -13027,7 +13047,7 @@
     },
     {
       "path": "scripts/validate-cachyos.py",
-      "sha256": "ba5e1f940ecea758f1c4d3bb99feefa288c75ac2ad599328f1535347855e5e69",
+      "sha256": "77b0c758f17cade0e2fbf33e74bbeaa8b1460e1892561a35b67ae2b3599f17b5",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -13466,6 +13486,19 @@
         "248ceb6fa69c8593444c3261b38b3a809a54480f",
         "5580e069100eadb038852ce653a184271a54c87a"
       ],
+      "observations": []
+    },
+    {
+      "path": "tests/test_cachyos_iso_packages.py",
+      "sha256": "8c4e06954b466a23c8e152208dddca7be79feb28f003931d4577ad87d354c250",
+      "group": "conditional-future-license",
+      "rule": "independent-candidates",
+      "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
+      "limitation": "Directory is not ownership proof; embedded or upstream-derived fragments excluded.",
+      "next_step": "Apply the active map; preserve exceptions and review new imported expression.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
       "observations": []
     },
     {

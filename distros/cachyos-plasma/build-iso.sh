@@ -6,7 +6,7 @@ root=/output/rootfs
 
 # Install build tools in the container, leaving the ISO's packages intact.
 source distros/cachyos-plasma/builder-pacman.sh
-retry_package_operation pacman --config "$download_config" -Syu --noconfirm --needed archlinux-keyring arch-install-scripts gcc python
+retry_package_operation pacman --config "$download_config" -Syu --noconfirm --needed archlinux-keyring arch-install-scripts diffutils gcc python
 pacman -Q > /output/build-packages.txt
 pacman-conf > /output/build-repositories.conf
 
@@ -19,25 +19,9 @@ rm -f "$root/etc/fstab" "$root/etc/crypttab" "$root/etc/sudoers.d/g_wheel" \
 # The ISO uses a permissive CachyOS repository policy for installation media.
 # An installed Guest uses the normal package signature policy and its own keyring.
 sed -i '/^[[:space:]]*SigLevel[[:space:]]*=[[:space:]]*Optional TrustAll[[:space:]]*$/d' "$root/etc/pacman.conf"
-# Fill in the desktop tools omitted by the live ISO and the WSX seat daemon.
-desktop_packages=(seatd shelly cachyos-packageinstaller ark unzip unrar plasma-systemmonitor)
-if ! test -x "$root/usr/bin/seatd" ||
-    ! arch-chroot "$root" pacman -Q "${desktop_packages[@]}" >/dev/null 2>&1; then
-    arch-chroot "$root" pacman-key --init
-    arch-chroot "$root" pacman-key --populate archlinux cachyos
-    # GStreamer plugins pin their sibling libraries to the exact package
-    # release. Include the ISO's installed split packages in one transaction.
-    gst_targets=$(awk '
-        FNR == 1 { name = "" }
-        $0 == "%NAME%" { getline name }
-        $0 == "%BASE%" { getline base; if (base == "gstreamer" && name != "") print name }
-    ' "$root"/var/lib/pacman/local/*/desc)
-    if [[ -n $gst_targets ]]; then
-        mapfile -t gst_packages <<< "$gst_targets"
-        desktop_packages+=("${gst_packages[@]}")
-    fi
-    retry_package_operation arch-chroot "$root" pacman -Sy --noconfirm --needed "${desktop_packages[@]}"
-fi
+# Keep the signed ISO inventory separate from the final Guest inventory.
+arch-chroot "$root" pacman -Q > /output/repository-packages.txt
+bash distros/cachyos-plasma/iso-packages.sh "$root" /output
 rm -rf "$root/etc/systemd/system/getty@tty1.service.d"
 if arch-chroot "$root" getent passwd liveuser >/dev/null; then
     arch-chroot "$root" userdel liveuser
@@ -54,8 +38,7 @@ for unit in display-manager.service sddm.service plasmalogin.service \
     rm -f "$root/etc/systemd/system/$unit"
     systemctl --root="$root" mask "$unit"
 done
-arch-chroot "$root" pacman -Q > /output/rootfs-packages.txt
 arch-chroot "$root" pacman-conf > /output/rootfs-repositories.conf
-# Record the ISO packages and signed WSX additions in the package source snapshot.
-cp /output/rootfs-packages.txt /output/repository-packages.txt
 bash distros/cachyos-plasma/configure-rootfs.sh --official-iso
+# Check again after staging, without introducing mounts into the sanitized tree.
+chroot "$root" /usr/bin/pacman -Q | LC_ALL=C sort | diff -u /output/rootfs-packages.txt -
