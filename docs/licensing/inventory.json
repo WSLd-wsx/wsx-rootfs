@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "f8f9d416cf7a86bc888ebd4f5a2194077e861afc",
+  "head": "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -1986,7 +1986,7 @@
     },
     {
       "path": "distros/nixos-gnome/build-iso.sh",
-      "sha256": "c7cd3e4c2dc2afc514780d853048bc2153d0b8525cb96c45b7a1226f0e592ad6",
+      "sha256": "2bbaa5bf28b6ffcf96644c5719a7300a9bf8fb4051782d86d12296230a8a9a41",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -2010,7 +2010,7 @@
     },
     {
       "path": "distros/nixos-gnome/configuration.nix",
-      "sha256": "08bded2d97b2732024b0b4504f0a5144dacf085b1c97f462a6d058854d43012f",
+      "sha256": "b5dcae5ed3c3f76929796256d5bf47b2cc9b75ba4bf0bd4bf85c18546f253a86",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -6970,6 +6970,7 @@
       "source_index": [],
       "first_local_commit": "248ceb6fa69c8593444c3261b38b3a809a54480f",
       "local_change_commits": [
+        "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
         "8080a3e6031b0f7a82543fd85cdd468de469f1be",
@@ -10596,6 +10597,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
         "f8f9d416cf7a86bc888ebd4f5a2194077e861afc",
         "d67370e3c1b7f74aca266af95c9185038be39091",
         "f99682fc155ee589688c8632cf9dabe21c332898",
@@ -11427,6 +11429,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
         "f8f9d416cf7a86bc888ebd4f5a2194077e861afc",
         "d67370e3c1b7f74aca266af95c9185038be39091",
         "f99682fc155ee589688c8632cf9dabe21c332898",
@@ -11958,6 +11961,7 @@
       "source_index": [],
       "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
       "local_change_commits": [
+        "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
         "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "73035e52c0fff85bb8abc2cedc1cc8c5564f4b16",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62"
@@ -12649,6 +12653,7 @@
       "source_index": [],
       "first_local_commit": "4f26829299d5b63ded5762ced671cef91d81584a",
       "local_change_commits": [
+        "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
         "b9b6d3b8601f54272e3c2d928e99457de3f5a32f",
         "88b83b20cb8bfdf61f82beef1777daee586c803a",
         "28147f55a400d7f69997303c9a6f735d0a643ff9",
@@ -14681,6 +14686,7 @@
       "source_index": [],
       "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
       "local_change_commits": [
+        "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
         "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "73035e52c0fff85bb8abc2cedc1cc8c5564f4b16",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62"
@@ -15148,6 +15154,7 @@
       "source_index": [],
       "first_local_commit": "4f26829299d5b63ded5762ced671cef91d81584a",
       "local_change_commits": [
+        "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
         "b9b6d3b8601f54272e3c2d928e99457de3f5a32f",
         "88b83b20cb8bfdf61f82beef1777daee586c803a",
         "b92ab31f265b1b4a25f5f2985fcf7eaa5ced3532",

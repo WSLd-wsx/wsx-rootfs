@@ -56,13 +56,29 @@ mv -Tf "$stage/original-os-release" "$root/etc/os-release"
 python3 "$scripts/stage-ubuntu-system-graphics.py" "$root" --nixos
 chroot "$root" /usr/bin/python3 -IB - <<'PY'
 import configparser
+import json
 import os
+with open("/etc/firefox/policies/policies.json") as policy:
+    prefs = json.load(policy)["policies"]["Preferences"]
+    assert prefs["dom.webgpu.enabled"] == {"Value": True, "Status": "default"}
 conf = configparser.ConfigParser()
 conf.read('/etc/wsl.conf')
 assert conf.getboolean('boot', 'systemd') and conf['user']['default'] == 'root'
 assert not conf.getboolean('general', 'guiApplications')
 assert not conf.getboolean('interop', 'appendWindowsPath')
 assert os.access('/sbin/init', os.X_OK)
+# PAM needs unix_chkpwd from the NixOS wrapper mount at first WSL login.
+with open('/etc/systemd/system/run-wrappers.mount') as unit:
+    assert 'Where=/run/wrappers' in unit.read().splitlines()
+assert os.readlink('/usr/bin/wslpath') == '/init'
+for directory, tools in {
+    '/usr/bin': 'head python3 nsenter mount umount modinfo modprobe insmod rmmod runuser '
+                'systemctl systemd-run loginctl udevadm setfacl pw-cat dbus-update-activation-environment gnome-shell',
+    '/usr/sbin': 'useradd chpasswd runuser modinfo',
+}.items():
+    for tool in tools.split():
+        path = os.path.join(directory, tool)
+        assert os.access(path, os.X_OK), path
 PY
 # Keep only the installed system. Check the store identities of the desktop
 # against the ISO, including outputs such as Mesa's separate driver package.
