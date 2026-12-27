@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Package the audited GNOME WSL archive for the WSX installer."""
 import argparse
+from datetime import datetime, timezone
 import gzip
 import hashlib
 import json
@@ -12,7 +13,8 @@ import tarfile
 
 from contract import release_tag, validate
 from debian_iso import metadata
-from source_delivery import debian_source_links, gnome_graphics_packages, ubuntu_source_links
+from kali_iso import metadata as kali_metadata
+from source_delivery import debian_source_links, gnome_graphics_packages, kali_source_links, ubuntu_source_links
 from payload_contract import RELEASE_ASSET_LIMIT, archive_assets, asset_names, split_archive, validate_completion
 
 
@@ -29,10 +31,16 @@ def bundle(args):
     iso_metadata = args.build / 'upstream-iso.json'
     iso = json.loads(iso_metadata.read_text()) if iso_metadata.is_file() else None
     upstream = iso['version'] if iso is not None else '26.04.1'
-    debian = args.debian
-    distro, stack, label = (('WSX-debian', 'debian-system', 'Debian') if debian
+    live = args.debian or args.kali
+    distro, stack, label = (('WSX-debian', 'debian-system', 'Debian') if args.debian
                             else ('WSX-ubuntu', 'ubuntu-system', 'Ubuntu'))
-    if debian:
+    if args.kali:
+        distro, stack, label = 'WSX-kali', 'kali-system', 'Kali'
+        if (not args.public or not args.run_id or not iso
+                or not re.fullmatch('[0-9a-f]{64}', iso.get('torrent_sha256', ''))
+                or iso != dict(kali_metadata(upstream, iso['sha256']), torrent_sha256=iso['torrent_sha256'])):
+            raise ValueError('Expected verified Kali Live metadata and public run ID')
+    elif args.debian:
         if not args.public or not args.run_id or not iso or iso != metadata(upstream, iso['sha256']):
             raise ValueError('Expected verified Debian Live metadata and public run ID')
     elif not re.fullmatch(r'26\.(04|10)(?:\.(0|[1-9][0-9]*))?', upstream):
@@ -56,10 +64,10 @@ def bundle(args):
                   runtime_receipt_sha256=args.runtime_receipt_sha256)
     upstream_sha = '48d56724b5c8e60f24893e83e73bbb58c60b3ca22fba3da977075420acd54104'
     iso_digest = args.build / 'upstream-iso.sha256'
-    if debian:
+    if live:
         upstream_sha = iso_digest.read_text().strip()
         if upstream_sha != iso['sha256']:
-            raise ValueError('Debian Live ISO digest mismatch')
+            raise ValueError('Live ISO digest mismatch')
         source.update(upstream_desktop_iso_sha256=upstream_sha, install_source='live/filesystem.squashfs',
                       upstream_desktop_iso=iso['url'])
     elif iso_digest.is_file():
@@ -71,7 +79,9 @@ def bundle(args):
         if layer not in ('minimal.squashfs', 'minimal.standard.squashfs'):
             raise ValueError('Unknown Ubuntu ISO installation source')
         source.update(upstream_desktop_iso_sha256=upstream_sha, install_source=layer)
-    if not debian and iso is not None:
+    if args.kali:
+        source.update(torrent_sha256=iso['torrent_sha256'])
+    if not live and iso is not None:
         series = '.'.join(upstream.split('.')[:2])
         filenames = {f'ubuntu-{upstream}-desktop-amd64.iso', f'ubuntu-{upstream.removesuffix(".0")}-desktop-amd64.iso'}
         if (not iso_digest.is_file() or iso['sha256'] != upstream_sha or iso['filename'] not in filenames
@@ -83,7 +93,8 @@ def bundle(args):
         source['iso_snap_seed_inventory_sha256'] = digest(snap_seed)
     if args.run_id:
         archive_format = 'tar.xz'
-        version = f'{upstream}-{args.run_id}'
+        prefix = datetime.now(timezone.utc).strftime('%G-W%V') if args.kali else upstream
+        version = f'{prefix}-{args.run_id}'
         compression = ['xz', '-9', '-T4', '--stdout']
         decompression = ['xz', '-dc']
         source.update(run_id=args.run_id, compression={'codec': 'xz', 'level': 9, 'threads': 4})
@@ -153,7 +164,12 @@ def bundle(args):
     write(args.output / 'manifest.json', manifest)
     sources = dict(build_inputs=source, rootfs_packages=packages)
     if args.public:
-        sources['source_links'] = debian_source_links(commit) if debian else ubuntu_source_links(commit, upstream)
+        if args.kali:
+            sources['source_links'] = kali_source_links(commit)
+        elif args.debian:
+            sources['source_links'] = debian_source_links(commit)
+        else:
+            sources['source_links'] = ubuntu_source_links(commit, upstream)
     write(args.output / 'sources.json', sources)
     write(args.output / 'validation.json', validation)
     assets = archive_assets(manifest)
@@ -176,7 +192,9 @@ if __name__ == '__main__':
     parser.add_argument('output', type=Path)
     parser.add_argument('revision', type=int)
     parser.add_argument('runtime_receipt_sha256', help='runtime contract digest from the paired Host')
-    parser.add_argument('--debian', action='store_true', help='Bundle a Debian GNOME Live build')
+    live = parser.add_mutually_exclusive_group()
+    live.add_argument('--kali', action='store_true', help='Bundle a Kali Live build')
+    live.add_argument('--debian', action='store_true', help='Bundle a Debian GNOME Live build')
     parser.add_argument('--public', action='store_true', help='Build a public release payload')
     parser.add_argument('--run-id', type=int, help='Publish an xz build under this GitHub Actions run ID')
     parser.add_argument('--compression-level', type=int, choices=(3, 19, 22), default=3)

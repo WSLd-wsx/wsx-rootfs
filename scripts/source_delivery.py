@@ -287,6 +287,15 @@ def gnome_graphics_packages(packages):
     return ('gnome-shell', mutter.pop(), 'mesa-vulkan-drivers', 'xwayland')
 
 
+def kali_source_links(commit):
+    return {
+        'wsx_recipe': f'https://github.com/WSLd-wsx/wsx-rootfs/tree/{commit}',
+        'kali_live': 'https://www.kali.org/get-kali/#kali-live',
+        'kali_sources': 'https://kali.download/kali/dists/kali-last-snapshot/main/source/',
+        'kali_packages': 'https://gitlab.com/kalilinux/packages',
+    }
+
+
 def debian_source_links(commit):
     return {
         'wsx_recipe': f'https://github.com/WSLd-wsx/wsx-rootfs/tree/{commit}',
@@ -329,15 +338,19 @@ def check_public_source_delivery(directory, sources):
         inputs = sources.get('build_inputs', {})
         packages = sources.get('rootfs_packages', {})
         contract = manifest['desktop_compatibility']
-        if manifest['distribution_id'] == 'WSX-debian':
-            from debian_iso import metadata
+        if manifest['distribution_id'] in ('WSX-debian', 'WSX-kali'):
+            if manifest['distribution_id'] == 'WSX-kali':
+                from kali_iso import metadata
+                links = kali_source_links(manifest['build_commit'])
+            else:
+                from debian_iso import metadata
+                links = debian_source_links(manifest['build_commit'])
             image = metadata(manifest['upstream_release'], manifest['upstream_image_sha256'])
             if (inputs.get('upstream_desktop_iso') != image['url']
                     or inputs.get('upstream_desktop_iso_sha256') != image['sha256']
                     or inputs.get('install_source') != 'live/filesystem.squashfs'
                     or inputs.get('run_id') != manifest['wsx_revision']):
-                raise ValueError('Invalid Debian Live source')
-            links = debian_source_links(manifest['build_commit'])
+                raise ValueError('Invalid GNOME Live source')
         else:
             links = ubuntu_source_links(manifest['build_commit'], manifest['upstream_release'])
         if manifest['distribution_id'] == 'WSX-ubuntu' and '-r' not in manifest['image_version'] and (

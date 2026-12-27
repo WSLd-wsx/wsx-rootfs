@@ -12,3 +12,10 @@ when dispatching the build.
 
 The workflows use the tracked distribution recipes and validation scripts.
 Run repository tests and provenance checks locally before pushing recipe changes.
+
+[Build Kali GNOME](../.github/workflows/wsx-kali-rootfs.yml) takes no inputs.
+Each dispatch verifies the current stable Kali AMD64 Live torrent and ISO
+against the signed checksums. The recipe installs GNOME from kali-last-snapshot
+for the WSX Mutter adapter and removes live boot, physical boot and Xfce packages.
+Prereleases use the UTC ISO week and Actions run ID, e.g. `WSX-Kali-2026-W52-123`.
+The upstream point release is recorded independently in the manifest.
