@@ -26,18 +26,23 @@ guest() { LC_ALL=C DEBIAN_FRONTEND=noninteractive chroot "$root" "$@"; }
 test "$(guest sh -c '. /etc/os-release; echo "$ID $VERSION_ID"')" = "pop $version"
 test "$(guest dpkg --print-architecture)" = amd64
 
+# These two protected metapackages require a physical kernel. Keep the
+# COSMIC metapackage and its desktop dependencies across future autoremoves.
+guest apt-mark manual pop-de-cosmic cosmic-session cosmic-comp mesa-vulkan-drivers xwayland
+guest dpkg --force-remove-protected --purge pop-desktop pop-server
+
 # Only remove installed Live, installer and physical boot packages.
 guest dpkg-query -W -f='${Package}\t${db:Status-Status}\n' |
     awk '$2 == "installed" && $1 ~ /^(pop-installer(-dracut)?|distinst(-v2)?|libdistinst|linux-(generic|system76|firmware|(image|headers|modules)-.*)|firmware-sof-signed|system76-.*dkms|grub2?(-.*)?|os-prober|amd64-microcode|intel-microcode|iucode-tool|shim-signed|kernelstub|systemd-boot(-efi)?)$/ {print $1}' |
     sort -u > "$stage/removable"
 mapfile -t obsolete < "$stage/removable"
 (( ${#obsolete[@]} ))
-guest apt-get -s --no-download purge "${obsolete[@]}" > "$stage/plan"
+guest apt-get -s --no-download purge "${obsolete[@]}" | tee "$stage/plan"
 awk '/^Inst / {exit 1} /^(Remv|Purg) / {sub(/:amd64$/, "", $2); print $2}' "$stage/plan" |
     sort -u > "$stage/planned"
 # Permit dependent physical-machine metapackages, never a desktop removal.
 comm -13 "$stage/removable" "$stage/planned" | tee "$stage/extra"
-if grep -Ev '^(pop-desktop|pop-server|pop-upgrade|pop-default-settings-ntsync|system76-power|dkms|efibootmgr|fwupd-signed)$' "$stage/extra"; then
+if grep -Ev '^(pop-upgrade|pop-default-settings-ntsync|system76-power|dkms|efibootmgr|fwupd-signed)$' "$stage/extra"; then
     exit 1
 fi
 

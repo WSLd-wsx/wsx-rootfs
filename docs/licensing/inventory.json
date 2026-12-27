@@ -2062,7 +2062,7 @@
     },
     {
       "path": "distros/popos-cosmic/build-iso.sh",
-      "sha256": "fe54b7c44f9c48a533d7b257ca1f3db8bf45ca667713b9506dc8e24f37b55681",
+      "sha256": "15145793bc11e24b3a6a181f8bffe4339eb24b5f7e78175e656fe4fc53f6d15b",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
