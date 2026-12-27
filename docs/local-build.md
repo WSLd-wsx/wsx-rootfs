@@ -20,3 +20,17 @@ against the signed checksums. The recipe installs GNOME from kali-last-snapshot
 for the WSX Mutter adapter and removes live boot, physical boot and Xfce packages.
 Prereleases use the UTC ISO week and Actions run ID, e.g. `WSX-Kali-2026-W52-123`.
 The upstream point release is recorded independently in the manifest.
+
+## Debian GNOME desktop parity
+
+Each dispatch uses the stock amd64 GNOME Live desktop from Debian stable.
+Keep Debian's session, applications, artwork, fonts, localization and graphics
+packages at their ISO versions. The build compares the final package inventory
+against the extracted Live filesystem, allowing only the explicit removals for
+Live media, installation, physical boot and hardware firmware. Do not run
+autoremove or replace GNOME defaults.
+
+WSL supplies the kernel and networking. WSX starts the desktop through its
+Guest bootstrap instead of booting a display manager. Before promotion compare
+the session, overview, default applications, wallpaper and input behavior with
+the same Debian Live version on a fresh account.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
+  "head": "f38fc2d2b0358a6ac0f518db8c976b3583dd9f9f",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -1790,7 +1790,7 @@
     },
     {
       "path": "distros/debian-gnome/build-iso.sh",
-      "sha256": "80dad1cdc1357932f149112f8f4bc8d3dbdf3b90735dfab9a36e84f6d0a16c61",
+      "sha256": "b5f1ab1a31b3658cddbd1f9549f94d780ad0e81aaa0dffbf70036193ff3bbd07",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1821,6 +1821,7 @@
       "source_index": [],
       "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
       "local_change_commits": [
+        "9b0d8f819596dfcfbe112b80f8c0e3938f8e96d6",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62"
       ],
       "observations": [
@@ -2071,6 +2072,7 @@
       "source_index": [],
       "first_local_commit": "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
       "local_change_commits": [
+        "f38fc2d2b0358a6ac0f518db8c976b3583dd9f9f",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a"
       ],
       "observations": [
@@ -6759,7 +6761,7 @@
     },
     {
       "path": "docs/local-build.md",
-      "sha256": "625ba7d2625be3e195bc6cfb774b2caa4d39c1cae37bc131945408f05dff06f7",
+      "sha256": "8f638ece389f3472c3b831ed3932c91c74c742a3eb29d8fd404f7f1a63c2919e",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",

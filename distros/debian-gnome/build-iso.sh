@@ -23,9 +23,16 @@ guest() { LC_ALL=C DEBIAN_FRONTEND=noninteractive chroot "$root" "$@"; }
 test "$(guest sh -c '. /etc/os-release; echo "$ID $VERSION_ID"')" = "debian ${version%%.*}"
 test "$(guest dpkg --print-architecture)" = amd64
 
+inventory() {
+    guest dpkg-query -W -f='${binary:Package}\t${Version}\t${db:Status-Status}\n' |
+        awk -F '\t' '$3 == "installed" {print $1 "\t" $2}' |
+        LC_ALL=C sort
+}
+inventory > "$stage/live.tsv"
+
 # Only remove installed Live, installer and physical boot packages.
 guest dpkg-query -W -f='${Package}\t${db:Status-Status}\n' |
-    awk '$2 == "installed" && $1 ~ /^(live-.*|calamares(-.*)?|user-setup|linux-(image|headers)-.*|firmware-.*|atmel-firmware|bluez-firmware|dahdi-firmware-nonfree|grub2?(-.*)?|os-prober|amd64-microcode|intel-microcode|iucode-tool|plymouth|plymouth-label|dracut-install|initramfs-tools(-.*)?)$/ {print $1}' |
+    awk '$2 == "installed" && $1 ~ /^(live-(boot|config|task|tools)(-.*)?|calamares(-.*)?|user-setup|linux-(image|headers)-.*|firmware-.*|atmel-firmware|bluez-firmware|dahdi-firmware-nonfree|grub2?(-.*)?|os-prober|amd64-microcode|intel-microcode|iucode-tool|plymouth|plymouth-label|dracut-install|initramfs-tools(-.*)?)$/ {print $1}' |
     sort -u > "$stage/removable"
 mapfile -t obsolete < "$stage/removable"
 (( ${#obsolete[@]} ))
@@ -57,9 +64,12 @@ bash "$scripts/configure-native-wsl.sh" "$root"
 python3 "$scripts/stage-ubuntu-system-graphics.py" "$root" --debian
 test -s "$root/usr/share/wayland-sessions/gnome.desktop"
 compgen -G "$root/usr/share/vulkan/icd.d/virtio_icd*.json" >/dev/null
-guest dpkg-query -W -f='${binary:Package}\t${Version}\t${db:Status-Status}\n' |
-    awk -F '\t' '$3 == "installed" {print $1 "\t" $2}' |
-    LC_ALL=C sort > "$output/installed-packages.tsv"
+inventory > "$output/installed-packages.tsv"
+# The remaining package names and versions must match the original Live desktop.
+awk -F '\t' 'NR == FNR {drop[$1] = 1; next}
+    {name = $1; sub(/:[^:]+$/, "", name); if (!(name in drop)) print}' \
+    "$stage/removable" "$stage/live.tsv" > "$stage/expected.tsv"
+diff -u "$stage/expected.tsv" "$output/installed-packages.tsv"
 mapfile -t mutter < <(awk '$1 ~ /^libmutter-[0-9]+-0(:amd64)?$/ {print $1}' "$output/installed-packages.tsv")
 (( ${#mutter[@]} == 1 ))
 guest dpkg --verify gnome-shell "${mutter[0]}" libegl-mesa0 libgbm1 libgl1-mesa-dri mesa-vulkan-drivers xwayland > "$output/graphics-verification.txt"
