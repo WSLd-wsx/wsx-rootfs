@@ -50,7 +50,7 @@
     "then": {
       "required": ["graphics_stack"],
       "properties": {
-        "image_version": {"pattern": "^[1-9][0-9]*-[1-9][0-9]*$"},
+        "image_version": {"pattern": "^[1-9][0-9]*(-[1-9][0-9]*)?$"},
         "upstream_release": {"pattern": "^[1-9][0-9]*$"},
         "graphics_stack": {"const": "fedora-system"},
         "archive_format": {"const": "tar.xz"}

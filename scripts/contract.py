@@ -39,10 +39,10 @@ def image_order(value, distro=None):
             raise ValueError('Expected stable NixOS version with optional run ID')
         return int(match[1]), int(match[2]), 0, int(match[3] or 0)
     if distro == 'WSX-fedora-workstation':
-        match = re.fullmatch(r'([1-9][0-9]*)-([1-9][0-9]*)', value)
+        match = re.fullmatch(r'([1-9][0-9]*)(?:-([1-9][0-9]*))?', value)
         if not match:
-            raise ValueError('Expected Fedora release and run ID')
-        return int(match[1]), 0, 0, int(match[2])
+            raise ValueError('Expected Fedora release with optional run ID')
+        return int(match[1]), 0, 0, int(match[2] or 0)
     if distro == 'WSX-kali':
         return kali_iso.image_order(value)
     if cachyos_iso(distro, value):
@@ -170,7 +170,8 @@ def validate(manifest):
     if distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-bazzite', 'WSX-nixos'):
         if archive_format != 'tar.xz' or not desktop_system_graphics(manifest):
             raise ValueError('Invalid desktop Live image contract')
-        if (distro not in ('WSX-bazzite', 'WSX-debian', 'WSX-popos', 'WSX-nixos') or suffix) and manifest['wsx_revision'] != order[3]:
+        if (distro not in ('WSX-bazzite', 'WSX-debian', 'WSX-fedora-workstation',
+                           'WSX-popos', 'WSX-nixos') or suffix) and manifest['wsx_revision'] != order[3]:
             raise ValueError('Revision mismatch')
     iso = distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-bazzite', 'WSX-nixos') or cachyos_iso(distro, image)
     if distro == 'WSX-ubuntu' or iso or (distro == 'WSX-omarchy' and '-r' not in image and not omarchy_package_image(manifest)):

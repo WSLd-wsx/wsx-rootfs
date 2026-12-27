@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "f99682fc155ee589688c8632cf9dabe21c332898",
+  "head": "d67370e3c1b7f74aca266af95c9185038be39091",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -10587,7 +10587,7 @@
     },
     {
       "path": "schema/manifest-v1.schema.json",
-      "sha256": "71233122ebc46476d293e621c3631fd530788750e753629ed461fc58edcd1cf1",
+      "sha256": "959ea997dbacdbbac0daddea86a357957860f0a1cc607dd3695da085e51cd078",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10596,6 +10596,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "d67370e3c1b7f74aca266af95c9185038be39091",
         "f99682fc155ee589688c8632cf9dabe21c332898",
         "77e85809ab60e768375fcb1069156f37b2c758e0",
         "8948f8b38865832477cd0e7c682408ab670b1193",
@@ -11416,7 +11417,7 @@
     },
     {
       "path": "scripts/contract.py",
-      "sha256": "50ba6830a69e536c4665c026f3063f5dde7e028966a51f5c9758f997c09249ff",
+      "sha256": "7c02eeb63c9a32a532de4197e4ee3305c5107b9252d036bff9b9881d39fb0662",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11425,6 +11426,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "d67370e3c1b7f74aca266af95c9185038be39091",
         "f99682fc155ee589688c8632cf9dabe21c332898",
         "77e85809ab60e768375fcb1069156f37b2c758e0",
         "483738a88153b9c8c8bec1552397efb3c59f5f53",
@@ -13985,6 +13987,7 @@
       "source_index": [],
       "first_local_commit": "1fe603af887fd9200df25cd4e3fbdcae0505301f",
       "local_change_commits": [
+        "d67370e3c1b7f74aca266af95c9185038be39091",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f"
       ],
       "observations": [
@@ -14546,7 +14549,7 @@
     },
     {
       "path": "tests/test_fedora_iso.py",
-      "sha256": "324d0c916e07594cc0f1f93472bf97cff50d21961d32d60bf09537a1f7565966",
+      "sha256": "b399dd06e3a573f3f6758122a146e7ed6f2f4678193bd449c8347670c08c06c5",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
