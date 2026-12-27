@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 import json
+import runpy
 from pathlib import Path
 import subprocess
 import sys
@@ -54,6 +55,23 @@ class PopOS(unittest.TestCase):
             self.assertEqual(manifest['archive_format'], 'tar.xz')
             sources = json.loads((output / 'sources.json').read_text())
             check_public_source_delivery(output, sources)
+            promotion = runpy.run_path(str(SCRIPTS / 'promote-release.py'))
+            marker = json.loads((output / 'completion.json').read_text())
+            tag = promotion['stable_tag'](release_tag(manifest))
+            self.assertEqual(tag, 'WSX-PopOS-26.04')
+            stable, files = promotion['retag_payload'](manifest, marker, tag)
+            self.assertEqual(stable['wsx_revision'], 123)
+            self.assertEqual(stable['sha256'], manifest['sha256'])
+            (output / 'manifest.json').write_bytes(files['manifest.json'])
+            check_public_source_delivery(output, sources)
+            archived, _ = promotion['retag_payload'](stable, json.loads(files['completion.json']),
+                                                      release_tag(manifest))
+            self.assertEqual(archived, manifest)
+            with self.assertRaises(ValueError):
+                validate(dict(manifest, wsx_revision=124))
+            for suffix in ('-0', '-r123', '-0123', '.1'):
+                with self.assertRaises(ValueError):
+                    parse_install(tag + suffix)
             sources['build_inputs']['upstream_desktop_iso_sha256'] = '0' * 64
             with self.assertRaises(ValueError):
                 check_public_source_delivery(output, sources)

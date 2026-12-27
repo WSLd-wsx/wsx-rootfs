@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "a6842ef4c6cba9a1cd9918729827437f92c96ca6",
+  "head": "85f4a7e175f18d7726a5dcaa72b30005ab78c2f5",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -248,6 +248,7 @@
       "source_index": [],
       "first_local_commit": "1fe603af887fd9200df25cd4e3fbdcae0505301f",
       "local_change_commits": [
+        "85f4a7e175f18d7726a5dcaa72b30005ab78c2f5",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f"
       ],
       "observations": [
@@ -1433,6 +1434,7 @@
       "source_index": [],
       "first_local_commit": "1fe603af887fd9200df25cd4e3fbdcae0505301f",
       "local_change_commits": [
+        "85f4a7e175f18d7726a5dcaa72b30005ab78c2f5",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f"
       ],
       "observations": [
@@ -10577,7 +10579,7 @@
     },
     {
       "path": "schema/manifest-v1.schema.json",
-      "sha256": "48145a51eb2799d1ca2985a0787d7d2d92cd5e473dac4274d684f75258340d99",
+      "sha256": "628e9601689cd13e2df0d1d89dcb41b3913b357d95c81da2aa03ce23e5349451",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11402,7 +11404,7 @@
     },
     {
       "path": "scripts/contract.py",
-      "sha256": "04d70877b859702fb15f92f49de3a3c99c6497cbb893390cb6231e9442a50f72",
+      "sha256": "2fab56346f2c77e9b727606f6b2428639f12ab476a17dd09c07b5e64aff85490",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -14875,7 +14877,7 @@
     },
     {
       "path": "tests/test_popos_iso.py",
-      "sha256": "d92f38843d63800ea2ae08c669173ccb0f88fccf709e1cb8704cfc996d22578d",
+      "sha256": "f597f0a38a8f0612b45710eea2a09b194e6f92dfa808d9cf2f42c4b7e2320223",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
