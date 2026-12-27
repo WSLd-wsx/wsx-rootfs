@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
+  "head": "4741a11300fd725cfdd1595805dd41c422bfb52a",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -239,7 +239,7 @@
     },
     {
       "path": ".github/workflows/wsx-debian-rootfs.yml",
-      "sha256": "a4b9f3f89fff23d5a21d5fcf2384928215e2634ba2b4e496b72042d1ccff43b2",
+      "sha256": "7b3f585d47753de37e96001bf5582ff94ab5423b769effd4b4d04ac34f7649a8",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1886,6 +1886,7 @@
       "source_index": [],
       "first_local_commit": "8080a3e6031b0f7a82543fd85cdd468de469f1be",
       "local_change_commits": [
+        "4741a11300fd725cfdd1595805dd41c422bfb52a",
         "8080a3e6031b0f7a82543fd85cdd468de469f1be"
       ],
       "observations": [
