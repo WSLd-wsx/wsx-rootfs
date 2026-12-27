@@ -49,17 +49,18 @@ mknod -m 666 "$root/dev/null" c 1 3
 mknod -m 666 "$root/dev/urandom" c 1 9
 mount -t proc -o nosuid,nodev,noexec proc "$root/proc"
 inventory > "$stage/live.tsv"
-remove_group '^(anaconda(-.*)?|fedora-welcome|livecd-tools|livesys-scripts|dracut-live)$'
-remove_group '^kernel(-core|-modules(-core|-extra)?)?$'
+remove_group '^(anaconda(-.*)?|kdump-anaconda-addon|libreport-anaconda|fedora-welcome|livecd-tools|livesys-scripts|dracut-live)$'
+remove_group '^(virtualbox-guest-additions|kernel(-core|-modules(-core|-extra)?)?)$'
 remove_group '^(linux-firmware|.*-firmware|microcode_ctl)$'
-remove_group '^(grub2(-.*)?|shim-x64|efibootmgr|os-prober)$'
+# systemd-udev requires grubby, the GRUB tools and os-prober.
+remove_group '^(grub2(-pc.*|-efi-.*|-tools-extra|-tools-efi)?|shim-(ia32|x64)|efibootmgr)$'
 guest ldconfig
 guest glib-compile-schemas /usr/share/glib-2.0/schemas
 guest update-desktop-database /usr/share/applications
 umount "$root/proc" "$root/dev"
 
 : > "$root/etc/fstab"
-rm -rf "$root"/boot/* "$root/etc/xdg/autostart/liveinst-setup.desktop"
+rm -rf "$root/.profile" "$root"/boot/* "$root/etc/xdg/autostart/liveinst-setup.desktop"
 if guest id liveuser >/dev/null 2>&1; then guest userdel liveuser; fi
 python3 "$scripts/sanitize-rootfs.py" "$root"
 bash "$scripts/configure-native-wsl.sh" "$root"
@@ -71,6 +72,10 @@ inventory > "$output/installed-packages.tsv"
 awk 'FILENAME == ARGV[1] {drop[$1] = 1; next} !($1 in drop)' \
     "$stage/removed" "$stage/live.tsv" > "$stage/expected.tsv"
 diff -u "$stage/expected.tsv" "$output/installed-packages.tsv"
+if grep -E '^(anaconda(-.*)?|livesys-scripts|dracut-live|kernel(-core|-modules.*)?|virtualbox-guest-additions)[[:space:]]' "$output/installed-packages.tsv"; then
+    echo 'Unexpected Live or physical boot packages remain' >&2
+    exit 1
+fi
 guest rpm -q fedora-release-workstation gnome-shell mutter nautilus firefox python3 sudo
 guest rpm -V --noscripts gnome-shell mutter mesa-vulkan-drivers xorg-x11-server-Xwayland \
     > "$output/graphics-verification.txt" || { cat "$output/graphics-verification.txt"; exit 1; }
