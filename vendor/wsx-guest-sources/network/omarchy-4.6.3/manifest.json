@@ -1,0 +1,15 @@
+{
+  "upstream": [
+    "v4.6.3"
+  ],
+  "files": {
+    "shell/plugins/panels/network/Panel.qml": {
+      "before": "3bad4af1c82b657ee3acc2d82995576a1acd909ec145fad1240e4b52c6b9df59",
+      "after": "6ad7cdb94443d4d7ac5d0421055ee49a5b45b8affe6411aa410166c2b6a75be7"
+    },
+    "install/user/first-run/wifi.sh": {
+      "before": "4c66d0751bfdcce6dcb65c78c0e6e373e71b600bbcb1264fe06cceb2ae489b61",
+      "after": "252a662d78b5bfb8a6074c9425e8cb8f556b187c595d532a35ca46646d8b0097"
+    }
+  }
+}

@@ -41,7 +41,8 @@ EARLY_40_PANELS = (
 
 
 def reviewed_profiles(here):
-    for profile in (here, here / 'omarchy-4.0.6', here / 'omarchy-4.6.0'):
+    for profile in (here, here / 'omarchy-4.0.6', here / 'omarchy-4.6.0',
+                    here / 'omarchy-4.6.3'):
         manifest = profile / 'manifest.json'
         if not manifest.is_file():
             continue

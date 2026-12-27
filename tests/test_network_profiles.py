@@ -27,6 +27,7 @@ class NetworkProfiles(unittest.TestCase):
             '1e551a8d1095': '4cc2621157be',  # 4.0.5 and 4.0.6
             '8beba301a1d8': 'af88e353b3ff',  # 4.5.0
             '1956d6c14a2c': '4c66d0751bfd',  # 4.6.0 and 4.6.1
+            '3bad4af1c82b': '4c66d0751bfd',  # 4.6.3
         }
         for profile, files in profiles:
             for name in (panel, wifi):
