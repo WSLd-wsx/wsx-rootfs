@@ -28,7 +28,11 @@ rsync -aHAX --numeric-ids --filter='-x security.selinux' "$apps/" "$stage/flatpa
 umount "$stage/live" "$stage/iso"
 
 ref=ghcr.io/ublue-os/bazzite@sha256:$digest
-image_id=$(podman pull --quiet --retry 4 "$ref")
+for attempt in 1 2 3; do
+    if image_id=$(podman pull --quiet "$ref"); then break; fi
+    (( attempt < 3 )) || exit 1
+    sleep 10
+done
 system=$(podman image mount "$image_id")
 rsync -aHAX --numeric-ids --filter='-x security.selinux' \
     --exclude=/boot/ --exclude=/usr/lib/modules/ --exclude=/usr/lib/firmware/ \
@@ -36,7 +40,7 @@ rsync -aHAX --numeric-ids --filter='-x security.selinux' \
 podman image unmount "$image_id"
 podman image rm "$image_id"
 mkdir -p "$root"/{boot,dev,proc,sys,run,tmp,var/{lib,tmp,home,roothome}}
-[[ ! -e $root/var/lib/flatpak ]] || rmdir "$root/var/lib/flatpak"
+rm -rf "$root/var/lib/flatpak"
 mv "$stage/flatpak" "$root/var/lib/flatpak"
 # bootc normally supplies these writable locations via the deployment.
 for dir in root home; do
@@ -49,7 +53,7 @@ guest sh -ec 'for dir in /opt /usr/local /srv /mnt /media; do
     if test -L "$dir"; then mkdir -p "$(readlink -m "$dir")"; fi
 done'
 guest cat /etc/os-release
-guest sh -ec '. /etc/os-release; test "$ID" = bazzite && test "$VERSION_ID" = "$1"' sh "${version%%.*}"
+guest sh -ec '. /etc/os-release; test "$ID" = bazzite && test "${VERSION_ID%%.*}" = "$1"' sh "${version%%.*}"
 test "$(guest rpm --eval '%{_arch}')" = x86_64
 guest rpm -q kwin plasma-workspace dolphin steam mesa-vulkan-drivers terra-xorg-x11-server-Xwayland python3 sudo
 guest rpm -qa --qf '%{NAME}\t%{EVR}.%{ARCH}\n' | LC_ALL=C sort > "$output/installed-packages.tsv"
@@ -62,7 +66,7 @@ systemctl --root="$root" mask sddm.service bootc-fetch-apply-updates.timer \
     rpm-ostreed-automatic.timer ublue-update.timer systemd-oomd.service
 python3 "$scripts/stage-ubuntu-system-graphics.py" "$root" --bazzite
 image="WSX-Bazzite-$version-desktop.wsl"
-tar -C "$root" --numeric-owner --acls --xattrs '--xattrs-include=*' --selinux --format=pax -czf "$output/$image" .
+tar -C "$root" --numeric-owner --acls --xattrs '--xattrs-include=*' --selinux --format=pax -I "pigz -1" -cf "$output/$image" .
 python3 "$scripts/verify-wsl-archive.py" "$root" "$output/$image" > "$output/archive-verification.json"
 (cd "$output" && sha256sum "$image" *.json *.tsv *.sha256 > SHA256SUMS)
 rm -rf "$stage"

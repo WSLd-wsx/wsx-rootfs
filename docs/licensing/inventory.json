@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "72140da4e1346de388042bc83030adab7b158948",
+  "head": "a6842ef4c6cba9a1cd9918729827437f92c96ca6",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -239,7 +239,7 @@
     },
     {
       "path": ".github/workflows/wsx-bazzite-rootfs.yml",
-      "sha256": "8767ab6771a41f1dfca48d28f56ea3374ca26c34390aa9ac1f315efbea3a1524",
+      "sha256": "39d80988932b1ca14f8254da5aa7a3263414809c37648633b8f3a4eab5b55c2f",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -311,6 +311,7 @@
       "source_index": [],
       "first_local_commit": "8080a3e6031b0f7a82543fd85cdd468de469f1be",
       "local_change_commits": [
+        "a6842ef4c6cba9a1cd9918729827437f92c96ca6",
         "8080a3e6031b0f7a82543fd85cdd468de469f1be"
       ],
       "observations": [
@@ -1423,7 +1424,7 @@
     },
     {
       "path": "distros/bazzite/build-iso.sh",
-      "sha256": "09509913248e0d34e8b307ed0cc3b9e56272e82934c8157e20e614c74a4be439",
+      "sha256": "9318a4bac559026f69732fc416b76b8835e262549c7be9639f044afaf28653e5",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
