@@ -26,9 +26,25 @@ guest() { LC_ALL=C DEBIAN_FRONTEND=noninteractive chroot "$root" "$@"; }
 test "$(guest sh -c '. /etc/os-release; echo "$ID $VERSION_ID"')" = "pop $version"
 test "$(guest dpkg --print-architecture)" = amd64
 
+inventory() {
+    guest dpkg-query -W -f='${binary:Package}\t${Version}\t${db:Status-Status}\n' |
+        awk -F '\t' '$3 == "installed" {print $1 "\t" $2}' |
+        LC_ALL=C sort
+}
+desktop_defaults() {
+    (cd "$root" && find etc/skel etc/xdg usr/share/wayland-sessions usr/share/backgrounds \
+        -type f ! -iname '*installer*' -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum)
+}
+inventory > "$stage/original.tsv"
+desktop_defaults > "$stage/before.sha256"
+
 # These two protected metapackages require a physical kernel. Keep the
 # COSMIC metapackage and its desktop dependencies across future autoremoves.
-guest apt-mark manual pop-de-cosmic cosmic-session cosmic-comp mesa-vulkan-drivers xwayland
+guest apt-cache depends --installed pop-desktop pop-server |
+    awk '$1 ~ /^\|?(PreDepends|Depends|Recommends):$/ && $2 ~ /^[a-z0-9]/ {print $2}' |
+    sort -u > "$stage/defaults"
+mapfile -t defaults < "$stage/defaults"
+guest apt-mark manual pop-de-cosmic cosmic-session cosmic-comp mesa-vulkan-drivers xwayland "${defaults[@]}"
 guest dpkg --force-remove-protected --purge pop-desktop pop-server
 
 # Only remove installed Live, installer and physical boot packages.
@@ -40,11 +56,12 @@ mapfile -t obsolete < "$stage/removable"
 guest apt-get -s --no-download purge "${obsolete[@]}" | tee "$stage/plan"
 awk '/^Inst / {exit 1} /^(Remv|Purg) / {sub(/:amd64$/, "", $2); print $2}' "$stage/plan" |
     sort -u > "$stage/planned"
-# Permit dependent physical-machine metapackages, never a desktop removal.
-comm -13 "$stage/removable" "$stage/planned" | tee "$stage/extra"
-if grep -Ev '^(pop-upgrade|pop-default-settings-ntsync|system76-power|dkms|efibootmgr|fwupd-signed)$' "$stage/extra"; then
-    exit 1
-fi
+# The ISO protects the Secure Boot chain. Allow its removal only when
+# the offline solver selects exactly the requested physical packages.
+diff -u "$stage/removable" "$stage/planned"
+
+printf '%s\n' pop-desktop pop-server > "$stage/removed"
+cat "$stage/planned" >> "$stage/removed"
 
 policy="$root/usr/sbin/policy-rc.d"
 if [[ -e $policy || -L $policy ]]; then mv "$policy" "$stage/policy"; fi
@@ -56,7 +73,7 @@ mknod -m 666 "$root/dev/zero" c 1 5
 mknod -m 666 "$root/dev/random" c 1 8
 mknod -m 666 "$root/dev/urandom" c 1 9
 mount -t proc -o nosuid,nodev,noexec proc "$root/proc"
-guest apt-get -y --no-download purge "${obsolete[@]}"
+guest apt-get -y --no-download --allow-remove-essential purge "${obsolete[@]}"
 guest apt-get check
 guest passwd -l root
 if guest getent passwd pop-os >/dev/null; then guest userdel pop-os; fi
@@ -71,11 +88,14 @@ python3 "$scripts/sanitize-rootfs.py" "$root"
 bash "$scripts/configure-native-wsl.sh" "$root"
 python3 "$scripts/stage-ubuntu-system-graphics.py" "$root" --popos
 grep -il cosmic "$root"/usr/share/wayland-sessions/*.desktop
-guest sh -ec 'command -v cosmic-comp; command -v cosmic-session; command -v python3; command -v sudo'
+guest sh -ec 'command -v cosmic-comp; command -v cosmic-session || command -v start-cosmic; command -v python3; command -v sudo'
 compgen -G "$root/usr/share/vulkan/icd.d/virtio_icd*.json" >/dev/null
-guest dpkg-query -W -f='${binary:Package}\t${Version}\t${db:Status-Status}\n' |
-    awk -F '\t' '$3 == "installed" {print $1 "\t" $2}' |
-    LC_ALL=C sort > "$output/installed-packages.tsv"
+inventory > "$output/installed-packages.tsv"
+# Compare every retained package and version, including all default apps.
+awk 'NR == FNR {removed[$1]; next} {name=$1; sub(/:amd64$/, "", name)} !(name in removed)' "$stage/removed" "$stage/original.tsv" > "$stage/expected.tsv"
+diff -u "$stage/expected.tsv" "$output/installed-packages.tsv"
+desktop_defaults > "$stage/after.sha256"
+diff -u "$stage/before.sha256" "$stage/after.sha256"
 guest dpkg --verify cosmic-comp cosmic-session libegl-mesa0 libgbm1 libgl1-mesa-dri mesa-vulkan-drivers xwayland > "$output/graphics-verification.txt"
 guest dpkg --audit > "$output/dpkg-audit.txt"
 for report in graphics-verification dpkg-audit; do
