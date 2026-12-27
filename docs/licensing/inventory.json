@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "9178836600a2881b7fb8aa2d79025caf18635773",
+  "head": "ffe4a88fd54623c9799d754577b3506b648b3339",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -248,6 +248,7 @@
       "source_index": [],
       "first_local_commit": "1fe603af887fd9200df25cd4e3fbdcae0505301f",
       "local_change_commits": [
+        "ffe4a88fd54623c9799d754577b3506b648b3339",
         "85f4a7e175f18d7726a5dcaa72b30005ab78c2f5",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f"
       ],
@@ -1436,6 +1437,7 @@
       "source_index": [],
       "first_local_commit": "1fe603af887fd9200df25cd4e3fbdcae0505301f",
       "local_change_commits": [
+        "ffe4a88fd54623c9799d754577b3506b648b3339",
         "85f4a7e175f18d7726a5dcaa72b30005ab78c2f5",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f"
       ],
@@ -10582,7 +10584,7 @@
     },
     {
       "path": "schema/manifest-v1.schema.json",
-      "sha256": "628e9601689cd13e2df0d1d89dcb41b3913b357d95c81da2aa03ce23e5349451",
+      "sha256": "6e82c321be7c09477b51d21b3548d85e1f07345e16ecda7c695e87693f93ab0c",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11409,7 +11411,7 @@
     },
     {
       "path": "scripts/contract.py",
-      "sha256": "80895ef51019976c46ca5e906816b7edfbb545260741d61357e98b9e33ebcfdb",
+      "sha256": "35e252f12ca26074e59f701eb377b715224b04f3471f0de76155f5036ff790ba",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12688,6 +12690,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "ffe4a88fd54623c9799d754577b3506b648b3339",
         "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "b4d174747b78a6f368680fabd52607f69c295735",
         "bbdad4cbfd68eed3e3ceb64471fee1dabb98b442",
@@ -14471,7 +14474,7 @@
     },
     {
       "path": "tests/test_debian_iso.py",
-      "sha256": "ff1f77c8a5c460d5f62d3a1e62819197243738ac7e8928a07bc4a726b71866f1",
+      "sha256": "15b14c3ea656c61dabb5723775dfbcd190bf7fee63ba3bed2518dcfa08f61856",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",

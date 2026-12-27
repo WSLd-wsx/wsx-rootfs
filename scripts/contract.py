@@ -49,8 +49,8 @@ def image_order(value, distro=None):
         year, month, day, run = (int(part or 0) for part in CACHYOS_ISO_IMAGE.fullmatch(value).groups())
         day_of_release = date(year + 2000, month, day)
         return day_of_release.year, day_of_release.month, day_of_release.day, run
-    if distro == 'WSX-debian' and not re.fullmatch(rf'{DEBIAN_VERSION}-[1-9][0-9]*', value):
-        raise ValueError('Expected Debian point release and run ID')
+    if distro == 'WSX-debian' and not re.fullmatch(rf'{DEBIAN_VERSION}(?:-[1-9][0-9]*)?', value):
+        raise ValueError('Expected Debian point release with optional run ID')
     if distro == 'WSX-popos' and not re.fullmatch(rf'{POPOS_VERSION}(?:-[1-9][0-9]*)?', value):
         raise ValueError('Expected Pop!_OS release with optional run ID')
     pattern = UBUNTU_IMAGE if distro in ('WSX-ubuntu', 'WSX-popos') else IMAGE
@@ -165,12 +165,12 @@ def validate(manifest):
     for key in ('sha256', 'build_identity'):
         if not HEX.fullmatch(manifest[key]):
             raise ValueError('Invalid digest: ' + key)
-    # Promotion strips the Pop!_OS run suffix but preserves the original
+    # Promotion strips the Debian or Pop!_OS run suffix but preserves the original
     # revision, which source delivery checks against the build inputs.
     if distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-bazzite', 'WSX-nixos'):
         if archive_format != 'tar.xz' or not desktop_system_graphics(manifest):
             raise ValueError('Invalid desktop Live image contract')
-        if (distro != 'WSX-popos' or suffix) and manifest['wsx_revision'] != order[3]:
+        if (distro not in ('WSX-debian', 'WSX-popos') or suffix) and manifest['wsx_revision'] != order[3]:
             raise ValueError('Revision mismatch')
     iso = distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-bazzite', 'WSX-nixos') or cachyos_iso(distro, image)
     if distro == 'WSX-ubuntu' or iso or (distro == 'WSX-omarchy' and '-r' not in image and not omarchy_package_image(manifest)):
