@@ -11,6 +11,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 from contract import parse_install, release_tag, validate
 from kali_iso import metadata, select
+from payload_contract import split_archive, verify_archive
 from source_delivery import check_public_source_delivery
 
 
@@ -55,6 +56,11 @@ class KaliLive(unittest.TestCase):
             self.assertRegex(release_tag(manifest), r'^WSX-Kali-20[0-9]{2}-W[0-9]{2}-123$')
             self.assertEqual(parse_install(release_tag(manifest)), ('WSX-kali', manifest['image_version']))
             self.assertEqual(manifest['archive_format'], 'tar.xz')
+            archive = output / manifest['asset_name']
+            manifest['archive_parts'] = split_archive(archive, limit=manifest['compressed_size'] // 2)
+            verify_archive(output, validate(manifest))
+            with self.assertRaises(ValueError):
+                verify_archive(output, dict(manifest, image_version='2026-W99-123'))
             sources = json.loads((output / 'sources.json').read_text())
             check_public_source_delivery(output, sources)
             sources['build_inputs']['upstream_desktop_iso_sha256'] = '0' * 64

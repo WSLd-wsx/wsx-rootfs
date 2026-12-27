@@ -21,6 +21,20 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Pin the run tag to the checked out commit
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          week=$(date -u +%G-W%V)
+          echo "week=$week" >> "$GITHUB_OUTPUT"
+          ref="tags/WSX-Kali-$week-$GITHUB_RUN_ID"
+          api="repos/$GITHUB_REPOSITORY/git"
+          if ! gh api "$api/ref/$ref" --silent; then
+            gh api --method POST "$api/refs" -f ref="refs/$ref" -f sha="$GITHUB_SHA"
+          fi
+          test "$(gh api "$api/ref/$ref" --jq .object.sha)" = "$GITHUB_SHA"
       - name: Check source and prepare runner
         run: |
           set -euo pipefail
@@ -64,8 +78,9 @@ jobs:
           set -euo pipefail
           contract=$(jq -r .runtime_receipt_sha256 components/desktop-runtime/contract.json)
           python3 scripts/bundle-ubuntu-system-graphics.py out/stock out/release "$GITHUB_RUN_ID" \
-            "$contract" --kali --public --run-id "$GITHUB_RUN_ID"
+            "$contract" --kali --kali-week "${{ steps.tag.outputs.week }}" --public --run-id "$GITHUB_RUN_ID"
       - name: Publish the verified prerelease
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -84,3 +99,12 @@ jobs:
           EOF
           cat "$notes" >> "$GITHUB_STEP_SUMMARY"
           python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/release --public-prerelease --notes-file "$notes"
+      - name: Preserve verified assets if GitHub rejects publication
+        if: failure() && steps.publish.outcome == 'failure'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: WSX-Kali-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: out/release/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3

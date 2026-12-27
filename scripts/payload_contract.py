@@ -48,8 +48,14 @@ def archive_assets(manifest):
     if 'archive_parts' not in manifest:
         return {name: full}
     parts = manifest['archive_parts']
-    _, _, suffix = manifest['image_version'].partition('-')
-    if (manifest.get('archive_format') != 'tar.xz' or (suffix and not suffix.isdecimal())
+    if manifest.get('distribution_id') == 'WSX-kali':
+        from kali_iso import image_order
+        image_order(manifest['image_version'])
+    else:
+        _, _, suffix = manifest['image_version'].partition('-')
+        if suffix and not suffix.isdecimal():
+            raise ValueError('Invalid split archive version')
+    if (manifest.get('archive_format') != 'tar.xz'
             or not isinstance(parts, list) or not 2 <= len(parts) <= MAX_ARCHIVE_PARTS):
         raise ValueError('Invalid split archive')
     for part in parts:

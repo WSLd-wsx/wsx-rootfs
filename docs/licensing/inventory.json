@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "bbdad4cbfd68eed3e3ceb64471fee1dabb98b442",
+  "head": "b4d174747b78a6f368680fabd52607f69c295735",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -335,7 +335,7 @@
     },
     {
       "path": ".github/workflows/wsx-kali-rootfs.yml",
-      "sha256": "b608aeb4fb5567a1821ea63db319257ef397ce9ab3e75f5e34e0b5156399ef18",
+      "sha256": "f2f9136055112bd0d44241fc628332aa8d59a90a894adc9822e08f21978b9aab",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -354,12 +354,12 @@
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         },
         {
-          "line": 28,
+          "line": 42,
           "kind": "mention",
           "text": "          python3 scripts/audit-licenses.py --check"
         },
         {
-          "line": 29,
+          "line": 43,
           "kind": "mention",
           "text": "          python3 scripts/audit-license-modules.py"
         }
@@ -376,6 +376,7 @@
       "source_index": [],
       "first_local_commit": "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
       "local_change_commits": [
+        "b4d174747b78a6f368680fabd52607f69c295735",
         "1101074fafb22c2279ee28c6eecfb68e1db7bf7a",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046"
       ],
@@ -11070,7 +11071,7 @@
     },
     {
       "path": "scripts/bundle-ubuntu-system-graphics.py",
-      "sha256": "143507f76adda20f5ecf0516c70e99f7cd05c74ca297d06ce4d27fdc3fe23cf7",
+      "sha256": "89ae8b86bbe1e328a429880ff8a539e22b52c6e6824e7c7b02691da4100c562d",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11405,7 +11406,7 @@
     },
     {
       "path": "scripts/contract.py",
-      "sha256": "2fab56346f2c77e9b727606f6b2428639f12ab476a17dd09c07b5e64aff85490",
+      "sha256": "80895ef51019976c46ca5e906816b7edfbb545260741d61357e98b9e33ebcfdb",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11931,7 +11932,7 @@
     },
     {
       "path": "scripts/kali_iso.py",
-      "sha256": "234f38871f00156336c4cc17a5f4716d6e79ea59c0871c5dbc360d511dee059c",
+      "sha256": "02810e6809c2e97d351d4ff1516ebd5f5862318f5907894bde98ae3a31a78b62",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12100,7 +12101,7 @@
     },
     {
       "path": "scripts/payload_contract.py",
-      "sha256": "cea9824837818e015e713d06f8279961e82d9c2c36aeba0374a7c0c596859d36",
+      "sha256": "fcc5cae90c9d2c2358fbfbe16ecce800bd959a25aa69faaa130a12ae777bc51c",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12672,7 +12673,7 @@
     },
     {
       "path": "scripts/publish.py",
-      "sha256": "cfb5c1c19fb57f8faddad9fe9727368a677ac397e041c9f3a4fb87ee936133b9",
+      "sha256": "0c81a3e8090ddb4bf99806a503395f3c4f84fedd4248fd9e6daf2372a2cb80f1",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12681,6 +12682,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "b4d174747b78a6f368680fabd52607f69c295735",
         "bbdad4cbfd68eed3e3ceb64471fee1dabb98b442",
         "25aed2573eb8062090a56dad1d68df9b380d84db",
         "af10552d7214d5936bfb9ae5f098df60d429ac70",
@@ -14646,7 +14648,7 @@
     },
     {
       "path": "tests/test_kali_iso.py",
-      "sha256": "33a3394ad7785de9356630c70ba7ebaabac518e590c60e383c8103437d68a15a",
+      "sha256": "add7a5edcf999b42ad9b6f4b6b9f97d2811e999d65734021081e916724793e7c",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",

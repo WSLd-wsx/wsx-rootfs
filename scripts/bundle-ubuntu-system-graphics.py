@@ -127,7 +127,7 @@ def bundle(args):
         source['iso_snap_seed_inventory_sha256'] = digest(snap_seed)
     if args.run_id:
         archive_format = 'tar.xz'
-        prefix = datetime.now(timezone.utc).strftime('%G-W%V') if args.kali else upstream
+        prefix = (args.kali_week or datetime.now(timezone.utc).strftime('%G-W%V')) if args.kali else upstream
         version = f'{prefix}-{args.run_id}'
         compression = ['xz', '-9', '-T4', '--stdout']
         decompression = ['xz', '-dc']
@@ -239,12 +239,15 @@ if __name__ == '__main__':
     live.add_argument('--bazzite', action='store_true', help='Bundle a Bazzite KDE deployment')
     live.add_argument('--fedora', action='store_true', help='Bundle a Fedora Workstation Live build')
     live.add_argument('--popos', action='store_true', help='Bundle a Pop!_OS COSMIC build')
+    parser.add_argument('--kali-week', help='UTC ISO week pinned at workflow start')
     live.add_argument('--kali', action='store_true', help='Bundle a Kali Live build')
     live.add_argument('--debian', action='store_true', help='Bundle a Debian GNOME Live build')
     parser.add_argument('--public', action='store_true', help='Build a public release payload')
     parser.add_argument('--run-id', type=int, help='Publish an xz build under this GitHub Actions run ID')
     parser.add_argument('--compression-level', type=int, choices=(3, 19, 22), default=3)
     args = parser.parse_args()
+    if args.kali_week is not None and (not args.kali or not re.fullmatch(r'20[0-9]{2}-W[0-9]{2}', args.kali_week)):
+        parser.error('Expected a Kali ISO week')
     if args.revision < 1:
         parser.error('revision must be positive')
     if args.run_id is not None and args.run_id < 1:

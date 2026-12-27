@@ -6,7 +6,7 @@ import json
 import re
 from popos_iso import VERSION as POPOS_VERSION
 from debian_iso import VERSION as DEBIAN_VERSION
-from kali_iso import VERSION as KALI_VERSION
+import kali_iso
 from payload_contract import asset_names
 
 DISTRIBUTIONS = ('WSX-omarchy', 'WSX-cachyos-plasma', 'WSX-ubuntu', 'WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-bazzite', 'WSX-nixos')
@@ -44,12 +44,7 @@ def image_order(value, distro=None):
             raise ValueError('Expected Fedora release and run ID')
         return int(match[1]), 0, 0, int(match[2])
     if distro == 'WSX-kali':
-        match = re.fullmatch(r'(20[0-9]{2})-W([0-9]{2})-([1-9][0-9]*)', value)
-        if not match:
-            raise ValueError('Expected Kali ISO week and run ID')
-        year, week, run = map(int, match.groups())
-        date.fromisocalendar(year, week, 1)
-        return year, week, 0, run
+        return kali_iso.image_order(value)
     if cachyos_iso(distro, value):
         year, month, day, run = (int(part or 0) for part in CACHYOS_ISO_IMAGE.fullmatch(value).groups())
         day_of_release = date(year + 2000, month, day)
@@ -157,7 +152,7 @@ def validate(manifest):
         raise ValueError('Revision mismatch')
     upstream, _, suffix = image.partition('-')
     if distro == 'WSX-kali':
-        if not re.fullmatch(KALI_VERSION, manifest['upstream_release']):
+        if not re.fullmatch(kali_iso.VERSION, manifest['upstream_release']):
             raise ValueError('Invalid Kali upstream release')
     elif manifest['upstream_release'].removeprefix('v') != upstream:
         raise ValueError('Upstream version mismatch')

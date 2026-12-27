@@ -1,11 +1,21 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Resolve the standard AMD64 Live image from Kali's signed current checksums."""
+from datetime import date
 import json
 import re
 import sys
 
 GRAPHICS = ('xfce4-session', 'xfce4-panel', 'xfwm4', 'xfdesktop4', 'xserver-xorg-core', 'mesa-vulkan-drivers')
 VERSION = r'20[0-9]{2}\.[1-9][0-9]*[a-z]?'
+
+
+def image_order(value):
+    match = re.fullmatch(r'(20[0-9]{2})-W([0-9]{2})-([1-9][0-9]*)', value)
+    if not match:
+        raise ValueError('Expected Kali ISO week and run ID')
+    year, week, run = map(int, match.groups())
+    date.fromisocalendar(year, week, 1)
+    return year, week, 0, run
 
 
 def metadata(version, digest):
