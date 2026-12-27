@@ -170,8 +170,7 @@ def validate(manifest):
     if distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-bazzite', 'WSX-nixos'):
         if archive_format != 'tar.xz' or not desktop_system_graphics(manifest):
             raise ValueError('Invalid desktop Live image contract')
-        if (distro not in ('WSX-bazzite', 'WSX-debian', 'WSX-fedora-workstation',
-                           'WSX-popos', 'WSX-nixos') or suffix) and manifest['wsx_revision'] != order[3]:
+        if order[3] and manifest['wsx_revision'] != order[3]:
             raise ValueError('Revision mismatch')
     iso = distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-bazzite', 'WSX-nixos') or cachyos_iso(distro, image)
     if distro == 'WSX-ubuntu' or iso or (distro == 'WSX-omarchy' and '-r' not in image and not omarchy_package_image(manifest)):

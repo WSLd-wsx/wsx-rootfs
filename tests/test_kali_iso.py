@@ -11,7 +11,8 @@ SCRIPTS = Path(__file__).resolve().parents[1] / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 from contract import parse_install, release_tag, validate
 from kali_iso import metadata, select
-from payload_contract import split_archive, verify_archive
+from payload_contract import archive_assets, split_archive, verify_archive
+from test_promote_release import promotion
 from source_delivery import check_public_source_delivery
 
 
@@ -59,6 +60,21 @@ class KaliLive(unittest.TestCase):
             archive = output / manifest['asset_name']
             manifest['archive_parts'] = split_archive(archive, limit=manifest['compressed_size'] // 2)
             verify_archive(output, validate(manifest))
+            with self.assertRaises(ValueError):
+                validate(dict(manifest, wsx_revision=124))
+            marker = json.loads((output / 'completion.json').read_text())
+            del marker['assets'][manifest['asset_name']]
+            marker['assets'].update(archive_assets(manifest))
+            target = promotion.stable_tag(release_tag(manifest))
+            stable, files = promotion.retag_payload(manifest, marker, target)
+            self.assertEqual(stable['wsx_revision'], 123)
+            self.assertEqual(stable['image_version'], manifest['image_version'].removesuffix('-123'))
+            self.assertEqual(stable['sha256'], manifest['sha256'])
+            self.assertEqual(stable['archive_parts'], manifest['archive_parts'])
+            self.assertNotIn(b'-123-x86_64', files['SHA256SUMS'])
+            restored, _ = promotion.retag_payload(stable, json.loads(files['completion.json']), release_tag(manifest))
+            self.assertEqual(restored, manifest)
+            (output / 'manifest.json').write_bytes(files['manifest.json'])
             with self.assertRaises(ValueError):
                 verify_archive(output, dict(manifest, image_version='2026-W99-123'))
             sources = json.loads((output / 'sources.json').read_text())

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "d67370e3c1b7f74aca266af95c9185038be39091",
+  "head": "f8f9d416cf7a86bc888ebd4f5a2194077e861afc",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -6961,7 +6961,7 @@
     },
     {
       "path": "docs/local-build.md",
-      "sha256": "d2aac3db4ddd7999e6fbe786b76ec5709891d8ab1dd8ab02d21d8d7faf8a8b4f",
+      "sha256": "d109b482cfc7c7908f053a228b84cac4b2a20671ab3a4270525feb4b94106cbf",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -10587,7 +10587,7 @@
     },
     {
       "path": "schema/manifest-v1.schema.json",
-      "sha256": "959ea997dbacdbbac0daddea86a357957860f0a1cc607dd3695da085e51cd078",
+      "sha256": "bea2731a8650b5f2650df5e5caa29861cd6e69ac638ee01cec600acf1631f7ef",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10596,6 +10596,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "f8f9d416cf7a86bc888ebd4f5a2194077e861afc",
         "d67370e3c1b7f74aca266af95c9185038be39091",
         "f99682fc155ee589688c8632cf9dabe21c332898",
         "77e85809ab60e768375fcb1069156f37b2c758e0",
@@ -11417,7 +11418,7 @@
     },
     {
       "path": "scripts/contract.py",
-      "sha256": "7c02eeb63c9a32a532de4197e4ee3305c5107b9252d036bff9b9881d39fb0662",
+      "sha256": "6420f389f04aadd3319ca809b2f6d51a589a57ae759db5372d1c049ae6960c98",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11426,6 +11427,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "f8f9d416cf7a86bc888ebd4f5a2194077e861afc",
         "d67370e3c1b7f74aca266af95c9185038be39091",
         "f99682fc155ee589688c8632cf9dabe21c332898",
         "77e85809ab60e768375fcb1069156f37b2c758e0",
@@ -11947,7 +11949,7 @@
     },
     {
       "path": "scripts/kali_iso.py",
-      "sha256": "02810e6809c2e97d351d4ff1516ebd5f5862318f5907894bde98ae3a31a78b62",
+      "sha256": "b6f8b517174804a352035f8334dea375d79495f8c920fd6e422d84bb50c6649f",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12638,7 +12640,7 @@
     },
     {
       "path": "scripts/promote-release.py",
-      "sha256": "5b942ec94cdbf40470e90d126fc9f7d90555356c95688ec32ec896c47cc83200",
+      "sha256": "8a0320740727bb42943a49de0175d9bce73fe18409b9e6d80ce4a326bf54c257",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -14558,6 +14560,7 @@
       "source_index": [],
       "first_local_commit": "8080a3e6031b0f7a82543fd85cdd468de469f1be",
       "local_change_commits": [
+        "f8f9d416cf7a86bc888ebd4f5a2194077e861afc",
         "8080a3e6031b0f7a82543fd85cdd468de469f1be"
       ],
       "observations": [
@@ -14669,7 +14672,7 @@
     },
     {
       "path": "tests/test_kali_iso.py",
-      "sha256": "add7a5edcf999b42ad9b6f4b6b9f97d2811e999d65734021081e916724793e7c",
+      "sha256": "f88d50c9aa59603425456dfd98e27fba6dda4393ed8ff1a7320c3f7959c1a34e",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -15136,7 +15139,7 @@
     },
     {
       "path": "tests/test_promote_release.py",
-      "sha256": "b82f454e280282ad6bf5a454649323fdb3b1ee91ab0601e80f038a025ee7b988",
+      "sha256": "977b92222679db3c09ac931520c374e72e63e2e925ab1182dd760d0344d807a1",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",

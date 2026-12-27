@@ -24,7 +24,8 @@ applications. It removes Live boot and physical hardware packages offline and
 checks the remaining package versions against the ISO. Desktop launch requires
 a WSX client with a native Xfce adapter.
 Prereleases use the UTC ISO week and Actions run ID, e.g. `WSX-Kali-2026-W52-123`.
-The upstream point release is recorded independently in the manifest.
+Promotion removes only the run ID from the tag and filenames, e.g. `WSX-Kali-2026-W52`.
+The manifest retains the upstream point release and the original build run ID.
 
 ## Debian GNOME desktop parity
 

@@ -10,10 +10,10 @@ VERSION = r'20[0-9]{2}\.[1-9][0-9]*[a-z]?'
 
 
 def image_order(value):
-    match = re.fullmatch(r'(20[0-9]{2})-W([0-9]{2})-([1-9][0-9]*)', value)
+    match = re.fullmatch(r'(20[0-9]{2})-W([0-9]{2})(?:-([1-9][0-9]*))?', value)
     if not match:
-        raise ValueError('Expected Kali ISO week and run ID')
-    year, week, run = map(int, match.groups())
+        raise ValueError('Expected Kali ISO week with optional run ID')
+    year, week, run = map(int, match.groups('0'))
     date.fromisocalendar(year, week, 1)
     return year, week, 0, run
 

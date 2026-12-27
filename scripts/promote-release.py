@@ -25,8 +25,9 @@ RENAMED_METADATA = ('manifest.json', 'SHA256SUMS', 'completion.json')
 
 def stable_tag(tag):
     _, version = parse_install(tag)
-    _, _, suffix = (version or '').partition('-')
-    return tag.rsplit('-', 1)[0] if RUN_ID.fullmatch(suffix) else tag
+    # Kali's ISO week contains a hyphen, and Fedora's bare version is numeric.
+    _, separator, suffix = (version or '').rpartition('-')
+    return tag.rsplit('-', 1)[0] if separator and RUN_ID.fullmatch(suffix) else tag
 
 def api(path):
     return json.loads(subprocess.check_output(['gh','api',path],text=True))
