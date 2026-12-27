@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "483738a88153b9c8c8bec1552397efb3c59f5f53",
+  "head": "9178836600a2881b7fb8aa2d79025caf18635773",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -239,7 +239,7 @@
     },
     {
       "path": ".github/workflows/wsx-bazzite-rootfs.yml",
-      "sha256": "39d80988932b1ca14f8254da5aa7a3263414809c37648633b8f3a4eab5b55c2f",
+      "sha256": "034a227757dc331c2542ab258f342900a15c52e292b235925db2ee4776c605ad",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1427,7 +1427,7 @@
     },
     {
       "path": "distros/bazzite/build-iso.sh",
-      "sha256": "9318a4bac559026f69732fc416b76b8835e262549c7be9639f044afaf28653e5",
+      "sha256": "cfc4195f9548aa240c1a4fd0ffef44f402496abc9fcbb33de2156c7afecf76e6",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -2265,6 +2265,7 @@
       "source_index": [],
       "first_local_commit": "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
       "local_change_commits": [
+        "9178836600a2881b7fb8aa2d79025caf18635773",
         "20a1a67e1c8df43b89df5063567a9282632dc890",
         "f38fc2d2b0358a6ac0f518db8c976b3583dd9f9f",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a"
@@ -12678,7 +12679,7 @@
     },
     {
       "path": "scripts/publish.py",
-      "sha256": "0c81a3e8090ddb4bf99806a503395f3c4f84fedd4248fd9e6daf2372a2cb80f1",
+      "sha256": "1f1d20570e4a018f3d456a1a03e190bb1b242214b5d3e18e21be532d273432d3",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",

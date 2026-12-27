@@ -53,7 +53,7 @@ guest sh -ec 'for dir in /opt /usr/local /srv /mnt /media; do
     if test -L "$dir"; then mkdir -p "$(readlink -m "$dir")"; fi
 done'
 guest cat /etc/os-release
-guest sh -ec '. /etc/os-release; test "$ID" = bazzite && test "${VERSION_ID%%.*}" = "$1"' sh "${version%%.*}"
+guest sh -ec '. /etc/os-release; test "$ID" = bazzite && test "$IMAGE_ID" = "bazzite-$1"' sh "$version"
 test "$(guest rpm --eval '%{_arch}')" = x86_64
 guest rpm -q kwin plasma-workspace dolphin steam mesa-vulkan-drivers terra-xorg-x11-server-Xwayland python3 sudo
 guest rpm -qa --qf '%{NAME}\t%{EVR}.%{ARCH}\n' | LC_ALL=C sort > "$output/installed-packages.tsv"

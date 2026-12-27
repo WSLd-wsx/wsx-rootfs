@@ -52,6 +52,19 @@ jobs:
           aria2c --dir=out/inputs --out="$iso" --split=8 --max-connection-per-server=8 \
             --max-tries=5 --retry-wait=5 --file-allocation=none "$base"
           echo "filename=$iso" >> "$GITHUB_OUTPUT"
+      - name: Pin the audited release tag before building
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version out/inputs/iso.json)
+          ref="tags/WSX-Bazzite-$version-$GITHUB_RUN_ID"
+          # Never move an existing tag, including on a retry.
+          api="repos/$GITHUB_REPOSITORY/git"
+          if ! gh api "$api/ref/$ref" --silent; then
+            gh api --method POST "$api/refs" -f ref="refs/$ref" -f sha="$GITHUB_SHA"
+          fi
+          test "$(gh api "$api/ref/$ref" --jq .object.sha)" = "$GITHUB_SHA"
       - name: Build and verify the WSL filesystem
         env:
           ISO: ${{ steps.iso.outputs.filename }}
@@ -66,19 +79,6 @@ jobs:
           contract=$(jq -r .runtime_receipt_sha256 components/desktop-runtime/contract.json)
           python3 scripts/bundle-ubuntu-system-graphics.py out/stock out/release "$GITHUB_RUN_ID" \
             "$contract" --bazzite --public --run-id "$GITHUB_RUN_ID"
-      - name: Pin the audited release tag before compression
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          version=$(jq -r .version out/inputs/iso.json)
-          ref="tags/WSX-Bazzite-$version-$GITHUB_RUN_ID"
-          # Never move an existing tag, including on a retry.
-          api="repos/$GITHUB_REPOSITORY/git"
-          if ! gh api "$api/ref/$ref" --silent; then
-            gh api --method POST "$api/refs" -f ref="refs/$ref" -f sha="$GITHUB_SHA"
-          fi
-          test "$(gh api "$api/ref/$ref" --jq .object.sha)" = "$GITHUB_SHA"
       - name: Publish the verified prerelease
         id: publish
         env:
