@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
+  "head": "ce73919b0537321bcd4dc581d03c71a614d12ba3",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -1941,7 +1941,7 @@
     },
     {
       "path": "distros/fedora-workstation/build-iso.sh",
-      "sha256": "826ca0f395b2264a76af48604bdb61011bbd16dbf6672bc6d358b70971ad8895",
+      "sha256": "0a1a9b1e46881850a53aaa097345535fd3c32d771a5968042c86b388366234ee",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1995,6 +1995,7 @@
       "source_index": [],
       "first_local_commit": "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
       "local_change_commits": [
+        "ce73919b0537321bcd4dc581d03c71a614d12ba3",
         "72140da4e1346de388042bc83030adab7b158948",
         "11ec4455fbc4ddf94298af9fde9bed696ae14663",
         "1101074fafb22c2279ee28c6eecfb68e1db7bf7a",
@@ -2019,6 +2020,7 @@
       "source_index": [],
       "first_local_commit": "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
       "local_change_commits": [
+        "ce73919b0537321bcd4dc581d03c71a614d12ba3",
         "1101074fafb22c2279ee28c6eecfb68e1db7bf7a",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046"
       ],

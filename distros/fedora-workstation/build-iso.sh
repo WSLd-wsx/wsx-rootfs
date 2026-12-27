@@ -64,7 +64,9 @@ rm -rf "$root/.profile" "$root"/boot/* "$root/etc/xdg/autostart/liveinst-setup.d
 if guest id liveuser >/dev/null 2>&1; then guest userdel liveuser; fi
 python3 "$scripts/sanitize-rootfs.py" "$root"
 bash "$scripts/configure-native-wsl.sh" "$root"
-systemctl --root="$root" mask livesys.service livesys-late.service gdm.service
+# Fedora's tty1 console opens the WSX virtual input devices before GNOME.
+systemctl --root="$root" mask livesys.service livesys-late.service gdm.service kmsconvt@tty1.service
+test "$(readlink "$root/etc/systemd/system/kmsconvt@tty1.service")" = /dev/null
 python3 "$scripts/stage-ubuntu-system-graphics.py" "$root" --fedora
 for tool in modinfo modprobe insmod rmmod runuser; do
     guest test -x "/usr/bin/$tool"
