@@ -57,6 +57,15 @@ umount "$root/proc" "$root/dev"
 rm "$policy"
 if [[ -e $stage/policy || -L $stage/policy ]]; then mv "$stage/policy" "$policy"; fi
 
+# WSX Guest control invokes these tools by absolute path, including before login.
+for tool in modinfo modprobe insmod rmmod runuser; do
+    if [[ ! -x "$root/usr/bin/$tool" ]]; then
+        test -x "$root/usr/sbin/$tool"
+        ln -s "../sbin/$tool" "$root/usr/bin/$tool"
+    fi
+    guest "/usr/bin/$tool" --version
+done
+
 : > "$root/etc/fstab"
 rm -rf "$root"/var/lib/apt/lists/*
 python3 "$scripts/sanitize-rootfs.py" "$root"
