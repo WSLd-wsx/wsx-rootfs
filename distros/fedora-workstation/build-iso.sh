@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -euo pipefail
+[[ $EUID == 0 && $# == 3 ]]
+iso=$(realpath -e "$1")
+metadata=$(realpath -e "$2")
+scripts=$(realpath "$(dirname "$0")/../../scripts")
+mkdir "$3"
+output=$(realpath "$3")
+cp "$metadata" "$output/upstream-iso.json"
+version=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$metadata")
+[[ $version =~ ^[1-9][0-9]*$ ]]
+sha256sum "$iso" | cut -d ' ' -f1 > "$output/upstream-iso.sha256"
+[[ $(cat "$output/upstream-iso.sha256") == "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$metadata")" ]]
+
+stage=$(mktemp -d)
+root=$stage/root
+mkdir "$stage/iso"
+mount -o loop,ro,nodev,nosuid,noexec "$iso" "$stage/iso"
+# Fedora ships an EROFS root under the historical squashfs.img name.
+mkdir "$stage/live" "$root"
+mount -o loop,ro,nodev,nosuid,noexec "$stage/iso/LiveOS/squashfs.img" "$stage/live"
+rsync -aHAX --numeric-ids --filter='-x security.selinux' "$stage/live/" "$root/"
+umount "$stage/live" "$stage/iso"
+guest() { LC_ALL=C chroot "$root" "$@"; }
+test "$(guest sh -c '. /etc/os-release; echo "$ID $VERSION_ID $VARIANT_ID"')" = "fedora $version workstation"
+test "$(guest rpm --eval '%{_arch}')" = x86_64
+inventory() {
+    guest rpm -qa --qf '%{NAME}\t%{EVR}.%{ARCH}\n' | LC_ALL=C sort
+}
+
+
+# Keep any boot or hardware package required by a retained desktop RPM.
+remove_group() {
+    local pattern=$1
+    local -a packages
+    mapfile -t packages < <(awk -v pattern="$pattern" '$1 ~ pattern {print $1}' "$stage/live.tsv")
+    (( ${#packages[@]} )) || return 0
+    if guest rpm -e --test "${packages[@]}"; then
+        guest rpm -e --noscripts --notriggers "${packages[@]}"
+        printf '%s\n' "${packages[@]}" >> "$stage/removed"
+    else
+        echo "Keeping required group: $pattern"
+    fi
+}
+touch "$stage/removed"
+mount -t tmpfs tmpfs "$root/dev"
+mknod -m 666 "$root/dev/null" c 1 3
+mknod -m 666 "$root/dev/urandom" c 1 9
+mount -t proc -o nosuid,nodev,noexec proc "$root/proc"
+inventory > "$stage/live.tsv"
+remove_group '^(anaconda(-.*)?|fedora-welcome|livecd-tools|livesys-scripts|dracut-live)$'
+remove_group '^kernel(-core|-modules(-core|-extra)?)?$'
+remove_group '^(linux-firmware|.*-firmware|microcode_ctl)$'
+remove_group '^(grub2(-.*)?|shim-x64|efibootmgr|os-prober)$'
+guest ldconfig
+guest glib-compile-schemas /usr/share/glib-2.0/schemas
+guest update-desktop-database /usr/share/applications
+umount "$root/proc" "$root/dev"
+
+: > "$root/etc/fstab"
+rm -rf "$root"/boot/* "$root/etc/xdg/autostart/liveinst-setup.desktop"
+if guest id liveuser >/dev/null 2>&1; then guest userdel liveuser; fi
+python3 "$scripts/sanitize-rootfs.py" "$root"
+bash "$scripts/configure-native-wsl.sh" "$root"
+systemctl --root="$root" mask livesys.service livesys-late.service gdm.service
+python3 "$scripts/stage-ubuntu-system-graphics.py" "$root" --fedora
+test -s "$root/usr/share/wayland-sessions/gnome.desktop"
+compgen -G "$root/usr/share/vulkan/icd.d/virtio_icd*.json" >/dev/null
+inventory > "$output/installed-packages.tsv"
+awk 'FILENAME == ARGV[1] {drop[$1] = 1; next} !($1 in drop)' \
+    "$stage/removed" "$stage/live.tsv" > "$stage/expected.tsv"
+diff -u "$stage/expected.tsv" "$output/installed-packages.tsv"
+guest rpm -q fedora-release-workstation gnome-shell mutter nautilus firefox python3 sudo
+guest rpm -V --noscripts gnome-shell mutter mesa-vulkan-drivers xorg-x11-server-Xwayland \
+    > "$output/graphics-verification.txt" || { cat "$output/graphics-verification.txt"; exit 1; }
+image="WSX-Fedora-Workstation-$version-desktop.wsl"
+tar -C "$root" --numeric-owner --acls --xattrs '--xattrs-include=*' --selinux --format=pax -czf "$output/$image" .
+python3 "$scripts/verify-wsl-archive.py" "$root" "$output/$image" > "$output/archive-verification.json"
+(cd "$output" && sha256sum "$image" *.json *.txt *.tsv *.sha256 > SHA256SUMS)
+rm -rf "$stage"

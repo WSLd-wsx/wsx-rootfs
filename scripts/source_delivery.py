@@ -288,6 +288,9 @@ def gnome_graphics_packages(packages):
 
 
 def desktop_graphics_packages(distro, packages):
+    if distro == 'WSX-fedora-workstation':
+        import fedora_iso
+        return fedora_iso.GRAPHICS
     if distro == 'WSX-kali':
         import kali_iso
         return kali_iso.GRAPHICS
@@ -342,14 +345,24 @@ def arch_source_links(distribution, commit, upstream):
 
 
 def check_public_source_delivery(directory, sources):
-    from contract import arch_system_graphics, cachyos_iso, identity, apt_system_graphics
+    from contract import arch_system_graphics, cachyos_iso, identity, desktop_system_graphics
     manifest = json.loads((directory/'manifest.json').read_text())
-    if apt_system_graphics(manifest):
+    if desktop_system_graphics(manifest):
         inputs = sources.get('build_inputs', {})
         packages = sources.get('rootfs_packages', {})
         contract = manifest['desktop_compatibility']
         popos = manifest['distribution_id'] == 'WSX-popos'
-        if popos:
+        if manifest['distribution_id'] == 'WSX-fedora-workstation':
+            import fedora_iso
+            image = fedora_iso.metadata(manifest['upstream_release'], inputs.get('iso_build', ''),
+                                        manifest['upstream_image_sha256'])
+            if (inputs.get('upstream_desktop_iso') != image['url']
+                    or inputs.get('upstream_desktop_iso_sha256') != image['sha256']
+                    or inputs.get('install_source') != 'LiveOS/squashfs.img'
+                    or inputs.get('run_id') != manifest['wsx_revision']):
+                raise ValueError('Invalid Fedora Workstation source')
+            links = fedora_iso.source_links(manifest['build_commit'])
+        elif popos:
             import popos_iso
             image = popos_iso.metadata(manifest['upstream_release'], inputs.get('iso_build', ''),
                                        manifest['upstream_image_sha256'])

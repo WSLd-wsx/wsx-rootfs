@@ -15,6 +15,9 @@ describes the corresponding GNOME workflow.
 The [Debian workflow](.github/workflows/wsx-debian-rootfs.yml) verifies the signed
 stable GNOME Live ISO checksums, removes Live and boot packages, and publishes
 `WSX-Debian-<version>-<run-id>` as an xz-compressed prerelease.
+The [Fedora Workstation workflow](.github/workflows/wsx-fedora-rootfs.yml) builds
+`WSX-Fedora-Workstation-<release>-<run-id>` from the latest stable x86_64 Live ISO
+and publishes the verified tar.xz as a prerelease.
 
 The local build needs network access for the pinned source archives, signed
 distribution packages, builder image and release identity checks.

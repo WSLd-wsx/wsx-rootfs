@@ -8,7 +8,7 @@ from debian_iso import VERSION as DEBIAN_VERSION
 from kali_iso import VERSION as KALI_VERSION
 from payload_contract import asset_names
 
-DISTRIBUTIONS = ('WSX-omarchy', 'WSX-cachyos-plasma', 'WSX-ubuntu', 'WSX-debian', 'WSX-kali', 'WSX-popos')
+DISTRIBUTIONS = ('WSX-omarchy', 'WSX-cachyos-plasma', 'WSX-ubuntu', 'WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation')
 ARCH_GRAPHICS_PACKAGES = {
     'WSX-omarchy': ('hyprland', 'aquamarine', 'mesa', 'vulkan-virtio', 'xorg-xwayland'),
     'WSX-cachyos-plasma': ('kwin', 'plasma-workspace', 'mesa', 'vulkan-virtio', 'xorg-xwayland'),
@@ -27,6 +27,11 @@ def cachyos_iso(distro, version):
 
 
 def image_order(value, distro=None):
+    if distro == 'WSX-fedora-workstation':
+        match = re.fullmatch(r'([1-9][0-9]*)-([1-9][0-9]*)', value)
+        if not match:
+            raise ValueError('Expected Fedora release and run ID')
+        return int(match[1]), 0, 0, int(match[2])
     if distro == 'WSX-kali':
         match = re.fullmatch(r'(20[0-9]{2})-W([0-9]{2})-([1-9][0-9]*)', value)
         if not match:
@@ -56,6 +61,8 @@ def omarchy_package_image(manifest):
 
 def release_tag(manifest):
     distro, version = manifest['distribution_id'], manifest['image_version']
+    if distro == 'WSX-fedora-workstation':
+        return f'WSX-Fedora-Workstation-{version}'
     if distro == 'WSX-kali':
         return f'WSX-Kali-{version}'
     if cachyos_iso(distro, version):
@@ -72,6 +79,8 @@ def parse_install(value):
             image_order(version, 'WSX-cachyos-plasma')
             return 'WSX-cachyos-plasma', version
         raise ValueError('Unsupported CachyOS ISO release tag')
+    if value.startswith('WSX-Fedora-Workstation-'):
+        value = 'WSX-fedora-workstation-' + value.removeprefix('WSX-Fedora-Workstation-')
     if value.startswith('WSX-Kali-'):
         value = 'WSX-kali-' + value.removeprefix('WSX-Kali-')
     if value.startswith('WSX-PopOS-'):
@@ -97,9 +106,10 @@ def identity(inputs):
                                      ensure_ascii=True).encode()).hexdigest()
 
 
-def apt_system_graphics(manifest):
+def desktop_system_graphics(manifest):
     return ((manifest.get('distribution_id'), manifest.get('graphics_stack')) in
-            (('WSX-ubuntu', 'ubuntu-system'), ('WSX-debian', 'debian-system'),
+            (('WSX-fedora-workstation', 'fedora-system'),
+             ('WSX-ubuntu', 'ubuntu-system'), ('WSX-debian', 'debian-system'),
              ('WSX-kali', 'kali-system'), ('WSX-popos', 'popos-system'))
             and 'source_delivery_schema' not in manifest
             and manifest.get('desktop_compatibility', {}).get('guest_bootstrap_major') == 2
@@ -115,7 +125,7 @@ def arch_system_graphics(manifest):
 
 
 def system_graphics(manifest):
-    return apt_system_graphics(manifest) or arch_system_graphics(manifest)
+    return desktop_system_graphics(manifest) or arch_system_graphics(manifest)
 
 
 def validate(manifest):
@@ -145,10 +155,10 @@ def validate(manifest):
     for key in ('sha256', 'build_identity'):
         if not HEX.fullmatch(manifest[key]):
             raise ValueError('Invalid digest: ' + key)
-    if distro in ('WSX-debian', 'WSX-kali', 'WSX-popos') and (archive_format != 'tar.xz' or manifest['wsx_revision'] != order[3]
-                                   or not apt_system_graphics(manifest)):
+    if distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation') and (archive_format != 'tar.xz' or manifest['wsx_revision'] != order[3]
+                                   or not desktop_system_graphics(manifest)):
         raise ValueError('Invalid desktop Live image contract')
-    iso = distro in ('WSX-debian', 'WSX-kali', 'WSX-popos') or cachyos_iso(distro, image)
+    iso = distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation') or cachyos_iso(distro, image)
     if distro == 'WSX-ubuntu' or iso or (distro == 'WSX-omarchy' and '-r' not in image and not omarchy_package_image(manifest)):
         if not HEX.fullmatch(manifest.get('upstream_image_sha256', '')):
             raise ValueError('Missing or invalid upstream image digest')

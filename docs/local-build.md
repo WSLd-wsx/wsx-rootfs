@@ -6,6 +6,7 @@ when dispatching the build.
 
 - [CachyOS Plasma](../.github/workflows/cachyos-plasma.yml)
 - [Omarchy](../.github/workflows/omarchy.yml)
+- [Fedora Workstation](../.github/workflows/wsx-fedora-rootfs.yml) resolves the highest numeric stable x86_64 Workstation release from Fedora’s releases.json on each dispatch. The workflow checks the ISO SHA-256 before mounting it.
 - [Debian stable GNOME Live](../.github/workflows/wsx-debian-rootfs.yml) resolves the latest official amd64 point release on each dispatch and publishes a verified xz prerelease.
 - [Pop!_OS COSMIC](../.github/workflows/wsx-popos-rootfs.yml) discovers the latest stable generic amd64 ISO from System76 on each dispatch, verifies its SHA-256 and publishes an xz prerelease tagged `WSX-PopOS-<version>-<run-id>`. Desktop startup requires a native COSMIC adapter in the client.
 - [Ubuntu stock desktop](../.github/workflows/wsx-ubuntu-stock-rootfs.yml)
@@ -36,3 +37,16 @@ WSL supplies the kernel and networking. WSX starts the desktop through its
 Guest bootstrap instead of booting a display manager. Before promotion compare
 the session, overview, default applications, wallpaper and input behavior with
 the same Debian Live version on a fresh account.
+
+## Fedora Workstation desktop parity
+
+The recipe copies the Live filesystem, preserving file capabilities and ACLs.
+WSL provides the kernel and networking. The Guest bootstrap starts the stock
+GNOME session without GDM. Offline RPM removal skips groups required by the
+remaining packages. The build checks the retained inventory against the ISO
+and verifies GNOME Shell, Mutter, Mesa Vulkan and Xwayland files.
+
+Prereleases use `WSX-Fedora-Workstation-<release>-<run-id>` and require a
+client supporting `WSX-fedora-workstation` and `fedora-system`. Before promotion,
+compare the first login, overview, wallpaper, applications, keyboard and
+accelerated graphics with the same Fedora release on a fresh account.
