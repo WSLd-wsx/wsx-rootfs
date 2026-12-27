@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "85f4a7e175f18d7726a5dcaa72b30005ab78c2f5",
+  "head": "8948f8b38865832477cd0e7c682408ab670b1193",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -10588,6 +10588,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "8948f8b38865832477cd0e7c682408ab670b1193",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
         "8080a3e6031b0f7a82543fd85cdd468de469f1be",
@@ -11413,6 +11414,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "8948f8b38865832477cd0e7c682408ab670b1193",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
         "8080a3e6031b0f7a82543fd85cdd468de469f1be",
@@ -12670,7 +12672,7 @@
     },
     {
       "path": "scripts/publish.py",
-      "sha256": "58849ea2502545521e8f95864d0a3edf45f701533365324020af18083a803513",
+      "sha256": "b284d596667948d515c182d31bec5883a496ceebcdc9b121b7507f143181be40",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -14886,6 +14888,7 @@
       "source_index": [],
       "first_local_commit": "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
       "local_change_commits": [
+        "8948f8b38865832477cd0e7c682408ab670b1193",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a"
       ],
       "observations": [

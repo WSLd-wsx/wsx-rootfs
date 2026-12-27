@@ -204,8 +204,16 @@ def main():
         verify_completion(args.repo, matches[0], completion)
         print('Public assets already match; no mutation performed')
         return
+    target = ['--target', m['build_commit']]
+    if args.public_prerelease and m['distribution_id'] == 'WSX-fedora-workstation':
+        # The workflow already pinned this tag. Avoid asking Actions to create
+        # a ref at a historical SHA when main advances during compression.
+        ref = api(f'repos/{args.repo}/git/ref/tags/{tag}')['object']
+        if ref['type'] != 'commit' or ref['sha'] != m['build_commit']:
+            raise ValueError('Fedora release tag does not match the audited commit')
+        target = ['--verify-tag']
     if not matches:
-        gh('release', 'create', tag, '--repo', args.repo, '--draft', '--target', m['build_commit'],
+        gh('release', 'create', tag, '--repo', args.repo, '--draft', *target,
            '--title', tag, '--notes', 'Candidate only. Offline checks do not establish WSL/GPU acceptance.')
     release = matches[0] if matches else await_draft(args.repo, tag)
     assets = {a['name']: a for a in api(f'repos/{args.repo}/releases/{release["id"]}/assets?per_page=100')}
