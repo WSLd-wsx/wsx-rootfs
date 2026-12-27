@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "4741a11300fd725cfdd1595805dd41c422bfb52a",
+  "head": "38a641ab2d686687c3ec5bca1c6bf67a6fcc41c7",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -248,6 +248,7 @@
       "source_index": [],
       "first_local_commit": "bb757fa32349d2adebf8b07ce80e8264100376d5",
       "local_change_commits": [
+        "38a641ab2d686687c3ec5bca1c6bf67a6fcc41c7",
         "bb757fa32349d2adebf8b07ce80e8264100376d5"
       ],
       "observations": [
@@ -333,7 +334,7 @@
     },
     {
       "path": ".github/workflows/wsx-nixos-rootfs.yml",
-      "sha256": "ee9deddfadf9731656e31bb01aab9ffb7860c339f98c71eee7158ee0bd76eea3",
+      "sha256": "1f13d79b678ae65f68bdb343734eb6f8aaccc4dc85926c974ac35f28d7936deb",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1921,7 +1922,7 @@
     },
     {
       "path": "distros/nixos-gnome/build-iso.sh",
-      "sha256": "6022a5cea472414c9ae0b6647a3fe0afb8c45d3dc925e4a810f049e77d117de5",
+      "sha256": "6612ef2a9d2458ad62944434f75e641377560939293bf833541bedb7eff2de7d",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1942,7 +1943,7 @@
     },
     {
       "path": "distros/nixos-gnome/configuration.nix",
-      "sha256": "bdd9ab4afdaabd4d5cbafa6c892cab6e310a0f8bf08530975452a1a7dc4c3bef",
+      "sha256": "08bded2d97b2732024b0b4504f0a5144dacf085b1c97f462a6d058854d43012f",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",

@@ -27,9 +27,7 @@ jobs:
           python3 scripts/check-provenance.py
           python3 scripts/audit-licenses.py --check
           python3 scripts/audit-license-modules.py
-          bash scripts/prepare-runner.sh
-          sudo apt-get update
-          sudo apt-get install -y acl rsync xz-utils
+          if (( $(df --output=avail -BG . | tail -1 | tr -dc 0-9) < 60 )); then bash scripts/prepare-runner.sh; fi
       - name: Resolve the latest stable NixOS GNOME x86_64 ISO
         run: |
           set -euo pipefail

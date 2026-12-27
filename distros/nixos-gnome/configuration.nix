@@ -5,7 +5,7 @@
   system.stateVersion = "@version@";
   wsl = {
     enable = true;
-    defaultUser = "root";
+    defaultUser = "wsx-runtime";
     useWindowsDriver = false;
     interop.includePath = false;
     wslConf = {
@@ -16,10 +16,13 @@
   };
 
   # WSX provisions the desktop account and starts GNOME itself.
-  users.users.root = {
+  users.groups.wsx-runtime = {};
+  users.users.wsx-runtime = {
     isNormalUser = lib.mkForce false;
-    uid = lib.mkForce 0;
-    extraGroups = lib.mkForce [ "root" ];
+    isSystemUser = true;
+    group = "wsx-runtime";
+    uid = lib.mkForce null;
+    extraGroups = lib.mkForce [];
   };
   services.desktopManager.gnome.enable = true;
   services.displayManager.gdm.enable = lib.mkForce false;
@@ -28,7 +31,7 @@
   hardware.enableRedistributableFirmware = lib.mkForce false;
   networking.networkmanager.enable = lib.mkForce false;
   services.resolved.enable = lib.mkForce false;
-  systemd.defaultUnit = "multi-user.target";
+  systemd.defaultUnit = lib.mkForce "multi-user.target";
   systemd.mounts = lib.mkForce [];
   environment.systemPackages = [ pkgs.python3 pkgs.xwayland ];
   system.activationScripts.wsx = ''

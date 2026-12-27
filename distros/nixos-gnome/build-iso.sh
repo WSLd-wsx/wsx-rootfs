@@ -56,14 +56,14 @@ PY
 nix-store -qR "$system" | sort > "$stage/closure"
 awk -F/ '{print $4 "\t" substr($4,34)}' "$stage/closure" > "$output/installed-packages.tsv"
 for name in gnome-shell mutter mesa xwayland nautilus; do
-    path=$(grep -E "^/nix/store/[a-z0-9]{32}-$name-[0-9]+(\\.[0-9]+)+$" "$stage/closure" | head -1)
+    path=$(grep -m1 -E "^/nix/store/[a-z0-9]{32}-$name-[0-9]+(\\.[0-9]+)+$" "$stage/closure")
     test -d "$stage/live/${path##*/}"
     test -d "$root$path"
     printf '%s\t%s\n' "$name" "${path##*-$name-}" >> "$output/installed-packages.tsv"
 done
 test -n "$(find "$root/nix/store" -name 'virtio_icd*.json' -print -quit)"
 test -n "$(find "$root/nix/store" -path '*/wayland-sessions/gnome.desktop' -print -quit)"
-! grep -E '/[a-z0-9]{32}-(calamares|linux-firmware|grub|linux)-[0-9]' "$stage/closure" || exit 1
+if grep -E '/[a-z0-9]{32}-(calamares|linux-firmware|grub|linux)-[0-9]' "$stage/closure"; then exit 1; fi
 image="WSX-NixOS-$version-desktop.wsl"
 tar -C "$root" --numeric-owner --acls --xattrs '--xattrs-include=*' --format=pax -czf "$output/$image" .
 python3 "$scripts/verify-wsl-archive.py" "$root" "$output/$image" > "$output/archive-verification.json"
