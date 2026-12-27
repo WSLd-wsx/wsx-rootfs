@@ -66,6 +66,9 @@ python3 "$scripts/sanitize-rootfs.py" "$root"
 bash "$scripts/configure-native-wsl.sh" "$root"
 systemctl --root="$root" mask livesys.service livesys-late.service gdm.service
 python3 "$scripts/stage-ubuntu-system-graphics.py" "$root" --fedora
+for tool in modinfo modprobe insmod rmmod runuser; do
+    guest test -x "/usr/bin/$tool"
+done
 test -s "$root/usr/share/wayland-sessions/gnome.desktop"
 compgen -G "$root/usr/share/vulkan/icd.d/virtio_icd*.json" >/dev/null
 inventory > "$output/installed-packages.tsv"

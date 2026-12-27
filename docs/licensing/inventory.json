@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "ffe4a88fd54623c9799d754577b3506b648b3339",
+  "head": "77e85809ab60e768375fcb1069156f37b2c758e0",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -304,7 +304,7 @@
     },
     {
       "path": ".github/workflows/wsx-fedora-rootfs.yml",
-      "sha256": "3e7777c06474bba57f8f0ea7d23b84197b698fb75ff0a6f2110945ebf6631f8f",
+      "sha256": "67be2810b37bf83bb942a7049976c66c01e106c04f1f5f0c5fd259afae762693",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1939,7 +1939,7 @@
     },
     {
       "path": "distros/fedora-workstation/build-iso.sh",
-      "sha256": "3d1b3425cf7fdb30311bc7ac108e7e043713ec78735c438edcc652f6da2f8467",
+      "sha256": "826ca0f395b2264a76af48604bdb61011bbd16dbf6672bc6d358b70971ad8895",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10593,6 +10593,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "77e85809ab60e768375fcb1069156f37b2c758e0",
         "8948f8b38865832477cd0e7c682408ab670b1193",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
@@ -11420,6 +11421,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "77e85809ab60e768375fcb1069156f37b2c758e0",
         "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "8948f8b38865832477cd0e7c682408ab670b1193",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
@@ -14483,6 +14485,7 @@
       "source_index": [],
       "first_local_commit": "bb757fa32349d2adebf8b07ce80e8264100376d5",
       "local_change_commits": [
+        "77e85809ab60e768375fcb1069156f37b2c758e0",
         "bb757fa32349d2adebf8b07ce80e8264100376d5"
       ],
       "observations": [
