@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Build WSX Bazzite KDE from stable Live ISO
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bazzite-rootfs
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ github.repository == 'WSLd-wsx/wsx-rootfs' && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check source and prepare runner
+        run: |
+          set -euo pipefail
+          python3 scripts/check-provenance.py
+          python3 scripts/audit-licenses.py --check
+          python3 scripts/audit-license-modules.py
+          bash scripts/prepare-runner.sh
+          sudo apt-get update
+          sudo apt-get install -y acl rsync xz-utils podman skopeo
+      - name: Resolve the latest stable Bazzite KDE x86_64 ISO
+        id: iso
+        run: |
+          set -euo pipefail
+          mkdir -p out/inputs
+          fetch() { curl -fsSL --retry 4 --proto '=https' --proto-redir '=https' -o "out/inputs/$1" "$2"; }
+          iso=bazzite-stable-live-amd64.iso
+          base=https://download.bazzite.gg/$iso
+          fetch release.json https://api.github.com/repos/ublue-os/bazzite/releases/latest
+          fetch media.json "$base.json"
+          fetch checksum "$base-CHECKSUM"
+          version=$(jq -er '.tag_name | select(test("^[1-9][0-9][.]20[0-9]{6}$"))' out/inputs/release.json)
+          for tag in stable "$version"; do
+            skopeo inspect --raw "docker://ghcr.io/ublue-os/bazzite:$tag" > "out/inputs/$tag.json"
+          done
+          jq -e --arg version "$version" '.annotations["org.opencontainers.image.version"] | split(".")[:2] | join(".") == $version' out/inputs/stable.json
+          python3 scripts/bazzite_iso.py out/inputs/{release.json,media.json,checksum} \
+            "$(sha256sum out/inputs/stable.json | cut -d' ' -f1)" \
+            "$(sha256sum "out/inputs/$version.json" | cut -d' ' -f1)" | tee out/inputs/iso.json
+          fetch "$iso" "$base"
+          echo "filename=$iso" >> "$GITHUB_OUTPUT"
+      - name: Build and verify the WSL filesystem
+        env:
+          ISO: ${{ steps.iso.outputs.filename }}
+        run: |
+          set -euo pipefail
+          sudo unshare --mount --propagation private bash distros/bazzite/build-iso.sh \
+            "out/inputs/$ISO" out/inputs/iso.json out/stock
+          rm "out/inputs/$ISO"
+      - name: Compress and verify the xz archive
+        run: |
+          set -euo pipefail
+          contract=$(jq -r .runtime_receipt_sha256 components/desktop-runtime/contract.json)
+          python3 scripts/bundle-ubuntu-system-graphics.py out/stock out/release "$GITHUB_RUN_ID" \
+            "$contract" --bazzite --public --run-id "$GITHUB_RUN_ID"
+      - name: Publish the verified prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version out/inputs/iso.json)
+          url=$(jq -r .url out/inputs/iso.json)
+          notes="$RUNNER_TEMP/bazzite.md"
+          cat > "$notes" <<EOF
+          Bazzite KDE $version for WSL 2 (x86_64). Uses the official stable bootc deployment with KDE Plasma, KWin, Steam and Mesa, plus the stable Live ISO's Flatpak applications. WSL supplies the kernel. In-place bootc upgrades are unavailable. Requires a WSX client supporting WSX-bazzite.
+
+          The tar.xz rootfs uses xz level 9. If split, concatenate the parts in manifest order before extraction. Verify downloads against SHA256SUMS.
+
+          Offline archive checks passed. WSL boot, desktop and GPU validation are pending.
+
+          [Bazzite KDE Live ISO]($url) · [Build](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [Recipe](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA)
+          EOF
+          cat "$notes" >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/release --public-prerelease --notes-file "$notes"

@@ -1,5 +1,6 @@
 """Versioned release contract and a conservative client-side resolution example."""
 from datetime import date
+import bazzite_iso
 import hashlib
 import json
 import re
@@ -8,7 +9,7 @@ from debian_iso import VERSION as DEBIAN_VERSION
 from kali_iso import VERSION as KALI_VERSION
 from payload_contract import asset_names
 
-DISTRIBUTIONS = ('WSX-omarchy', 'WSX-cachyos-plasma', 'WSX-ubuntu', 'WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-nixos')
+DISTRIBUTIONS = ('WSX-omarchy', 'WSX-cachyos-plasma', 'WSX-ubuntu', 'WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-bazzite', 'WSX-nixos')
 ARCH_GRAPHICS_PACKAGES = {
     'WSX-omarchy': ('hyprland', 'aquamarine', 'mesa', 'vulkan-virtio', 'xorg-xwayland'),
     'WSX-cachyos-plasma': ('kwin', 'plasma-workspace', 'mesa', 'vulkan-virtio', 'xorg-xwayland'),
@@ -27,6 +28,11 @@ def cachyos_iso(distro, version):
 
 
 def image_order(value, distro=None):
+    if distro == 'WSX-bazzite':
+        version, _, run = value.partition('-')
+        if not re.fullmatch('[1-9][0-9]*', run):
+            raise ValueError('Expected Bazzite release and run ID')
+        return *bazzite_iso.version_order(version), 0, int(run)
     if distro == 'WSX-nixos':
         match = re.fullmatch(r'([1-9][0-9])[.](05|11)-([1-9][0-9]*)', value)
         if not match:
@@ -73,11 +79,13 @@ def release_tag(manifest):
     if cachyos_iso(distro, version):
         return f'WSX-CachyOS-{version}'
     if '-r' not in version:
-        distro = {'WSX-nixos': 'WSX-NixOS', 'WSX-popos': 'WSX-PopOS', 'WSX-debian': 'WSX-Debian', 'WSX-ubuntu': 'WSX-Ubuntu', 'WSX-omarchy': 'WSX-Omarchy'}.get(distro, distro)
+        distro = {'WSX-bazzite': 'WSX-Bazzite', 'WSX-nixos': 'WSX-NixOS', 'WSX-popos': 'WSX-PopOS', 'WSX-debian': 'WSX-Debian', 'WSX-ubuntu': 'WSX-Ubuntu', 'WSX-omarchy': 'WSX-Omarchy'}.get(distro, distro)
     return f'{distro}-{version}'
 
 
 def parse_install(value):
+    if value.startswith('WSX-Bazzite-'):
+        value = 'WSX-bazzite-' + value.removeprefix('WSX-Bazzite-')
     if value.startswith('WSX-CachyOS-'):
         version = value.removeprefix('WSX-CachyOS-')
         if cachyos_iso('WSX-cachyos-plasma', version):
@@ -115,7 +123,7 @@ def identity(inputs):
 
 def desktop_system_graphics(manifest):
     return ((manifest.get('distribution_id'), manifest.get('graphics_stack')) in
-            (('WSX-nixos', 'nixos-system'), ('WSX-fedora-workstation', 'fedora-system'),
+            (('WSX-bazzite', 'bazzite-system'), ('WSX-nixos', 'nixos-system'), ('WSX-fedora-workstation', 'fedora-system'),
              ('WSX-ubuntu', 'ubuntu-system'), ('WSX-debian', 'debian-system'),
              ('WSX-kali', 'kali-system'), ('WSX-popos', 'popos-system'))
             and 'source_delivery_schema' not in manifest
@@ -162,10 +170,10 @@ def validate(manifest):
     for key in ('sha256', 'build_identity'):
         if not HEX.fullmatch(manifest[key]):
             raise ValueError('Invalid digest: ' + key)
-    if distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-nixos') and (archive_format != 'tar.xz' or manifest['wsx_revision'] != order[3]
+    if distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-bazzite', 'WSX-nixos') and (archive_format != 'tar.xz' or manifest['wsx_revision'] != order[3]
                                    or not desktop_system_graphics(manifest)):
         raise ValueError('Invalid desktop Live image contract')
-    iso = distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-nixos') or cachyos_iso(distro, image)
+    iso = distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-bazzite', 'WSX-nixos') or cachyos_iso(distro, image)
     if distro == 'WSX-ubuntu' or iso or (distro == 'WSX-omarchy' and '-r' not in image and not omarchy_package_image(manifest)):
         if not HEX.fullmatch(manifest.get('upstream_image_sha256', '')):
             raise ValueError('Missing or invalid upstream image digest')

@@ -288,6 +288,9 @@ def gnome_graphics_packages(packages):
 
 
 def desktop_graphics_packages(distro, packages):
+    if distro == 'WSX-bazzite':
+        import bazzite_iso
+        return bazzite_iso.GRAPHICS
     if distro == 'WSX-nixos':
         import nixos_iso
         return nixos_iso.GRAPHICS
@@ -366,6 +369,16 @@ def check_public_source_delivery(directory, sources):
                     or inputs.get('run_id') != manifest['wsx_revision']):
                 raise ValueError('Invalid NixOS graphical source')
             links = nixos_iso.source_links(manifest['build_commit'], image)
+        elif manifest['distribution_id'] == 'WSX-bazzite':
+            import bazzite_iso
+            image = bazzite_iso.metadata(manifest['upstream_release'], inputs.get('iso_build', ''),
+                                         manifest['upstream_image_sha256'], inputs.get('deployment_sha256', ''))
+            if (inputs.get('upstream_desktop_iso') != image['url']
+                    or inputs.get('upstream_desktop_iso_sha256') != image['sha256']
+                    or inputs.get('install_source') != bazzite_iso.SOURCE
+                    or inputs.get('run_id') != manifest['wsx_revision']):
+                raise ValueError('Invalid Bazzite source')
+            links = bazzite_iso.source_links(manifest['build_commit'], image)
         elif manifest['distribution_id'] == 'WSX-fedora-workstation':
             import fedora_iso
             image = fedora_iso.metadata(manifest['upstream_release'], inputs.get('iso_build', ''),
