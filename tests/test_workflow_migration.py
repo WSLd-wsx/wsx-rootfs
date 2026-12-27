@@ -9,7 +9,7 @@ class WorkflowHistory(unittest.TestCase):
         self.assertEqual(
             {p.name for p in (ROOT / '.github/workflows').glob('*.yml')},
             {'cachyos-plasma.yml', 'components.yml', 'omarchy.yml', 'promote-rootfs.yml',
-             'wsx-debian-rootfs.yml', 'wsx-fedora-rootfs.yml', 'wsx-kali-rootfs.yml', 'wsx-popos-rootfs.yml', 'wsx-ubuntu-native-rootfs.yml', 'wsx-ubuntu-stock-rootfs.yml'},
+             'wsx-debian-rootfs.yml', 'wsx-fedora-rootfs.yml', 'wsx-nixos-rootfs.yml', 'wsx-kali-rootfs.yml', 'wsx-popos-rootfs.yml', 'wsx-ubuntu-native-rootfs.yml', 'wsx-ubuntu-stock-rootfs.yml'},
         )
         self.assertEqual(list((ROOT/'.github/workflows').glob('*.yaml')),[])
 

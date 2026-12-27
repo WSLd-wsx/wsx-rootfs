@@ -3,6 +3,7 @@
 """Package the audited desktop WSL archive for the WSX installer."""
 import argparse
 import fedora_iso
+import nixos_iso
 import popos_iso
 from datetime import datetime, timezone
 import gzip
@@ -33,10 +34,15 @@ def bundle(args):
     iso_metadata = args.build / 'upstream-iso.json'
     iso = json.loads(iso_metadata.read_text()) if iso_metadata.is_file() else None
     upstream = iso['version'] if iso is not None else '26.04.1'
-    live = args.fedora or args.debian or args.kali or args.popos
+    live = args.nixos or args.fedora or args.debian or args.kali or args.popos
     distro, stack, label = (('WSX-debian', 'debian-system', 'Debian') if args.debian
                             else ('WSX-ubuntu', 'ubuntu-system', 'Ubuntu'))
-    if args.fedora:
+    if args.nixos:
+        distro, stack, label = 'WSX-nixos', 'nixos-system', 'NixOS'
+        if (not args.public or not args.run_id or not iso
+                or iso != nixos_iso.metadata(upstream, iso['build'], iso['sha256'])):
+            raise ValueError('Expected verified NixOS ISO metadata and public run ID')
+    elif args.fedora:
         distro, stack, label = 'WSX-fedora-workstation', 'fedora-system', 'Fedora-Workstation'
         if (not args.public or not args.run_id or not iso
                 or iso != fedora_iso.metadata(upstream, iso['build'], iso['sha256'])):
@@ -94,6 +100,8 @@ def bundle(args):
         source.update(upstream_desktop_iso_sha256=upstream_sha, install_source=layer)
     if args.popos:
         source.update(iso_build=iso['build'], install_source=(args.build / 'iso-install-source.txt').read_text().strip())
+    if args.nixos:
+        source.update(iso_build=iso['build'], install_source='nix-store.squashfs', wsl_revision=iso['wsl'])
     if args.fedora:
         source.update(iso_build=iso['build'], install_source='LiveOS/squashfs.img')
     if args.kali:
@@ -181,7 +189,9 @@ def bundle(args):
     write(args.output / 'manifest.json', manifest)
     sources = dict(build_inputs=source, rootfs_packages=packages)
     if args.public:
-        if args.fedora:
+        if args.nixos:
+            sources['source_links'] = nixos_iso.source_links(commit, iso)
+        elif args.fedora:
             sources['source_links'] = fedora_iso.source_links(commit)
         elif args.popos:
             sources['source_links'] = popos_iso.source_links(commit)
@@ -214,6 +224,7 @@ if __name__ == '__main__':
     parser.add_argument('revision', type=int)
     parser.add_argument('runtime_receipt_sha256', help='runtime contract digest from the paired Host')
     live = parser.add_mutually_exclusive_group()
+    live.add_argument('--nixos', action='store_true', help='Bundle a NixOS graphical image')
     live.add_argument('--fedora', action='store_true', help='Bundle a Fedora Workstation Live build')
     live.add_argument('--popos', action='store_true', help='Bundle a Pop!_OS COSMIC build')
     live.add_argument('--kali', action='store_true', help='Bundle a Kali Live build')

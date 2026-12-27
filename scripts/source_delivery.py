@@ -288,6 +288,9 @@ def gnome_graphics_packages(packages):
 
 
 def desktop_graphics_packages(distro, packages):
+    if distro == 'WSX-nixos':
+        import nixos_iso
+        return nixos_iso.GRAPHICS
     if distro == 'WSX-fedora-workstation':
         import fedora_iso
         return fedora_iso.GRAPHICS
@@ -352,7 +355,18 @@ def check_public_source_delivery(directory, sources):
         packages = sources.get('rootfs_packages', {})
         contract = manifest['desktop_compatibility']
         popos = manifest['distribution_id'] == 'WSX-popos'
-        if manifest['distribution_id'] == 'WSX-fedora-workstation':
+        if manifest['distribution_id'] == 'WSX-nixos':
+            import nixos_iso
+            image = nixos_iso.metadata(manifest['upstream_release'], inputs.get('iso_build', ''),
+                                       manifest['upstream_image_sha256'])
+            if (inputs.get('upstream_desktop_iso') != image['url']
+                    or inputs.get('upstream_desktop_iso_sha256') != image['sha256']
+                    or inputs.get('install_source') != 'nix-store.squashfs'
+                    or inputs.get('wsl_revision') != image['wsl']
+                    or inputs.get('run_id') != manifest['wsx_revision']):
+                raise ValueError('Invalid NixOS graphical source')
+            links = nixos_iso.source_links(manifest['build_commit'], image)
+        elif manifest['distribution_id'] == 'WSX-fedora-workstation':
             import fedora_iso
             image = fedora_iso.metadata(manifest['upstream_release'], inputs.get('iso_build', ''),
                                         manifest['upstream_image_sha256'])

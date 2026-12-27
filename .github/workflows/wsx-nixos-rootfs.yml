@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Build WSX NixOS GNOME from stable graphical ISO
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nixos-gnome-rootfs
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ github.repository == 'WSLd-wsx/wsx-rootfs' && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check source and prepare runner
+        run: |
+          set -euo pipefail
+          python3 scripts/check-provenance.py
+          python3 scripts/audit-licenses.py --check
+          python3 scripts/audit-license-modules.py
+          bash scripts/prepare-runner.sh
+          sudo apt-get update
+          sudo apt-get install -y acl rsync xz-utils
+      - name: Resolve the latest stable NixOS GNOME x86_64 ISO
+        run: |
+          set -euo pipefail
+          mkdir -p out/inputs
+          fetch() { curl -fsSL --retry 4 --proto '=https' --proto-redir '=https' -o "out/inputs/$1" "$2"; }
+          fetch download.html https://nixos.org/download/
+          version=$(python3 scripts/nixos_iso.py < out/inputs/download.html)
+          fetch checksum "https://channels.nixos.org/nixos-$version/latest-nixos-graphical-x86_64-linux.iso.sha256"
+          python3 scripts/nixos_iso.py "$version" < out/inputs/checksum | tee out/inputs/iso.json
+          fetch desktop.iso "$(jq -r .url out/inputs/iso.json)"
+          fetch nixexprs.tar.xz "$(jq -r .expressions out/inputs/iso.json)"
+          fetch wsl.tar.gz "https://codeload.github.com/nix-community/NixOS-WSL/tar.gz/$(jq -r .wsl out/inputs/iso.json)"
+          echo 'bec795dc2f04a295232df9a1fd5d715dc1b4391f33bee371b3b81c8f7ab22c68  out/inputs/wsl.tar.gz' | sha256sum -c -
+      - name: Build and verify the WSL filesystem
+        run: sudo unshare --mount --propagation private bash distros/nixos-gnome/build-iso.sh out/inputs out/stock
+      - name: Compress and verify the xz archive
+        run: |
+          set -euo pipefail
+          contract=$(jq -r .runtime_receipt_sha256 components/desktop-runtime/contract.json)
+          python3 scripts/bundle-ubuntu-system-graphics.py out/stock out/release "$GITHUB_RUN_ID" \
+            "$contract" --nixos --public --run-id "$GITHUB_RUN_ID"
+      - name: Publish the verified prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version out/inputs/iso.json)
+          url=$(jq -r .url out/inputs/iso.json)
+          notes="$RUNNER_TEMP/nixos.md"
+          cat > "$notes" <<EOF
+          NixOS GNOME $version for WSL 2 (x86_64). Uses the graphical ISO's GNOME desktop with stock Mutter and Mesa. Requires a WSX client supporting WSX-nixos and nixos-system.
+
+          The tar.xz rootfs uses xz level 9. If split, concatenate the parts in manifest order before extraction. Verify downloads against SHA256SUMS.
+
+          Offline archive checks passed. WSL boot, desktop and GPU validation are pending.
+
+          [NixOS graphical ISO]($url) · [Build](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [Recipe](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA)
+          EOF
+          cat "$notes" >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/release --public-prerelease --notes-file "$notes"

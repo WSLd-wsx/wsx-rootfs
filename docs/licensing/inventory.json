@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "f17759bd0853755b29387a274c57acdac0fe360c",
+  "head": "8080a3e6031b0f7a82543fd85cdd468de469f1be",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -277,8 +277,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "8080a3e6031b0f7a82543fd85cdd468de469f1be",
+      "local_change_commits": [
+        "8080a3e6031b0f7a82543fd85cdd468de469f1be"
+      ],
       "observations": [
         {
           "line": 1,
@@ -311,6 +313,35 @@
         "73035e52c0fff85bb8abc2cedc1cc8c5564f4b16",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62"
       ],
+      "observations": [
+        {
+          "line": 1,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        },
+        {
+          "line": 28,
+          "kind": "mention",
+          "text": "          python3 scripts/audit-licenses.py --check"
+        },
+        {
+          "line": 29,
+          "kind": "mention",
+          "text": "          python3 scripts/audit-license-modules.py"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/wsx-nixos-rootfs.yml",
+      "sha256": "ee9deddfadf9731656e31bb01aab9ffb7860c339f98c71eee7158ee0bd76eea3",
+      "group": "conditional-future-license",
+      "rule": "gpl-tools",
+      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
+      "limitation": "Existing third-party expression excluded.",
+      "next_step": "Preserve source and reconstruction permissions.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
       "observations": [
         {
           "line": 1,
@@ -681,6 +712,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "8080a3e6031b0f7a82543fd85cdd468de469f1be",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",
         "d61058b8850b1c29d470db64678efae08c4680d0",
         "38e0fbe3fd21da9bbed3b6c647c2dc08082b207d",
@@ -1850,8 +1882,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "8080a3e6031b0f7a82543fd85cdd468de469f1be",
+      "local_change_commits": [
+        "8080a3e6031b0f7a82543fd85cdd468de469f1be"
+      ],
       "observations": [
         {
           "line": 2,
@@ -1877,6 +1911,44 @@
       "observations": [
         {
           "line": 2,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        }
+      ]
+    },
+    {
+      "path": "distros/nixos-gnome/build-iso.sh",
+      "sha256": "6022a5cea472414c9ae0b6647a3fe0afb8c45d3dc925e4a810f049e77d117de5",
+      "group": "conditional-future-license",
+      "rule": "gpl-tools",
+      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
+      "limitation": "Existing third-party expression excluded.",
+      "next_step": "Preserve source and reconstruction permissions.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 2,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        }
+      ]
+    },
+    {
+      "path": "distros/nixos-gnome/configuration.nix",
+      "sha256": "bdd9ab4afdaabd4d5cbafa6c892cab6e310a0f8bf08530975452a1a7dc4c3bef",
+      "group": "conditional-future-license",
+      "rule": "gpl-tools",
+      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
+      "limitation": "Existing third-party expression excluded.",
+      "next_step": "Preserve source and reconstruction permissions.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 1,
           "kind": "declaration-observation",
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         }
@@ -6812,7 +6884,7 @@
     },
     {
       "path": "docs/local-build.md",
-      "sha256": "4d187c09fca06d5b5db0572680501d37a163db6af01c52d1de81057e0e377e35",
+      "sha256": "2ef7250030e1595f37d538964364562af5ed6b580c720fcf59f2280f25ba4530",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -6821,6 +6893,7 @@
       "source_index": [],
       "first_local_commit": "248ceb6fa69c8593444c3261b38b3a809a54480f",
       "local_change_commits": [
+        "8080a3e6031b0f7a82543fd85cdd468de469f1be",
         "73035e52c0fff85bb8abc2cedc1cc8c5564f4b16",
         "3ac0c7e46ee82f7f36734bc5e7165dd4c74b837f",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
@@ -10435,7 +10508,7 @@
     },
     {
       "path": "schema/manifest-v1.schema.json",
-      "sha256": "3f200db5e366e9b5220cdf4d14bfa6b1f8b7f2a313b0f33829b6601f25fd97a7",
+      "sha256": "d4e56bb2b2d3af3ee29715ecb3659dfa89bffa53abd62a71e8ab1d6bdc2849de",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10444,6 +10517,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "8080a3e6031b0f7a82543fd85cdd468de469f1be",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",
@@ -10901,7 +10975,7 @@
     },
     {
       "path": "scripts/bundle-ubuntu-system-graphics.py",
-      "sha256": "9d24bb01e97bd87efdb29bba97a99b209d4fdcc88453faa192a86e3dd581e5e7",
+      "sha256": "b4881cb66eca686ee81aa042712e567e09dfd6db300e6d7e11c2f85ec19c1d88",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10910,6 +10984,7 @@
       "source_index": [],
       "first_local_commit": "60e7ea3be800541cc622ccfa9efaf47d87a740bf",
       "local_change_commits": [
+        "8080a3e6031b0f7a82543fd85cdd468de469f1be",
         "73035e52c0fff85bb8abc2cedc1cc8c5564f4b16",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62",
@@ -11233,7 +11308,7 @@
     },
     {
       "path": "scripts/contract.py",
-      "sha256": "4333b3b5b7fabfe2cedd7e01049897d0e3fca032159d9e5a0e35e6d8e60e1db4",
+      "sha256": "991cd2a18bccf55ed035072453778dc455098eb1b858a08f8f0e81439701fab1",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11242,6 +11317,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "8080a3e6031b0f7a82543fd85cdd468de469f1be",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",
@@ -11333,8 +11409,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "8080a3e6031b0f7a82543fd85cdd468de469f1be",
+      "local_change_commits": [
+        "8080a3e6031b0f7a82543fd85cdd468de469f1be"
+      ],
       "observations": [
         {
           "line": 1,
@@ -11811,6 +11889,25 @@
           "line": 13,
           "kind": "mention",
           "text": "    result.extend(str(p.relative_to(root)) for p in sorted((root/'docs/licensing/licenses').rglob('*')) if p.is_file())"
+        }
+      ]
+    },
+    {
+      "path": "scripts/nixos_iso.py",
+      "sha256": "6d6788c5b75948c35b581a978a5119360996930d4c4c286c454c313242dd019b",
+      "group": "conditional-future-license",
+      "rule": "gpl-tools",
+      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
+      "limitation": "Existing third-party expression excluded.",
+      "next_step": "Preserve source and reconstruction permissions.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 1,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         }
       ]
     },
@@ -13135,7 +13232,7 @@
     },
     {
       "path": "scripts/source_delivery.py",
-      "sha256": "c8148a51d4cc1d38eb60bfa645d7dbb7aa3d8bac40d47c6e15cf3e6cce7d4efc",
+      "sha256": "bc9f9c3f84785dbecc411d19d358c944efa8a419272197b900f0709cb42fc359",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -13144,6 +13241,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "8080a3e6031b0f7a82543fd85cdd468de469f1be",
         "73035e52c0fff85bb8abc2cedc1cc8c5564f4b16",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62",
@@ -13349,7 +13447,7 @@
     },
     {
       "path": "scripts/stage-ubuntu-system-graphics.py",
-      "sha256": "2f3250aad39e46ef1618b8e52c2343ee09db8d282a60f8a72138ad048be27262",
+      "sha256": "3558dfe907da81591bd561e6eb700abca35748fc2caf899c13ec133119a6989d",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -13358,6 +13456,7 @@
       "source_index": [],
       "first_local_commit": "60e7ea3be800541cc622ccfa9efaf47d87a740bf",
       "local_change_commits": [
+        "8080a3e6031b0f7a82543fd85cdd468de469f1be",
         "73035e52c0fff85bb8abc2cedc1cc8c5564f4b16",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62",
@@ -14305,8 +14404,10 @@
       "limitation": "Directory is not ownership proof; embedded or upstream-derived fragments excluded.",
       "next_step": "Apply the active map; preserve exceptions and review new imported expression.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "8080a3e6031b0f7a82543fd85cdd468de469f1be",
+      "local_change_commits": [
+        "8080a3e6031b0f7a82543fd85cdd468de469f1be"
+      ],
       "observations": [
         {
           "line": 1,
@@ -14545,6 +14646,25 @@
         "b3ea477ce427d443144a435ce541de445f71f8fc"
       ],
       "observations": []
+    },
+    {
+      "path": "tests/test_nixos_iso.py",
+      "sha256": "c278fe3d7f2bcfb102b61170e9bcf9f80cd7f2da7791f229af0a1384d873c800",
+      "group": "conditional-future-license",
+      "rule": "independent-candidates",
+      "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
+      "limitation": "Directory is not ownership proof; embedded or upstream-derived fragments excluded.",
+      "next_step": "Apply the active map; preserve exceptions and review new imported expression.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 1,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        }
+      ]
     },
     {
       "path": "tests/test_operations_provenance.py",
@@ -15388,7 +15508,7 @@
     },
     {
       "path": "tests/test_workflow_migration.py",
-      "sha256": "5d6700d8c1045aeaf2cce63ed6cf62182cb529d84d96a527487c6730cfcc139a",
+      "sha256": "a9114b7996dc7db3fec1ca5d899b867ead1ae29d9a76bfffd8f9100204fc6c88",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -15397,6 +15517,7 @@
       "source_index": [],
       "first_local_commit": "248ceb6fa69c8593444c3261b38b3a809a54480f",
       "local_change_commits": [
+        "8080a3e6031b0f7a82543fd85cdd468de469f1be",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",

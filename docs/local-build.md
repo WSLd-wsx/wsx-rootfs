@@ -6,6 +6,7 @@ when dispatching the build.
 
 - [CachyOS Plasma](../.github/workflows/cachyos-plasma.yml)
 - [Omarchy](../.github/workflows/omarchy.yml)
+- [NixOS GNOME](../.github/workflows/wsx-nixos-rootfs.yml) resolves the latest stable graphical x86_64 ISO at dispatch. The build checks its SHA-256, reuses the ISO store and installs the matching GNOME system with pinned NixOS-WSL modules. It publishes an xz prerelease tagged `WSX-NixOS-<YY.MM>-<run-id>`. Desktop launch requires a client supporting `WSX-nixos` and `nixos-system`.
 - [Fedora Workstation](../.github/workflows/wsx-fedora-rootfs.yml) resolves the highest numeric stable x86_64 Workstation release from Fedora’s releases.json on each dispatch. The workflow checks the ISO SHA-256 before mounting it.
 - [Debian stable GNOME Live](../.github/workflows/wsx-debian-rootfs.yml) resolves the latest official amd64 point release on each dispatch and publishes a verified xz prerelease.
 - [Pop!_OS COSMIC](../.github/workflows/wsx-popos-rootfs.yml) discovers the latest stable generic amd64 ISO from System76 on each dispatch, verifies its SHA-256 and publishes an xz prerelease tagged `WSX-PopOS-<version>-<run-id>`. Desktop startup requires a native COSMIC adapter in the client.
