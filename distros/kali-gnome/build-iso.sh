@@ -47,7 +47,7 @@ guest apt-get -o Acquire::Retries=5 -y --no-install-recommends --no-remove insta
     kali-desktop-gnome mesa-vulkan-drivers xwayland libgl1-mesa-dri
 # Only remove installed Live, installer, physical boot and redundant desktop packages.
 guest dpkg-query -W -f='${Package}\t${db:Status-Status}\n' |
-    awk '$2 == "installed" && $1 ~ /^(live-.*|kali-linux-firmware|cryptsetup-initramfs|kali-undercover|kali-desktop-xfce|xfce4(-.*)?|xfdesktop4(-.*)?|xfwm4(-.*)?|lightdm(-.*)?|gir1.2-lightdm-1|light-locker|slick-greeter|virtualbox-guest-.*|open-vm-tools(-.*)?|calamares(-.*)?|user-setup|linux-(image|headers)-.*|firmware-.*|atmel-firmware|bluez-firmware|dahdi-firmware-nonfree|grub2?(-.*)?|os-prober|amd64-microcode|intel-microcode|iucode-tool)$/ {print $1}' |
+    awk '$2 == "installed" && $1 ~ /^(live-.*|kali-linux-firmware(-graphics)?|kali-desktop-live|kali-undercover|kali-desktop-xfce|xfce4(-.*)?|xfdesktop4(-.*)?|xfwm4(-.*)?|lightdm(-.*)?|gir1.2-lightdm-1|light-locker|slick-greeter|virtualbox-guest-.*|open-vm-tools(-.*)?|calamares(-.*)?|user-setup|linux-(image|headers)-.*|firmware-.*|atmel-firmware|bluez-firmware|dahdi-firmware-nonfree|grub2?(-.*)?|os-prober|amd64-microcode|intel-microcode|iucode-tool)$/ {print $1}' |
     sort -u > "$stage/removable"
 mapfile -t obsolete < "$stage/removable"
 (( ${#obsolete[@]} ))
