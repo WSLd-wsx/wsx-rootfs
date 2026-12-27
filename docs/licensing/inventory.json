@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "bb757fa32349d2adebf8b07ce80e8264100376d5",
+  "head": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -277,8 +277,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
+      "local_change_commits": [
+        "36de6cc95ae0430ecdcde146355132cbd1aebd62"
+      ],
       "observations": [
         {
           "line": 1,
@@ -1757,7 +1759,7 @@
     },
     {
       "path": "distros/debian-gnome/build-iso.sh",
-      "sha256": "f7f59659af78282da8a1e1d2ad274866d7d2708b4b7d1f874e89a98a3091ec5b",
+      "sha256": "80dad1cdc1357932f149112f8f4bc8d3dbdf3b90735dfab9a36e84f6d0a16c61",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1785,8 +1787,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
+      "local_change_commits": [
+        "36de6cc95ae0430ecdcde146355132cbd1aebd62"
+      ],
       "observations": [
         {
           "line": 2,
@@ -6711,6 +6715,7 @@
       "source_index": [],
       "first_local_commit": "248ceb6fa69c8593444c3261b38b3a809a54480f",
       "local_change_commits": [
+        "36de6cc95ae0430ecdcde146355132cbd1aebd62",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",
         "8ffc7003e6c469285ab0afa563bad1db5d63930e",
         "fa1f2a095808a5a330fde4ad69f30ee5c1600b1d",
@@ -10326,6 +10331,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "36de6cc95ae0430ecdcde146355132cbd1aebd62",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",
         "ad33c43a1c6b4c107c245ea99cc8c6c2091eb0f7",
         "b9b6d3b8601f54272e3c2d928e99457de3f5a32f",
@@ -10790,6 +10796,7 @@
       "source_index": [],
       "first_local_commit": "60e7ea3be800541cc622ccfa9efaf47d87a740bf",
       "local_change_commits": [
+        "36de6cc95ae0430ecdcde146355132cbd1aebd62",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",
         "d5d2f212fd125acbda83b0b12dcb290deda3a1cc",
         "b92ab31f265b1b4a25f5f2985fcf7eaa5ced3532",
@@ -11119,6 +11126,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "36de6cc95ae0430ecdcde146355132cbd1aebd62",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",
         "38e0fbe3fd21da9bbed3b6c647c2dc08082b207d",
         "ad33c43a1c6b4c107c245ea99cc8c6c2091eb0f7",
@@ -11616,8 +11624,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
+      "local_change_commits": [
+        "36de6cc95ae0430ecdcde146355132cbd1aebd62"
+      ],
       "observations": [
         {
           "line": 1,
@@ -12976,6 +12986,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "36de6cc95ae0430ecdcde146355132cbd1aebd62",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",
         "d61058b8850b1c29d470db64678efae08c4680d0",
         "b9b6d3b8601f54272e3c2d928e99457de3f5a32f",
@@ -13185,6 +13196,7 @@
       "source_index": [],
       "first_local_commit": "60e7ea3be800541cc622ccfa9efaf47d87a740bf",
       "local_change_commits": [
+        "36de6cc95ae0430ecdcde146355132cbd1aebd62",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",
         "e88e109628865647ca52cd21f1ca3d5570ee38ab",
         "60e7ea3be800541cc622ccfa9efaf47d87a740bf"
@@ -14228,8 +14240,10 @@
       "limitation": "Directory is not ownership proof; embedded or upstream-derived fragments excluded.",
       "next_step": "Apply the active map; preserve exceptions and review new imported expression.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
+      "local_change_commits": [
+        "36de6cc95ae0430ecdcde146355132cbd1aebd62"
+      ],
       "observations": [
         {
           "line": 1,
@@ -15178,6 +15192,7 @@
       "source_index": [],
       "first_local_commit": "248ceb6fa69c8593444c3261b38b3a809a54480f",
       "local_change_commits": [
+        "36de6cc95ae0430ecdcde146355132cbd1aebd62",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",
         "b27b9986f2596758bb9a35b71bc60d35bb2a88c9",
         "b97f49225bb0645b837e91e69c68a4c33404fa74",

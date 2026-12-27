@@ -25,11 +25,11 @@ test "$(guest dpkg --print-architecture)" = amd64
 
 # Only remove installed Live, installer and physical boot packages.
 guest dpkg-query -W -f='${Package}\t${db:Status-Status}\n' |
-    awk '$2 == "installed" && $1 ~ /^(live-.*|calamares(-.*)?|user-setup|linux-(image|headers)-.*|firmware-.*|atmel-firmware|bluez-firmware|dahdi-firmware-nonfree|grub2?(-.*)?|os-prober|amd64-microcode|intel-microcode|iucode-tool|initramfs-tools(-.*)?)$/ {print $1}' |
+    awk '$2 == "installed" && $1 ~ /^(live-.*|calamares(-.*)?|user-setup|linux-(image|headers)-.*|firmware-.*|atmel-firmware|bluez-firmware|dahdi-firmware-nonfree|grub2?(-.*)?|os-prober|amd64-microcode|intel-microcode|iucode-tool|plymouth|plymouth-label|dracut-install|initramfs-tools(-.*)?)$/ {print $1}' |
     sort -u > "$stage/removable"
 mapfile -t obsolete < "$stage/removable"
 (( ${#obsolete[@]} ))
-guest apt-get -s --no-download purge "${obsolete[@]}" > "$stage/plan"
+guest apt-get -s --no-install-recommends purge "${obsolete[@]}" | tee "$stage/plan"
 awk '/^Inst / {exit 1} /^(Remv|Purg) / {sub(/:amd64$/, "", $2); print $2}' "$stage/plan" |
     sort -u > "$stage/planned"
 diff -u "$stage/removable" "$stage/planned"
@@ -44,7 +44,7 @@ mknod -m 666 "$root/dev/zero" c 1 5
 mknod -m 666 "$root/dev/random" c 1 8
 mknod -m 666 "$root/dev/urandom" c 1 9
 mount -t proc -o nosuid,nodev,noexec proc "$root/proc"
-guest apt-get -y --no-download purge "${obsolete[@]}"
+guest apt-get -y --no-download --no-install-recommends purge "${obsolete[@]}"
 guest apt-get check
 umount "$root/proc" "$root/dev"
 rm "$policy"
