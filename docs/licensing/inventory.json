@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "1fe603af887fd9200df25cd4e3fbdcae0505301f",
+  "head": "72140da4e1346de388042bc83030adab7b158948",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -302,7 +302,7 @@
     },
     {
       "path": ".github/workflows/wsx-fedora-rootfs.yml",
-      "sha256": "b0a526c0522237d6d22633e5b68230f9ad568204aba98c93cecfadcab84462a8",
+      "sha256": "3e7777c06474bba57f8f0ea7d23b84197b698fb75ff0a6f2110945ebf6631f8f",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1985,6 +1985,7 @@
       "source_index": [],
       "first_local_commit": "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
       "local_change_commits": [
+        "72140da4e1346de388042bc83030adab7b158948",
         "11ec4455fbc4ddf94298af9fde9bed696ae14663",
         "1101074fafb22c2279ee28c6eecfb68e1db7bf7a",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046"
