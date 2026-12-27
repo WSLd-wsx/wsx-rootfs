@@ -42,9 +42,19 @@ mkdir -p "$root/etc/nixos"
 cp -a "$stage/config/." "$root/etc/nixos/"
 
 mkdir -p "$root/tmp" "$root/var/tmp"
+# Resolve NixOS absolute /etc/static links inside the guest. Expose the
+# validated file to the generic host-side sanitizer, then restore the link.
+chroot "$root" /usr/bin/python3 -IB -c '
+import platform
+assert platform.freedesktop_os_release()["ID"] == "nixos"
+print(open("/etc/os-release").read())
+' > "$stage/os-release"
+mv "$root/etc/os-release" "$stage/original-os-release"
+install -m644 "$stage/os-release" "$root/etc/os-release"
 python3 "$scripts/sanitize-rootfs.py" "$root"
+mv -Tf "$stage/original-os-release" "$root/etc/os-release"
 python3 "$scripts/stage-ubuntu-system-graphics.py" "$root" --nixos
-chroot "$root" /usr/bin/python3 -I - <<'PY'
+chroot "$root" /usr/bin/python3 -IB - <<'PY'
 import configparser
 import os
 conf = configparser.ConfigParser()
