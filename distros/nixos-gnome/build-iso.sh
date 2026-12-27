@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-or-later
 set -euo pipefail
+trap 'echo "NixOS build failed at line $LINENO: $BASH_COMMAND" >&2' ERR
 [[ $EUID == 0 && $# == 2 && ! -e /nix/store ]]
 inputs=$(realpath -e "$1")
 mkdir "$2"
@@ -15,6 +16,7 @@ sha256sum "$inputs/desktop.iso" | cut -d ' ' -f1 > "$output/upstream-iso.sha256"
 
 # Use the ISO's read-only store as the lower layer of a disposable build store.
 stage=$(mktemp -d)
+chmod 755 "$stage"
 root=$stage/root
 mkdir -p "$stage"/{iso,live,upper,work,nixpkgs,config/NixOS-WSL,root} /nix/store
 mount -o loop,ro,nodev,nosuid,noexec "$inputs/desktop.iso" "$stage/iso"
@@ -36,8 +38,9 @@ nix-store --load-db < /nix/store/nix-path-registration
 system=$(nix-build '<nixpkgs/nixos>' -A system --no-out-link)
 tools=$(nix-build '<nixpkgs>' -A nixos-install-tools --no-out-link)
 "$tools/bin/nixos-install" --root "$root" --no-root-passwd --system "$system" --substituters ""
+mkdir -p "$root/etc/nixos"
 cp -a "$stage/config/." "$root/etc/nixos/"
-chmod 755 "$root"
+
 mkdir -p "$root/tmp" "$root/var/tmp"
 python3 "$scripts/sanitize-rootfs.py" "$root"
 python3 "$scripts/stage-ubuntu-system-graphics.py" "$root" --nixos

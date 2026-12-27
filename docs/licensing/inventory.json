@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "38a641ab2d686687c3ec5bca1c6bf67a6fcc41c7",
+  "head": "1101074fafb22c2279ee28c6eecfb68e1db7bf7a",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -343,6 +343,7 @@
       "source_index": [],
       "first_local_commit": "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
       "local_change_commits": [
+        "1101074fafb22c2279ee28c6eecfb68e1db7bf7a",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046"
       ],
       "observations": [
@@ -1922,7 +1923,7 @@
     },
     {
       "path": "distros/nixos-gnome/build-iso.sh",
-      "sha256": "6612ef2a9d2458ad62944434f75e641377560939293bf833541bedb7eff2de7d",
+      "sha256": "fb8eb068cf90f92180f0b285620f8300b27560f6ff426b4940cb68db48f825cf",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -1931,6 +1932,7 @@
       "source_index": [],
       "first_local_commit": "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
       "local_change_commits": [
+        "1101074fafb22c2279ee28c6eecfb68e1db7bf7a",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046"
       ],
       "observations": [
@@ -1952,6 +1954,7 @@
       "source_index": [],
       "first_local_commit": "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
       "local_change_commits": [
+        "1101074fafb22c2279ee28c6eecfb68e1db7bf7a",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046"
       ],
       "observations": [
