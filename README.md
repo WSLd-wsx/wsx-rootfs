@@ -12,6 +12,9 @@ Hyprland or Plasma adapter. A run from a development branch uploads the verified
 payload as an Actions artifact. A run from `main` creates a Draft by default and
 can opt into a prerelease. The [Ubuntu recipe](distros/ubuntu-gnome/README.md)
 describes the corresponding GNOME workflow.
+The [Debian workflow](.github/workflows/wsx-debian-rootfs.yml) verifies the signed
+stable GNOME Live ISO checksums, removes Live and boot packages, and publishes
+`WSX-Debian-<version>-<run-id>` as an xz-compressed prerelease.
 
 The local build needs network access for the pinned source archives, signed
 distribution packages, builder image and release identity checks.

@@ -6,6 +6,7 @@ when dispatching the build.
 
 - [CachyOS Plasma](../.github/workflows/cachyos-plasma.yml)
 - [Omarchy](../.github/workflows/omarchy.yml)
+- [Debian stable GNOME Live](../.github/workflows/wsx-debian-rootfs.yml) resolves the latest official amd64 point release on each dispatch and publishes a verified xz prerelease.
 - [Ubuntu stock desktop](../.github/workflows/wsx-ubuntu-stock-rootfs.yml)
 - [Ubuntu native desktop](../.github/workflows/wsx-ubuntu-native-rootfs.yml)
 

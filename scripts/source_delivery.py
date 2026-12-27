@@ -279,12 +279,21 @@ def required_shared_assets(directory, sources):
     return list(SHARED_SOURCE_ASSETS)
 
 
-def ubuntu_graphics_packages(packages):
+def gnome_graphics_packages(packages):
     mutter = {name.removesuffix(':amd64') for name in packages
               if re.fullmatch(r'libmutter-[0-9]+-0(?::amd64)?', name)}
     if len(mutter) != 1:
-        raise ValueError('Ubuntu package inventory must identify one installed Mutter ABI')
+        raise ValueError('GNOME package inventory must identify one installed Mutter ABI')
     return ('gnome-shell', mutter.pop(), 'mesa-vulkan-drivers', 'xwayland')
+
+
+def debian_source_links(commit):
+    return {
+        'wsx_recipe': f'https://github.com/WSLd-wsx/wsx-rootfs/tree/{commit}',
+        'debian_live': 'https://www.debian.org/CD/live/',
+        **{name: f'https://sources.debian.org/src/{name}/'
+           for name in ('gnome-shell', 'mutter', 'mesa', 'xwayland')},
+    }
 
 
 def ubuntu_source_links(commit, upstream='26.04.1'):
@@ -314,27 +323,38 @@ def arch_source_links(distribution, commit, upstream):
 
 
 def check_public_source_delivery(directory, sources):
-    from contract import arch_system_graphics, cachyos_iso, identity, ubuntu_system_graphics
+    from contract import arch_system_graphics, cachyos_iso, identity, gnome_system_graphics
     manifest = json.loads((directory/'manifest.json').read_text())
-    if ubuntu_system_graphics(manifest):
+    if gnome_system_graphics(manifest):
         inputs = sources.get('build_inputs', {})
         packages = sources.get('rootfs_packages', {})
         contract = manifest['desktop_compatibility']
-        if '-r' not in manifest['image_version'] and (
+        if manifest['distribution_id'] == 'WSX-debian':
+            from debian_iso import metadata
+            image = metadata(manifest['upstream_release'], manifest['upstream_image_sha256'])
+            if (inputs.get('upstream_desktop_iso') != image['url']
+                    or inputs.get('upstream_desktop_iso_sha256') != image['sha256']
+                    or inputs.get('install_source') != 'live/filesystem.squashfs'
+                    or inputs.get('run_id') != manifest['wsx_revision']):
+                raise ValueError('Invalid Debian Live source')
+            links = debian_source_links(manifest['build_commit'])
+        else:
+            links = ubuntu_source_links(manifest['build_commit'], manifest['upstream_release'])
+        if manifest['distribution_id'] == 'WSX-ubuntu' and '-r' not in manifest['image_version'] and (
                 inputs.get('upstream_desktop_iso_sha256') != manifest['upstream_image_sha256']
                 or inputs.get('install_source') not in ('minimal.squashfs', 'minimal.standard.squashfs')):
             raise ValueError('Ubuntu rolling release requires the verified Desktop ISO installation source')
-        if (sources.get('source_links') != ubuntu_source_links(manifest['build_commit'], manifest['upstream_release'])
+        if (sources.get('source_links') != links
                 or inputs.get('build_commit') != manifest['build_commit']
                 or inputs.get('build_identity') != manifest['build_identity']
                 or inputs.get('guest_profile_sha256') != contract['guest_profile_sha256']
                 or inputs.get('runtime_receipt_sha256') != contract['runtime_receipt_sha256']
                 or {row['name'] for row in manifest['graphics_components']} !=
-                   set(ubuntu_graphics_packages(packages))
+                   set(gnome_graphics_packages(packages))
                 or any(row['version'] != packages.get(row['name'] + ':amd64', packages.get(row['name']))
                        or row['inputs_sha256'] != inputs.get('package_inventory_sha256')
                        for row in manifest['graphics_components'])):
-            raise ValueError('Ubuntu system graphics sources differ from the image contract')
+            raise ValueError('GNOME system graphics sources differ from the image contract')
         return
     if arch_system_graphics(manifest):
         distro = manifest['distribution_id']

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Package the audited Ubuntu WSL archive for the WSX installer."""
+"""Package the audited GNOME WSL archive for the WSX installer."""
 import argparse
 import gzip
 import hashlib
@@ -11,7 +11,8 @@ import subprocess
 import tarfile
 
 from contract import release_tag, validate
-from source_delivery import ubuntu_graphics_packages, ubuntu_source_links
+from debian_iso import metadata
+from source_delivery import debian_source_links, gnome_graphics_packages, ubuntu_source_links
 from payload_contract import RELEASE_ASSET_LIMIT, archive_assets, asset_names, split_archive, validate_completion
 
 
@@ -28,9 +29,15 @@ def bundle(args):
     iso_metadata = args.build / 'upstream-iso.json'
     iso = json.loads(iso_metadata.read_text()) if iso_metadata.is_file() else None
     upstream = iso['version'] if iso is not None else '26.04.1'
-    if not re.fullmatch(r'26\.(04|10)(?:\.(0|[1-9][0-9]*))?', upstream):
+    debian = args.debian
+    distro, stack, label = (('WSX-debian', 'debian-system', 'Debian') if debian
+                            else ('WSX-ubuntu', 'ubuntu-system', 'Ubuntu'))
+    if debian:
+        if not args.public or not args.run_id or not iso or iso != metadata(upstream, iso['sha256']):
+            raise ValueError('Expected verified Debian Live metadata and public run ID')
+    elif not re.fullmatch(r'26\.(04|10)(?:\.(0|[1-9][0-9]*))?', upstream):
         raise ValueError('Invalid Ubuntu ISO image version')
-    image = args.build / f'WSX-Ubuntu-{upstream}-desktop.wsl'
+    image = args.build / f'WSX-{label}-{upstream}-desktop.wsl'
     subprocess.run(['sha256sum', '--check', '--strict', 'SHA256SUMS'], cwd=args.build, check=True)
     inventory = args.build / 'installed-packages.tsv'
     packages = dict(line.split('\t') for line in inventory.read_text().splitlines())
@@ -40,16 +47,22 @@ def bundle(args):
     with tarfile.open(image, 'r:gz') as archive:
         profile_bytes = archive.extractfile(profile_path).read()
     profile = json.loads(profile_bytes)
-    if (profile.get('graphics_stack') != 'ubuntu-system' or profile.get('implementation') != 'mutter'
+    if (profile.get('graphics_stack') != stack or profile.get('implementation') != 'mutter'
             or profile.get('component_manifests') != {}):
-        raise ValueError('The image requires the Ubuntu system graphics Guest integration')
+        raise ValueError('The image requires the GNOME system graphics Guest integration')
     profile_digest = hashlib.sha256(profile_bytes).hexdigest()
     source = dict(build_commit=commit, wsl_archive_sha256=digest(image),
                   guest_profile_sha256=profile_digest, package_inventory_sha256=digest(inventory),
                   runtime_receipt_sha256=args.runtime_receipt_sha256)
     upstream_sha = '48d56724b5c8e60f24893e83e73bbb58c60b3ca22fba3da977075420acd54104'
     iso_digest = args.build / 'upstream-iso.sha256'
-    if iso_digest.is_file():
+    if debian:
+        upstream_sha = iso_digest.read_text().strip()
+        if upstream_sha != iso['sha256']:
+            raise ValueError('Debian Live ISO digest mismatch')
+        source.update(upstream_desktop_iso_sha256=upstream_sha, install_source='live/filesystem.squashfs',
+                      upstream_desktop_iso=iso['url'])
+    elif iso_digest.is_file():
         upstream_sha = iso_digest.read_text().strip()
         if not re.fullmatch(r'[0-9a-f]{64}', upstream_sha):
             raise ValueError('Invalid upstream ISO SHA-256')
@@ -58,7 +71,7 @@ def bundle(args):
         if layer not in ('minimal.squashfs', 'minimal.standard.squashfs'):
             raise ValueError('Unknown Ubuntu ISO installation source')
         source.update(upstream_desktop_iso_sha256=upstream_sha, install_source=layer)
-    if iso is not None:
+    if not debian and iso is not None:
         series = '.'.join(upstream.split('.')[:2])
         filenames = {f'ubuntu-{upstream}-desktop-amd64.iso', f'ubuntu-{upstream.removesuffix(".0")}-desktop-amd64.iso'}
         if (not iso_digest.is_file() or iso['sha256'] != upstream_sha or iso['filename'] not in filenames
@@ -84,7 +97,7 @@ def bundle(args):
         source['compression'] = {'level': 22, 'threads': 2, 'window_log': 26}
     identity = hashlib.sha256(json.dumps(source, sort_keys=True).encode()).hexdigest()
     source['build_identity'] = identity
-    tag = release_tag({'distribution_id': 'WSX-ubuntu', 'image_version': version})
+    tag = release_tag({'distribution_id': distro, 'image_version': version})
     args.output.mkdir()
     target = args.output / f'{tag}-x86_64.rootfs.{archive_format}'
     size = 0
@@ -99,7 +112,7 @@ def bundle(args):
                     tar_digest.update(chunk)
             compressor.stdin.close()
             if compressor.wait():
-                raise RuntimeError('Could not compress the Ubuntu WSL archive')
+                raise RuntimeError('Could not compress the GNOME WSL archive')
     if verify_stream:
         with subprocess.Popen([*decompression, '--', str(target)],
                               stdout=subprocess.PIPE) as decoder:
@@ -109,18 +122,18 @@ def bundle(args):
     validation = dict(build='passed', offline='passed', wsl_boot='not_run',
                       gpu_first_frame='not_run', desktop='not_run', stability='not_run')
     manifest = dict(
-        schema_version=1, distribution_id='WSX-ubuntu', image_version=version, upstream_release=upstream,
+        schema_version=1, distribution_id=distro, image_version=version, upstream_release=upstream,
         upstream_image_sha256=upstream_sha,
         wsx_revision=args.revision, architecture='x86_64', archive_format=archive_format,
         asset_name=target.name, sha256=digest(target), compressed_size=target.stat().st_size,
         unpacked_size=size, installation_space_required=size * 3 + target.stat().st_size + 1024**3,
         build_commit=commit, build_identity=identity, guest_interface_abi=1, minimum_wsx_core_version='0.2.1',
         validation=validation,
-        **({"graphics_stack": "ubuntu-system"} if args.public else {"local_ubuntu_system_graphics": True}),
+        **({"graphics_stack": stack} if args.public else {"local_ubuntu_system_graphics": True}),
         graphics_components=[
             dict(name=name, version=packages[name + ':amd64'] if name + ':amd64' in packages else packages[name],
                  inputs_sha256=source['package_inventory_sha256'])
-            for name in ubuntu_graphics_packages(packages)
+            for name in gnome_graphics_packages(packages)
         ],
         kernel_requirements=dict(selection_owner='wsx-core', opaque_producer_abi=1, opaque_consumer_abi=2,
                                  drm_embedded_bases_at_allocation_start=True,
@@ -140,7 +153,7 @@ def bundle(args):
     write(args.output / 'manifest.json', manifest)
     sources = dict(build_inputs=source, rootfs_packages=packages)
     if args.public:
-        sources['source_links'] = ubuntu_source_links(commit, upstream)
+        sources['source_links'] = debian_source_links(commit) if debian else ubuntu_source_links(commit, upstream)
     write(args.output / 'sources.json', sources)
     write(args.output / 'validation.json', validation)
     assets = archive_assets(manifest)
@@ -163,6 +176,7 @@ if __name__ == '__main__':
     parser.add_argument('output', type=Path)
     parser.add_argument('revision', type=int)
     parser.add_argument('runtime_receipt_sha256', help='runtime contract digest from the paired Host')
+    parser.add_argument('--debian', action='store_true', help='Bundle a Debian GNOME Live build')
     parser.add_argument('--public', action='store_true', help='Build a public release payload')
     parser.add_argument('--run-id', type=int, help='Publish an xz build under this GitHub Actions run ID')
     parser.add_argument('--compression-level', type=int, choices=(3, 19, 22), default=3)
