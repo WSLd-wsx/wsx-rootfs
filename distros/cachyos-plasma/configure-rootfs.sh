@@ -50,6 +50,15 @@ arch-chroot "$root" visudo -cf /etc/sudoers
 arch-chroot "$root" passwd -l root
 # The WSL VM owns its networking, boot and tmp mounts.
 bash scripts/configure-native-wsl.sh "$root"
+# Plasma uses NetworkManager's D-Bus API for its native connection indicator.
+network=distros/cachyos-plasma/network
+test -x "$root/usr/bin/NetworkManager"
+install -Dm644 "$network/90-wsx.conf" "$root/etc/NetworkManager/conf.d/90-wsx.conf"
+install -Dm644 "$network/90-wsx-wsl.conf" "$root/etc/systemd/system/NetworkManager.service.d/90-wsx-wsl.conf"
+install -Dm644 "$network/network-primary.py" "$root/usr/lib/wsx/network-primary.py"
+systemctl --root="$root" unmask NetworkManager.service
+systemctl --root="$root" add-wants multi-user.target NetworkManager.service
+systemctl --root="$root" mask NetworkManager-wait-online.service
 printf 'en_US.UTF-8 UTF-8\n' > "$root/etc/locale.gen"
 arch-chroot "$root" locale-gen
 printf 'LANG=en_US.UTF-8\n' > "$root/etc/locale.conf"

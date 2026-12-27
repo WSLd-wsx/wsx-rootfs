@@ -20,3 +20,18 @@ separately before promotion.
 
 The signed-package recipe remains available for historical snapshots and
 component builds. Its snapshot date identifies a WSX build date.
+
+## Plasma networking under WSL
+
+The CachyOS recipe starts the stock NetworkManager service with no Linux
+capabilities and read-only kernel settings. Plasma reads its normal D-Bus
+connection data. WSL supplies addresses, routes and DNS. The service uses
+temporary storage for its state and cannot edit persistent connection profiles.
+At startup the helper selects the lowest-metric WSL Ethernet default route
+and updates the corresponding in-memory profile so Plasma sees a primary
+connection. NetworkManager may log denied attempts to reapply routes and
+IPv6 settings. Keep the capability restriction in place.
+
+If the Windows VPN changes the default interface during a session, restarting
+NetworkManager refreshes the primary connection. Manage Wi-Fi and VPN settings
+on Windows.
