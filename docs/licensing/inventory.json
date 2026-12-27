@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "8948f8b38865832477cd0e7c682408ab670b1193",
+  "head": "bbdad4cbfd68eed3e3ceb64471fee1dabb98b442",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -367,7 +367,7 @@
     },
     {
       "path": ".github/workflows/wsx-nixos-rootfs.yml",
-      "sha256": "1f13d79b678ae65f68bdb343734eb6f8aaccc4dc85926c974ac35f28d7936deb",
+      "sha256": "e44476a562a6af9182762ed552cacf55cc334ed1956a4857dc40bee880d51d81",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12672,7 +12672,7 @@
     },
     {
       "path": "scripts/publish.py",
-      "sha256": "b284d596667948d515c182d31bec5883a496ceebcdc9b121b7507f143181be40",
+      "sha256": "cfb5c1c19fb57f8faddad9fe9727368a677ac397e041c9f3a4fb87ee936133b9",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -12681,6 +12681,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "bbdad4cbfd68eed3e3ceb64471fee1dabb98b442",
         "25aed2573eb8062090a56dad1d68df9b380d84db",
         "af10552d7214d5936bfb9ae5f098df60d429ac70",
         "b434a304205b1bde519f7177511ffcd4ac10a07b",

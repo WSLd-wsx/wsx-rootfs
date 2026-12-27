@@ -43,6 +43,19 @@ jobs:
           echo 'bec795dc2f04a295232df9a1fd5d715dc1b4391f33bee371b3b81c8f7ab22c68  out/inputs/wsl.tar.gz' | sha256sum -c -
       - name: Build and verify the WSL filesystem
         run: sudo unshare --mount --propagation private bash distros/nixos-gnome/build-iso.sh out/inputs out/stock
+      - name: Pin the audited release tag before compression
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version out/inputs/iso.json)
+          ref="tags/WSX-NixOS-$version-$GITHUB_RUN_ID"
+          # Never move an existing tag, including on a retry.
+          api="repos/$GITHUB_REPOSITORY/git"
+          if ! gh api "$api/ref/$ref" --silent; then
+            gh api --method POST "$api/refs" -f ref="refs/$ref" -f sha="$GITHUB_SHA"
+          fi
+          test "$(gh api "$api/ref/$ref" --jq .object.sha)" = "$GITHUB_SHA"
       - name: Compress and verify the xz archive
         run: |
           set -euo pipefail
@@ -50,6 +63,7 @@ jobs:
           python3 scripts/bundle-ubuntu-system-graphics.py out/stock out/release "$GITHUB_RUN_ID" \
             "$contract" --nixos --public --run-id "$GITHUB_RUN_ID"
       - name: Publish the verified prerelease
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -68,3 +82,12 @@ jobs:
           EOF
           cat "$notes" >> "$GITHUB_STEP_SUMMARY"
           python3 scripts/publish.py --repo "$GITHUB_REPOSITORY" --directory out/release --public-prerelease --notes-file "$notes"
+      - name: Preserve verified assets if GitHub rejects publication
+        if: failure() && steps.publish.outcome == 'failure'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: WSX-NixOS-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: out/release/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
