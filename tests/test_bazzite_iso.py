@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 import json
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tarfile
@@ -25,7 +26,11 @@ class Bazzite(unittest.TestCase):
                                        checksum + '.bad', 'c' * 64]):
             with self.assertRaises(ValueError):
                 select(*args[:index], value, *args[index + 1:])
-        for suffix in ('45.20260229-1', '45.20261221', '45.20261221-0', '45.20261221-beta-1'):
+
+    def test_install_tags(self):
+        self.assertEqual(parse_install('WSX-Bazzite-45.20261221'), ('WSX-bazzite', '45.20261221'))
+        for suffix in ('45.20260229-1', '45.20260229', '45.20261221-', '45.20261221-01',
+                       '45.20261221-0', '45.20261221-beta-1'):
             with self.assertRaises(ValueError):
                 parse_install('WSX-Bazzite-' + suffix)
 
@@ -53,6 +58,20 @@ class Bazzite(unittest.TestCase):
             self.assertEqual(manifest['archive_format'], 'tar.xz')
             sources = json.loads((output / 'sources.json').read_text())
             check_public_source_delivery(output, sources)
+            promotion = runpy.run_path(str(SCRIPTS / 'promote-release.py'))
+            marker = json.loads((output / 'completion.json').read_text())
+            target = promotion['stable_tag'](release_tag(manifest))
+            self.assertEqual(target, 'WSX-Bazzite-45.20261221')
+            stable, files = promotion['retag_payload'](manifest, marker, target)
+            self.assertEqual(stable['wsx_revision'], 123)
+            self.assertEqual(stable['sha256'], manifest['sha256'])
+            (output / 'manifest.json').write_bytes(files['manifest.json'])
+            check_public_source_delivery(output, sources)
+            stable_marker = json.loads(files['completion.json'])
+            with self.assertRaises(ValueError):
+                promotion['retag_payload'](stable, stable_marker, target + '-124')
+            restored, _ = promotion['retag_payload'](stable, stable_marker, release_tag(manifest))
+            self.assertEqual(restored, manifest)
             sources['build_inputs']['upstream_desktop_iso_sha256'] = '0' * 64
             with self.assertRaises(ValueError):
                 check_public_source_delivery(output, sources)

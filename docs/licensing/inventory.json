@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "279db9da56b076390bd6b0fa0980bd15e9b7c005",
+  "head": "f99682fc155ee589688c8632cf9dabe21c332898",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -10587,7 +10587,7 @@
     },
     {
       "path": "schema/manifest-v1.schema.json",
-      "sha256": "957b6e3adb849be13d88cb191d62cf8763e16114bc3bd0544d703b2c1142eaf6",
+      "sha256": "71233122ebc46476d293e621c3631fd530788750e753629ed461fc58edcd1cf1",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10596,6 +10596,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "f99682fc155ee589688c8632cf9dabe21c332898",
         "77e85809ab60e768375fcb1069156f37b2c758e0",
         "8948f8b38865832477cd0e7c682408ab670b1193",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
@@ -11415,7 +11416,7 @@
     },
     {
       "path": "scripts/contract.py",
-      "sha256": "5f2b8064e69a95c94334a3cb43784d354d0c223fddd34aa6c816c73fbbe46eab",
+      "sha256": "50ba6830a69e536c4665c026f3063f5dde7e028966a51f5c9758f997c09249ff",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11424,6 +11425,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "f99682fc155ee589688c8632cf9dabe21c332898",
         "77e85809ab60e768375fcb1069156f37b2c758e0",
         "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "8948f8b38865832477cd0e7c682408ab670b1193",
@@ -13974,7 +13976,7 @@
     },
     {
       "path": "tests/test_bazzite_iso.py",
-      "sha256": "0f2d4387e1e2272946f59a849fd7258399615a71896dfb39e54c789b4834f047",
+      "sha256": "4ab21163a2f5223bc843a77799a8b5b0b3b1209a28828dd61ca482cdc44becc0",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -14806,6 +14808,7 @@
       "source_index": [],
       "first_local_commit": "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
       "local_change_commits": [
+        "f99682fc155ee589688c8632cf9dabe21c332898",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046"
       ],
       "observations": [

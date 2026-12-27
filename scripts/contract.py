@@ -29,10 +29,10 @@ def cachyos_iso(distro, version):
 
 def image_order(value, distro=None):
     if distro == 'WSX-bazzite':
-        version, _, run = value.partition('-')
-        if not re.fullmatch('[1-9][0-9]*', run):
-            raise ValueError('Expected Bazzite release and run ID')
-        return *bazzite_iso.version_order(version), 0, int(run)
+        version, separator, run = value.partition('-')
+        if separator and not re.fullmatch('[1-9][0-9]*', run):
+            raise ValueError('Invalid Bazzite run ID')
+        return *bazzite_iso.version_order(version), 0, int(run or 0)
     if distro == 'WSX-nixos':
         match = re.fullmatch(r'([1-9][0-9])[.](05|11)(?:-([1-9][0-9]*))?', value)
         if not match:
@@ -170,7 +170,7 @@ def validate(manifest):
     if distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-bazzite', 'WSX-nixos'):
         if archive_format != 'tar.xz' or not desktop_system_graphics(manifest):
             raise ValueError('Invalid desktop Live image contract')
-        if (distro not in ('WSX-debian', 'WSX-popos', 'WSX-nixos') or suffix) and manifest['wsx_revision'] != order[3]:
+        if (distro not in ('WSX-bazzite', 'WSX-debian', 'WSX-popos', 'WSX-nixos') or suffix) and manifest['wsx_revision'] != order[3]:
             raise ValueError('Revision mismatch')
     iso = distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-bazzite', 'WSX-nixos') or cachyos_iso(distro, image)
     if distro == 'WSX-ubuntu' or iso or (distro == 'WSX-omarchy' and '-r' not in image and not omarchy_package_image(manifest)):
