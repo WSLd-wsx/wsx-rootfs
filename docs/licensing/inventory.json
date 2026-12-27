@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "b4d174747b78a6f368680fabd52607f69c295735",
+  "head": "483738a88153b9c8c8bec1552397efb3c59f5f53",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -344,6 +344,7 @@
       "source_index": [],
       "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
       "local_change_commits": [
+        "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "73035e52c0fff85bb8abc2cedc1cc8c5564f4b16",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62"
       ],
@@ -2255,7 +2256,7 @@
     },
     {
       "path": "distros/popos-cosmic/build-iso.sh",
-      "sha256": "5cf94895f8ee3638edb3e4403e1491a4c11c5cb4899849a30e148eb42655219b",
+      "sha256": "86e52a1af45a84b403f62585e3afdb2f4f2114fdd2f9b71a55960cd226bc6271",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11080,6 +11081,7 @@
       "source_index": [],
       "first_local_commit": "60e7ea3be800541cc622ccfa9efaf47d87a740bf",
       "local_change_commits": [
+        "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
         "8080a3e6031b0f7a82543fd85cdd468de469f1be",
@@ -11415,6 +11417,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "8948f8b38865832477cd0e7c682408ab670b1193",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
@@ -11941,6 +11944,7 @@
       "source_index": [],
       "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
       "local_change_commits": [
+        "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "73035e52c0fff85bb8abc2cedc1cc8c5564f4b16",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62"
       ],
@@ -12110,6 +12114,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "28147f55a400d7f69997303c9a6f735d0a643ff9",
         "25aed2573eb8062090a56dad1d68df9b380d84db",
         "c355972d84a9fc349ea1c82939a1bd1c2a2aea77",
@@ -12682,6 +12687,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "b4d174747b78a6f368680fabd52607f69c295735",
         "bbdad4cbfd68eed3e3ceb64471fee1dabb98b442",
         "25aed2573eb8062090a56dad1d68df9b380d84db",
@@ -14657,6 +14663,7 @@
       "source_index": [],
       "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
       "local_change_commits": [
+        "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "73035e52c0fff85bb8abc2cedc1cc8c5564f4b16",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62"
       ],

@@ -84,6 +84,13 @@ if [[ -e $stage/policy || -L $stage/policy ]]; then mv "$stage/policy" "$policy"
 
 : > "$root/etc/fstab"
 rm -rf "$root"/var/lib/apt/lists/*
+# The WSX kernel and session helpers use fixed /usr/bin paths.
+for tool in modinfo modprobe insmod rmmod runuser; do
+    if [[ ! -x "$root/usr/bin/$tool" ]]; then
+        test -x "$root/usr/sbin/$tool"
+        ln -s "../sbin/$tool" "$root/usr/bin/$tool"
+    fi
+done
 python3 "$scripts/sanitize-rootfs.py" "$root"
 bash "$scripts/configure-native-wsl.sh" "$root"
 python3 "$scripts/stage-ubuntu-system-graphics.py" "$root" --popos
