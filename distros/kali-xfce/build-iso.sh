@@ -39,6 +39,12 @@ inventory() {
     guest dpkg-query -W -f='${binary:Package}\t${Version}\t${db:Status-Status}\n' |
         awk -F '\t' '$3 == "installed" {print $1 "\t" $2}' | LC_ALL=C sort
 }
+defaults() {
+    (cd "$root" && find etc/skel etc/xdg/xfce4 -type f -print0 |
+        LC_ALL=C sort -z | xargs -0r sha256sum)
+}
+defaults > "$stage/defaults"
+test -s "$stage/defaults"
 inventory > "$stage/before"
 guest dpkg --verify "${desktop[@]}" > "$stage/desktop-before"
 # WSL supplies the kernel and virtual devices. Never autoremove dependencies.
@@ -52,6 +58,14 @@ awk '/^Inst / {exit 1} /^(Remv|Purg) / {sub(/:amd64$/, "", $2); print $2}' "$sta
     sort -u > "$stage/planned"
 diff -u "$stage/removable" "$stage/planned"
 
+# Kali pins the Live kernel. Leave every other package hold intact.
+guest apt-mark showhold > "$stage/held"
+while read -r package; do
+    if [[ $package == linux-image-* || $package == linux-headers-* ]] &&
+        grep -Fxq "${package%:amd64}" "$stage/planned"; then
+        guest apt-mark unhold "$package"
+    fi
+done < "$stage/held"
 guest apt-get -y --no-download --no-install-recommends purge "${obsolete[@]}"
 guest apt-get check
 guest passwd -l root
@@ -69,12 +83,14 @@ python3 "$scripts/stage-ubuntu-system-graphics.py" "$root" --kali
 test -s "$root/usr/share/xsessions/xfce.desktop"
 test -x "$root/usr/bin/startxfce4"
 compgen -G "$root/usr/share/vulkan/icd.d/virtio_icd*.json" >/dev/null
+defaults > "$stage/final-defaults"
+diff -u "$stage/defaults" "$stage/final-defaults"
 inventory > "$output/installed-packages.tsv"
 awk -F '\t' 'NR == FNR {drop[$1]=1; next} {name=$1; sub(/:amd64$/, "", name)} !(name in drop)' \
     "$stage/removable" "$stage/before" > "$stage/expected"
 diff -u "$stage/expected" "$output/installed-packages.tsv"
 guest dpkg --verify "${desktop[@]}" > "$stage/desktop-after"
-diff -u "$stage/desktop-before" "$stage/desktop-after" > "$output/graphics-verification.txt"
+diff -u "$stage/desktop-before" "$stage/desktop-after" | tee "$output/graphics-verification.txt"
 guest dpkg --audit > "$output/dpkg-audit.txt"
 for report in graphics-verification dpkg-audit; do
     cat "$output/$report.txt"
