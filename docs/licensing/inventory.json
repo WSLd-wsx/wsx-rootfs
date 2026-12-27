@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "95a86db96f9b8fbd500c6bddf732af7979740246",
+  "head": "6c6dc33978d50b86ac8e0639b8353d050e623061",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -232,37 +232,6 @@
         },
         {
           "line": 65,
-          "kind": "mention",
-          "text": "          python3 scripts/audit-license-modules.py"
-        }
-      ]
-    },
-    {
-      "path": ".github/workflows/publish-omarchy-artifact.yml",
-      "sha256": "520f299ebba1aae35ec0a33d47d8249d6bb975cb4c031e42e722fcf5fc4b4264",
-      "group": "conditional-future-license",
-      "rule": "gpl-tools",
-      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
-      "limitation": "Existing third-party expression excluded.",
-      "next_step": "Preserve source and reconstruction permissions.",
-      "source_index": [],
-      "first_local_commit": "8e61cc887065bae28e1e89b2710a60774e050e18",
-      "local_change_commits": [
-        "8e61cc887065bae28e1e89b2710a60774e050e18"
-      ],
-      "observations": [
-        {
-          "line": 1,
-          "kind": "declaration-observation",
-          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
-        },
-        {
-          "line": 51,
-          "kind": "mention",
-          "text": "          python3 scripts/audit-licenses.py --check"
-        },
-        {
-          "line": 52,
           "kind": "mention",
           "text": "          python3 scripts/audit-license-modules.py"
         }
@@ -852,6 +821,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "6c6dc33978d50b86ac8e0639b8353d050e623061",
         "e6f93d6d54479bc609e4ea482d3beba0bcca29a3",
         "401480087d384fb9c23b68158b53a6675dcbf402",
         "9063176f3ee386053e091d82209b6875df530549",
@@ -6664,6 +6634,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "6c6dc33978d50b86ac8e0639b8353d050e623061",
         "e6f93d6d54479bc609e4ea482d3beba0bcca29a3",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "401480087d384fb9c23b68158b53a6675dcbf402",
@@ -14068,6 +14039,7 @@
       "source_index": [],
       "first_local_commit": "b3ea477ce427d443144a435ce541de445f71f8fc",
       "local_change_commits": [
+        "6c6dc33978d50b86ac8e0639b8353d050e623061",
         "e6f93d6d54479bc609e4ea482d3beba0bcca29a3",
         "d5544dbb72a6fa1b1fdce36674b4cb2bae436e93",
         "9063176f3ee386053e091d82209b6875df530549",
@@ -16434,6 +16406,7 @@
       ],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "6c6dc33978d50b86ac8e0639b8353d050e623061",
         "e6f93d6d54479bc609e4ea482d3beba0bcca29a3",
         "0e38311b97b4b176855e30990b7cfa3ca9d8d779",
         "9063176f3ee386053e091d82209b6875df530549",
@@ -16653,8 +16626,10 @@
       "limitation": "No blanket noncommercial grant over upstream context or covered combinations; exact upstream terms need original source.",
       "next_step": "Reviewer: collect exact upstream license texts and distinguish additions from context.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "6c6dc33978d50b86ac8e0639b8353d050e623061",
+      "local_change_commits": [
+        "6c6dc33978d50b86ac8e0639b8353d050e623061"
+      ],
       "observations": []
     },
     {
@@ -16666,8 +16641,10 @@
       "limitation": "Hashes establish neither rights nor independent authorship.",
       "next_step": "Owner: supply source-era license and contribution records; reviewer: examine derivation.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "6c6dc33978d50b86ac8e0639b8353d050e623061",
+      "local_change_commits": [
+        "6c6dc33978d50b86ac8e0639b8353d050e623061"
+      ],
       "observations": []
     },
     {
@@ -16679,8 +16656,10 @@
       "limitation": "No blanket noncommercial grant over upstream context or covered combinations; exact upstream terms need original source.",
       "next_step": "Reviewer: collect exact upstream license texts and distinguish additions from context.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "6c6dc33978d50b86ac8e0639b8353d050e623061",
+      "local_change_commits": [
+        "6c6dc33978d50b86ac8e0639b8353d050e623061"
+      ],
       "observations": []
     },
     {
