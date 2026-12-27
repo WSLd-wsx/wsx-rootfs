@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "f38fc2d2b0358a6ac0f518db8c976b3583dd9f9f",
+  "head": "3ac0c7e46ee82f7f36734bc5e7165dd4c74b837f",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -270,7 +270,7 @@
     },
     {
       "path": ".github/workflows/wsx-kali-rootfs.yml",
-      "sha256": "6ab08f86751a7a44f81a7097c4d6853f2f516eeee5b86897eb99325cb31ed9ea",
+      "sha256": "b608aeb4fb5567a1821ea63db319257ef397ce9ab3e75f5e34e0b5156399ef18",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -279,6 +279,7 @@
       "source_index": [],
       "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
       "local_change_commits": [
+        "39ff653aaf74202983387e11fb7529dc9e71932a",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62"
       ],
       "observations": [
@@ -1799,6 +1800,7 @@
       "source_index": [],
       "first_local_commit": "bb757fa32349d2adebf8b07ce80e8264100376d5",
       "local_change_commits": [
+        "3ac0c7e46ee82f7f36734bc5e7165dd4c74b837f",
         "2e16bd4676dfc25b6025077deb4c5272abe0b3a4",
         "bb757fa32349d2adebf8b07ce80e8264100376d5"
       ],
@@ -1811,18 +1813,17 @@
       ]
     },
     {
-      "path": "distros/kali-gnome/build-iso.sh",
-      "sha256": "2c535f98a040914e4e016551c6ed51af4de6f2a0f1d2e239bd78b00abdd5c95d",
+      "path": "distros/kali-xfce/build-iso.sh",
+      "sha256": "ef0727e2319b76b73b2398947a4f0d32523549f24beb7a54c85fefe54921f8d8",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
+      "first_local_commit": "39ff653aaf74202983387e11fb7529dc9e71932a",
       "local_change_commits": [
-        "9b0d8f819596dfcfbe112b80f8c0e3938f8e96d6",
-        "36de6cc95ae0430ecdcde146355132cbd1aebd62"
+        "39ff653aaf74202983387e11fb7529dc9e71932a"
       ],
       "observations": [
         {
@@ -6761,7 +6762,7 @@
     },
     {
       "path": "docs/local-build.md",
-      "sha256": "8f638ece389f3472c3b831ed3932c91c74c742a3eb29d8fd404f7f1a63c2919e",
+      "sha256": "d7275da767a389ebd5fe3c2cc99504224c95d839a54f45c2c4c9bef6b7eed8e6",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -6770,6 +6771,8 @@
       "source_index": [],
       "first_local_commit": "248ceb6fa69c8593444c3261b38b3a809a54480f",
       "local_change_commits": [
+        "39ff653aaf74202983387e11fb7529dc9e71932a",
+        "3ac0c7e46ee82f7f36734bc5e7165dd4c74b837f",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",
@@ -10249,7 +10252,7 @@
     },
     {
       "path": "guest/adapter-store.py",
-      "sha256": "c0f0c6477cebf05e5617f1c2dfddc8f89ae4c232d3b06de6cc5471296dbab075",
+      "sha256": "ffdb82e4c970eac0b13f5f685ec4201211cc067c36b928d1dcd826ce0b65c630",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -10258,6 +10261,7 @@
       "source_index": [],
       "first_local_commit": "96ff5393c603cefe3d511846f392d8059db0be84",
       "local_change_commits": [
+        "39ff653aaf74202983387e11fb7529dc9e71932a",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
         "e88e109628865647ca52cd21f1ca3d5570ee38ab",
         "ac5df6ef04db0690c33c63aabc6acfa61117db50",
@@ -10278,7 +10282,7 @@
     },
     {
       "path": "guest/bootstrap-v2.py",
-      "sha256": "e28512b389e0e5f8beeedefc6fd00dc21749b7ef6467696ef6d3a420f578708d",
+      "sha256": "1c2ce745b8a17fdeb7322d3c5ea7f4a1d0d12ce2aa565e73a855362a01cbbaee",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -10287,6 +10291,7 @@
       "source_index": [],
       "first_local_commit": "96ff5393c603cefe3d511846f392d8059db0be84",
       "local_change_commits": [
+        "39ff653aaf74202983387e11fb7529dc9e71932a",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
         "ac5df6ef04db0690c33c63aabc6acfa61117db50",
         "9063176f3ee386053e091d82209b6875df530549",
@@ -10846,7 +10851,7 @@
     },
     {
       "path": "scripts/bundle-ubuntu-system-graphics.py",
-      "sha256": "f7032bb256a9630253e609cf5f2f7782b3048be3aa4a82ef928ad585dba7f268",
+      "sha256": "93a0b639db5e55c69cc88e50dc7fe53db1cc84b6745dd2b485df595790b02a83",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10855,6 +10860,7 @@
       "source_index": [],
       "first_local_commit": "60e7ea3be800541cc622ccfa9efaf47d87a740bf",
       "local_change_commits": [
+        "39ff653aaf74202983387e11fb7529dc9e71932a",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",
@@ -11678,7 +11684,7 @@
     },
     {
       "path": "scripts/kali_iso.py",
-      "sha256": "931a3cfc25e30724b5df98473718ca4010c0a8b4621f86aca1dcdf0638cd63f5",
+      "sha256": "234f38871f00156336c4cc17a5f4716d6e79ea59c0871c5dbc360d511dee059c",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11687,6 +11693,7 @@
       "source_index": [],
       "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
       "local_change_commits": [
+        "39ff653aaf74202983387e11fb7529dc9e71932a",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62"
       ],
       "observations": [
@@ -13059,7 +13066,7 @@
     },
     {
       "path": "scripts/source_delivery.py",
-      "sha256": "7ab9744f2d916aa79734d72287f1ee0def091a27f2974e0cf05252ad8f5cebea",
+      "sha256": "bf408bad867f99bc768d61664880502d45a6871a58cce07d2a2fe049ec3e3691",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -13068,6 +13075,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "39ff653aaf74202983387e11fb7529dc9e71932a",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",
@@ -13236,7 +13244,7 @@
     },
     {
       "path": "scripts/stage-protocol.py",
-      "sha256": "c75dcbef9fe5e9b270a425a4c8cc184e1eb3a06536f917f3530c69db72375d78",
+      "sha256": "08308bd6fb958ec6db43c8680c482dec3789177774d8f111a332fd71be1adc7b",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -13245,6 +13253,7 @@
       "source_index": [],
       "first_local_commit": "eac1764aab996d8f8529c97a017238a95fcfce93",
       "local_change_commits": [
+        "39ff653aaf74202983387e11fb7529dc9e71932a",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",
         "8564a4297cdee433975e6d0dd1d9e57a204d95c5",
@@ -13271,7 +13280,7 @@
     },
     {
       "path": "scripts/stage-ubuntu-system-graphics.py",
-      "sha256": "2db8559d475331904c2a914d888db783377dec0a493b9018df0f1c53c0200b13",
+      "sha256": "9bde6d53aa394a848bec0a8e70f58fe880b6742327d1a259e42d44a0bd8e55fa",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -13280,6 +13289,7 @@
       "source_index": [],
       "first_local_commit": "60e7ea3be800541cc622ccfa9efaf47d87a740bf",
       "local_change_commits": [
+        "39ff653aaf74202983387e11fb7529dc9e71932a",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",
@@ -14318,7 +14328,7 @@
     },
     {
       "path": "tests/test_kali_iso.py",
-      "sha256": "eaad0317ed9ea62794570abb24b371dda95d067b14af50572347bde26587a5d4",
+      "sha256": "33a3394ad7785de9356630c70ba7ebaabac518e590c60e383c8103437d68a15a",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -14327,6 +14337,7 @@
       "source_index": [],
       "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
       "local_change_commits": [
+        "39ff653aaf74202983387e11fb7529dc9e71932a",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62"
       ],
       "observations": [

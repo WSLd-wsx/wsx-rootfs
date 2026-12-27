@@ -15,7 +15,7 @@ import tarfile
 from contract import release_tag, validate
 from debian_iso import metadata
 from kali_iso import metadata as kali_metadata
-from source_delivery import debian_source_links, gnome_graphics_packages, kali_source_links, ubuntu_source_links
+from source_delivery import debian_source_links, desktop_graphics_packages, kali_source_links, ubuntu_source_links
 from payload_contract import RELEASE_ASSET_LIMIT, archive_assets, asset_names, split_archive, validate_completion
 
 
@@ -61,7 +61,8 @@ def bundle(args):
     with tarfile.open(image, 'r:gz') as archive:
         profile_bytes = archive.extractfile(profile_path).read()
     profile = json.loads(profile_bytes)
-    if (profile.get('graphics_stack') != stack or profile.get('implementation') != ('cosmic' if args.popos else 'mutter')
+    implementation = {'popos-system': 'cosmic', 'kali-system': 'xfce'}.get(stack, 'mutter')
+    if (profile.get('graphics_stack') != stack or profile.get('implementation') != implementation
             or profile.get('component_manifests') != {}):
         raise ValueError('The image requires the matching system graphics Guest integration')
     profile_digest = hashlib.sha256(profile_bytes).hexdigest()
@@ -152,7 +153,7 @@ def bundle(args):
         graphics_components=[
             dict(name=name, version=packages[name + ':amd64'] if name + ':amd64' in packages else packages[name],
                  inputs_sha256=source['package_inventory_sha256'])
-            for name in (popos_iso.GRAPHICS if args.popos else gnome_graphics_packages(packages))
+            for name in desktop_graphics_packages(distro, packages)
         ],
         kernel_requirements=dict(selection_owner='wsx-core', opaque_producer_abi=1, opaque_consumer_abi=2,
                                  drm_embedded_bases_at_allocation_start=True,

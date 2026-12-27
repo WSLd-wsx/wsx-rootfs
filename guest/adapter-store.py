@@ -53,7 +53,7 @@ def _manifest(raw, expected):
     implementation = data['implementation']
     if implementation == 'mutter' and data['schema_version'] == 1:
         expected_files = MUTTER_FILES
-    elif implementation == 'cosmic' and data['schema_version'] == 2:
+    elif implementation in ('cosmic', 'xfce') and data['schema_version'] == 2:
         expected_files = NATIVE_FILES
     elif implementation in ('hyprland', 'plasma'):
         expected_files = FILES if data['schema_version'] == 1 else NATIVE_FILES

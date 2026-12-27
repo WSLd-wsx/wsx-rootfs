@@ -37,12 +37,15 @@ class KaliLive(unittest.TestCase):
             root = build / 'root'
             root.mkdir()
             subprocess.run([sys.executable, SCRIPTS / 'stage-ubuntu-system-graphics.py', root, '--kali'], check=True)
+            profile = json.loads((root / 'usr/lib/wsx/guest-profile.json').read_text())
+            self.assertEqual(profile['implementation'], 'xfce')
+            self.assertEqual(profile['consumer'], 'xfce')
             with tarfile.open(build / 'WSX-Kali-2026.4-desktop.wsl', 'w:gz') as tar:
                 tar.add(root, arcname='.')
             (build / 'upstream-iso.json').write_text(json.dumps(dict(metadata('2026.4', 'b' * 64), torrent_sha256='c' * 64)))
             (build / 'upstream-iso.sha256').write_text('b' * 64)
             (build / 'installed-packages.tsv').write_text(
-                'gnome-shell\t48\nlibmutter-16-0:amd64\t48\nmesa-vulkan-drivers:amd64\t25\nxwayland\t24\n')
+                'xfce4-session\t4\nxfce4-panel\t4\nxfwm4\t4\nxfdesktop4\t4\nxserver-xorg-core\t21\nmesa-vulkan-drivers:amd64\t26\n')
             with (build / 'SHA256SUMS').open('w') as sums:
                 subprocess.run(['sha256sum', *[p.name for p in build.glob('WSX-*')]], cwd=build,
                                stdout=sums, check=True)

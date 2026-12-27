@@ -56,7 +56,7 @@ jobs:
           ISO: ${{ steps.iso.outputs.filename }}
         run: |
           set -euo pipefail
-          sudo unshare --mount --propagation private bash distros/kali-gnome/build-iso.sh \
+          sudo unshare --mount --propagation private bash distros/kali-xfce/build-iso.sh \
             "out/inputs/$ISO" out/inputs/iso.json out/stock
           rm "out/inputs/$ISO"
       - name: Compress and verify the xz archive
@@ -74,7 +74,7 @@ jobs:
           url=$(jq -r .url out/inputs/iso.json)
           notes="$RUNNER_TEMP/kali.md"
           cat > "$notes" <<EOF
-          Kali $version GNOME for WSL 2 (amd64). Uses kali-last-snapshot for GNOME. Includes the WSX Guest v2 bootstrap and Kali's Mutter and Mesa packages. Requires a WSX client with Kali support.
+          Kali $version Xfce for WSL 2 (amd64). Preserves the official Live ISO desktop, themes and applications. Includes the WSX Guest v2 bootstrap. Desktop launch requires a WSX client with the Xfce adapter.
 
           The tar.xz rootfs uses xz level 9. If split, concatenate the parts in manifest order before extraction. Verify downloads against SHA256SUMS.
 

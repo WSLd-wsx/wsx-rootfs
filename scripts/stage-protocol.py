@@ -27,7 +27,7 @@ def stage(root, implementation, system_graphics=False, desktop_stack="ubuntu-sys
                    component_manifests=components)
     if system_graphics:
         (target/'runtime').mkdir(exist_ok=True)
-        profile.update(graphics_stack=desktop_stack if implementation in ('mutter', 'cosmic') else 'arch-system',
+        profile.update(graphics_stack=desktop_stack if implementation in ('mutter', 'cosmic', 'xfce') else 'arch-system',
                        consumer=implementation)
     (target/'guest-profile.json').write_text(json.dumps(profile,sort_keys=True,indent=2)+'\n')
     (target/'guest-profile.json').chmod(0o644)

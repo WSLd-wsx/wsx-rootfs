@@ -4,6 +4,7 @@ import json
 import re
 import sys
 
+GRAPHICS = ('xfce4-session', 'xfce4-panel', 'xfwm4', 'xfdesktop4', 'xserver-xorg-core', 'mesa-vulkan-drivers')
 VERSION = r'20[0-9]{2}\.[1-9][0-9]*[a-z]?'
 
 

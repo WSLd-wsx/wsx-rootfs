@@ -287,6 +287,16 @@ def gnome_graphics_packages(packages):
     return ('gnome-shell', mutter.pop(), 'mesa-vulkan-drivers', 'xwayland')
 
 
+def desktop_graphics_packages(distro, packages):
+    if distro == 'WSX-kali':
+        import kali_iso
+        return kali_iso.GRAPHICS
+    if distro == 'WSX-popos':
+        import popos_iso
+        return popos_iso.GRAPHICS
+    return gnome_graphics_packages(packages)
+
+
 def kali_source_links(commit):
     return {
         'wsx_recipe': f'https://github.com/WSLd-wsx/wsx-rootfs/tree/{commit}',
@@ -374,7 +384,7 @@ def check_public_source_delivery(directory, sources):
                 or inputs.get('guest_profile_sha256') != contract['guest_profile_sha256']
                 or inputs.get('runtime_receipt_sha256') != contract['runtime_receipt_sha256']
                 or {row['name'] for row in manifest['graphics_components']} !=
-                   set(popos_iso.GRAPHICS if popos else gnome_graphics_packages(packages))
+                   set(desktop_graphics_packages(manifest['distribution_id'], packages))
                 or any(row['version'] != packages.get(row['name'] + ':amd64', packages.get(row['name']))
                        or row['inputs_sha256'] != inputs.get('package_inventory_sha256')
                        for row in manifest['graphics_components'])):
