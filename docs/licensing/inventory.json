@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "3dfd79f9b6bc4bfc35dab110489922b4b903ae39",
+  "head": "f1c8681e91aa42bce49f09faa5ca11b8fd3f3225",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -1432,7 +1432,7 @@
     },
     {
       "path": "distros/cachyos-plasma/extract-iso.sh",
-      "sha256": "d258cefced2dc57e62b4e369d77e4eebb8e55c7b6ab09da9b08f451d06bf1a16",
+      "sha256": "0c0fe89bcd467dece3c7b52e0631ba02aca619c0a97fd3d1f7546016f68d157c",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",

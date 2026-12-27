@@ -10,7 +10,11 @@ fingerprint=882DCFE48E2051D48E2562ABF3B607488DB35A47
 scratch=$(mktemp -d "$work/iso.XXXXXX")
 trap 'gpgconf --homedir "$scratch/gnupg" --kill all || true; rm -rf -- "$scratch"' EXIT
 mkdir -m 0700 "$scratch/gnupg"
-download=(curl --fail --silent --show-error --location --retry 4 --proto '=https' --proto-redir '=https')
+# A mirror can reset HTTP/2 streams mid-ISO. Retry interrupted transfers
+# into a regular file so curl discards partial bytes before each attempt.
+download=(curl --fail --silent --show-error --location --http1.1
+          --retry 4 --retry-all-errors --connect-timeout 30 --speed-limit 1024 --speed-time 120
+          --proto '=https' --proto-redir '=https')
 
 "${download[@]}" --output "$scratch/desktop.iso" "$url"
 printf '%s  %s\n' "$digest" "$scratch/desktop.iso" | sha256sum --check --strict
