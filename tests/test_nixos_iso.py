@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 import json
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tarfile
@@ -29,6 +30,12 @@ class NixOS(unittest.TestCase):
             with self.assertRaises(ValueError):
                 select('26.11', checksum.replace('graphical', invalid))
 
+    def test_install_tags(self):
+        self.assertEqual(parse_install('WSX-NixOS-26.05'), ('WSX-nixos', '26.05'))
+        for version in ('26.5', '26.12', '26.11-0', '26.11-012', '26.11-r1', '26.11-'):
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                parse_install('WSX-NixOS-' + version)
+
     def test_public_bundle(self):
         with tempfile.TemporaryDirectory() as tmp:
             build = Path(tmp)
@@ -53,6 +60,20 @@ class NixOS(unittest.TestCase):
             self.assertEqual(manifest['archive_format'], 'tar.xz')
             sources = json.loads((output / 'sources.json').read_text())
             check_public_source_delivery(output, sources)
+            promotion = runpy.run_path(str(SCRIPTS / 'promote-release.py'))
+            marker = json.loads((output / 'completion.json').read_text())
+            target = promotion['stable_tag'](release_tag(manifest))
+            self.assertEqual(target, 'WSX-NixOS-26.11')
+            stable, files = promotion['retag_payload'](manifest, marker, target)
+            self.assertEqual(stable['wsx_revision'], 123)
+            self.assertEqual(stable['sha256'], manifest['sha256'])
+            (output / 'manifest.json').write_bytes(files['manifest.json'])
+            check_public_source_delivery(output, sources)
+            stable_marker = json.loads(files['completion.json'])
+            with self.assertRaises(ValueError):
+                promotion['retag_payload'](stable, stable_marker, target + '-124')
+            restored, _ = promotion['retag_payload'](stable, stable_marker, release_tag(manifest))
+            self.assertEqual(restored, manifest)
             sources['build_inputs']['upstream_desktop_iso_sha256'] = '0' * 64
             with self.assertRaises(ValueError):
                 check_public_source_delivery(output, sources)

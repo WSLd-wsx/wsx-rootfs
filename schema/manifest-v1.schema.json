@@ -39,7 +39,7 @@
     "then": {
       "required": ["graphics_stack"],
       "properties": {
-        "image_version": {"pattern": "^[1-9][0-9][.](05|11)-[1-9][0-9]*$"},
+        "image_version": {"pattern": "^[1-9][0-9][.](05|11)(-[1-9][0-9]*)?$"},
         "upstream_release": {"pattern": "^[1-9][0-9][.](05|11)$"},
         "graphics_stack": {"const": "nixos-system"},
         "archive_format": {"const": "tar.xz"}
