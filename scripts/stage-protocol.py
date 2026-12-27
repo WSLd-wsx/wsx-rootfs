@@ -9,7 +9,7 @@ import shutil
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def stage(root, implementation, system_graphics=False, gnome_stack="ubuntu-system"):
+def stage(root, implementation, system_graphics=False, desktop_stack="ubuntu-system"):
     target = root/'usr/lib/wsx'
     target.mkdir(parents=True, exist_ok=True)
     files = [('bootstrap-v2.py','bootstrap-v2.py'), ('adapter-store.py','adapter-store.py')]
@@ -19,7 +19,7 @@ def stage(root, implementation, system_graphics=False, gnome_stack="ubuntu-syste
     state = root/'var/lib/wsx'
     state.mkdir(parents=True, exist_ok=True)
     state.chmod(0o700)
-    consumer = {'hyprland':'opaque-consumer', 'plasma':'kwin-opaque', 'mutter':'mutter-opaque'}[implementation]
+    consumer = implementation if system_graphics else {'hyprland':'opaque-consumer', 'plasma':'kwin-opaque', 'mutter':'mutter-opaque'}[implementation]
     names = () if system_graphics else ('mesa', 'venus', consumer)
     components = {name:hashlib.sha256((target/'runtime'/name/'manifest.json').read_bytes()).hexdigest()
                   for name in names}
@@ -27,7 +27,7 @@ def stage(root, implementation, system_graphics=False, gnome_stack="ubuntu-syste
                    component_manifests=components)
     if system_graphics:
         (target/'runtime').mkdir(exist_ok=True)
-        profile.update(graphics_stack=gnome_stack if implementation == 'mutter' else 'arch-system',
+        profile.update(graphics_stack=desktop_stack if implementation in ('mutter', 'cosmic') else 'arch-system',
                        consumer=implementation)
     (target/'guest-profile.json').write_text(json.dumps(profile,sort_keys=True,indent=2)+'\n')
     (target/'guest-profile.json').chmod(0o644)

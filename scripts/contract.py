@@ -3,11 +3,12 @@ from datetime import date
 import hashlib
 import json
 import re
+from popos_iso import VERSION as POPOS_VERSION
 from debian_iso import VERSION as DEBIAN_VERSION
 from kali_iso import VERSION as KALI_VERSION
 from payload_contract import asset_names
 
-DISTRIBUTIONS = ('WSX-omarchy', 'WSX-cachyos-plasma', 'WSX-ubuntu', 'WSX-debian', 'WSX-kali')
+DISTRIBUTIONS = ('WSX-omarchy', 'WSX-cachyos-plasma', 'WSX-ubuntu', 'WSX-debian', 'WSX-kali', 'WSX-popos')
 ARCH_GRAPHICS_PACKAGES = {
     'WSX-omarchy': ('hyprland', 'aquamarine', 'mesa', 'vulkan-virtio', 'xorg-xwayland'),
     'WSX-cachyos-plasma': ('kwin', 'plasma-workspace', 'mesa', 'vulkan-virtio', 'xorg-xwayland'),
@@ -39,7 +40,9 @@ def image_order(value, distro=None):
         return day_of_release.year, day_of_release.month, day_of_release.day, run
     if distro == 'WSX-debian' and not re.fullmatch(rf'{DEBIAN_VERSION}-[1-9][0-9]*', value):
         raise ValueError('Expected Debian point release and run ID')
-    pattern = UBUNTU_IMAGE if distro == 'WSX-ubuntu' else IMAGE
+    if distro == 'WSX-popos' and not re.fullmatch(rf'{POPOS_VERSION}-[1-9][0-9]*', value):
+        raise ValueError('Expected Pop!_OS release and run ID')
+    pattern = UBUNTU_IMAGE if distro in ('WSX-ubuntu', 'WSX-popos') else IMAGE
     match = pattern.fullmatch(value)
     if not match:
         raise ValueError('Unsupported image version: ' + value)
@@ -58,7 +61,7 @@ def release_tag(manifest):
     if cachyos_iso(distro, version):
         return f'WSX-CachyOS-{version}'
     if '-r' not in version:
-        distro = {'WSX-debian': 'WSX-Debian', 'WSX-ubuntu': 'WSX-Ubuntu', 'WSX-omarchy': 'WSX-Omarchy'}.get(distro, distro)
+        distro = {'WSX-popos': 'WSX-PopOS', 'WSX-debian': 'WSX-Debian', 'WSX-ubuntu': 'WSX-Ubuntu', 'WSX-omarchy': 'WSX-Omarchy'}.get(distro, distro)
     return f'{distro}-{version}'
 
 
@@ -71,6 +74,8 @@ def parse_install(value):
         raise ValueError('Unsupported CachyOS ISO release tag')
     if value.startswith('WSX-Kali-'):
         value = 'WSX-kali-' + value.removeprefix('WSX-Kali-')
+    if value.startswith('WSX-PopOS-'):
+        value = 'WSX-popos-' + value.removeprefix('WSX-PopOS-')
     if value.startswith('WSX-Debian-'):
         value = 'WSX-debian-' + value.removeprefix('WSX-Debian-')
     if value.startswith('WSX-Ubuntu-'):
@@ -92,10 +97,10 @@ def identity(inputs):
                                      ensure_ascii=True).encode()).hexdigest()
 
 
-def gnome_system_graphics(manifest):
+def apt_system_graphics(manifest):
     return ((manifest.get('distribution_id'), manifest.get('graphics_stack')) in
             (('WSX-ubuntu', 'ubuntu-system'), ('WSX-debian', 'debian-system'),
-             ('WSX-kali', 'kali-system'))
+             ('WSX-kali', 'kali-system'), ('WSX-popos', 'popos-system'))
             and 'source_delivery_schema' not in manifest
             and manifest.get('desktop_compatibility', {}).get('guest_bootstrap_major') == 2
             and 'graphics.linear-only-v1' in manifest['desktop_compatibility'].get('required_capabilities', []))
@@ -110,7 +115,7 @@ def arch_system_graphics(manifest):
 
 
 def system_graphics(manifest):
-    return gnome_system_graphics(manifest) or arch_system_graphics(manifest)
+    return apt_system_graphics(manifest) or arch_system_graphics(manifest)
 
 
 def validate(manifest):
@@ -140,10 +145,10 @@ def validate(manifest):
     for key in ('sha256', 'build_identity'):
         if not HEX.fullmatch(manifest[key]):
             raise ValueError('Invalid digest: ' + key)
-    if distro in ('WSX-debian', 'WSX-kali') and (archive_format != 'tar.xz' or manifest['wsx_revision'] != order[3]
-                                   or not gnome_system_graphics(manifest)):
-        raise ValueError('Invalid GNOME Live image contract')
-    iso = distro in ('WSX-debian', 'WSX-kali') or cachyos_iso(distro, image)
+    if distro in ('WSX-debian', 'WSX-kali', 'WSX-popos') and (archive_format != 'tar.xz' or manifest['wsx_revision'] != order[3]
+                                   or not apt_system_graphics(manifest)):
+        raise ValueError('Invalid desktop Live image contract')
+    iso = distro in ('WSX-debian', 'WSX-kali', 'WSX-popos') or cachyos_iso(distro, image)
     if distro == 'WSX-ubuntu' or iso or (distro == 'WSX-omarchy' and '-r' not in image and not omarchy_package_image(manifest)):
         if not HEX.fullmatch(manifest.get('upstream_image_sha256', '')):
             raise ValueError('Missing or invalid upstream image digest')

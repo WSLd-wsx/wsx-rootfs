@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Package the audited GNOME WSL archive for the WSX installer."""
+"""Package the audited desktop WSL archive for the WSX installer."""
 import argparse
+import popos_iso
 from datetime import datetime, timezone
 import gzip
 import hashlib
@@ -31,10 +32,15 @@ def bundle(args):
     iso_metadata = args.build / 'upstream-iso.json'
     iso = json.loads(iso_metadata.read_text()) if iso_metadata.is_file() else None
     upstream = iso['version'] if iso is not None else '26.04.1'
-    live = args.debian or args.kali
+    live = args.debian or args.kali or args.popos
     distro, stack, label = (('WSX-debian', 'debian-system', 'Debian') if args.debian
                             else ('WSX-ubuntu', 'ubuntu-system', 'Ubuntu'))
-    if args.kali:
+    if args.popos:
+        distro, stack, label = 'WSX-popos', 'popos-system', 'PopOS'
+        if (not args.public or not args.run_id or not iso
+                or iso != popos_iso.metadata(upstream, iso['build'], iso['sha256'])):
+            raise ValueError('Expected verified Pop!_OS ISO metadata and public run ID')
+    elif args.kali:
         distro, stack, label = 'WSX-kali', 'kali-system', 'Kali'
         if (not args.public or not args.run_id or not iso
                 or not re.fullmatch('[0-9a-f]{64}', iso.get('torrent_sha256', ''))
@@ -55,9 +61,9 @@ def bundle(args):
     with tarfile.open(image, 'r:gz') as archive:
         profile_bytes = archive.extractfile(profile_path).read()
     profile = json.loads(profile_bytes)
-    if (profile.get('graphics_stack') != stack or profile.get('implementation') != 'mutter'
+    if (profile.get('graphics_stack') != stack or profile.get('implementation') != ('cosmic' if args.popos else 'mutter')
             or profile.get('component_manifests') != {}):
-        raise ValueError('The image requires the GNOME system graphics Guest integration')
+        raise ValueError('The image requires the matching system graphics Guest integration')
     profile_digest = hashlib.sha256(profile_bytes).hexdigest()
     source = dict(build_commit=commit, wsl_archive_sha256=digest(image),
                   guest_profile_sha256=profile_digest, package_inventory_sha256=digest(inventory),
@@ -79,6 +85,8 @@ def bundle(args):
         if layer not in ('minimal.squashfs', 'minimal.standard.squashfs'):
             raise ValueError('Unknown Ubuntu ISO installation source')
         source.update(upstream_desktop_iso_sha256=upstream_sha, install_source=layer)
+    if args.popos:
+        source.update(iso_build=iso['build'], install_source=(args.build / 'iso-install-source.txt').read_text().strip())
     if args.kali:
         source.update(torrent_sha256=iso['torrent_sha256'])
     if not live and iso is not None:
@@ -123,7 +131,7 @@ def bundle(args):
                     tar_digest.update(chunk)
             compressor.stdin.close()
             if compressor.wait():
-                raise RuntimeError('Could not compress the GNOME WSL archive')
+                raise RuntimeError('Could not compress the desktop WSL archive')
     if verify_stream:
         with subprocess.Popen([*decompression, '--', str(target)],
                               stdout=subprocess.PIPE) as decoder:
@@ -144,7 +152,7 @@ def bundle(args):
         graphics_components=[
             dict(name=name, version=packages[name + ':amd64'] if name + ':amd64' in packages else packages[name],
                  inputs_sha256=source['package_inventory_sha256'])
-            for name in gnome_graphics_packages(packages)
+            for name in (popos_iso.GRAPHICS if args.popos else gnome_graphics_packages(packages))
         ],
         kernel_requirements=dict(selection_owner='wsx-core', opaque_producer_abi=1, opaque_consumer_abi=2,
                                  drm_embedded_bases_at_allocation_start=True,
@@ -164,7 +172,9 @@ def bundle(args):
     write(args.output / 'manifest.json', manifest)
     sources = dict(build_inputs=source, rootfs_packages=packages)
     if args.public:
-        if args.kali:
+        if args.popos:
+            sources['source_links'] = popos_iso.source_links(commit)
+        elif args.kali:
             sources['source_links'] = kali_source_links(commit)
         elif args.debian:
             sources['source_links'] = debian_source_links(commit)
@@ -193,6 +203,7 @@ if __name__ == '__main__':
     parser.add_argument('revision', type=int)
     parser.add_argument('runtime_receipt_sha256', help='runtime contract digest from the paired Host')
     live = parser.add_mutually_exclusive_group()
+    live.add_argument('--popos', action='store_true', help='Bundle a Pop!_OS COSMIC build')
     live.add_argument('--kali', action='store_true', help='Bundle a Kali Live build')
     live.add_argument('--debian', action='store_true', help='Bundle a Debian GNOME Live build')
     parser.add_argument('--public', action='store_true', help='Build a public release payload')

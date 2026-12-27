@@ -332,13 +332,24 @@ def arch_source_links(distribution, commit, upstream):
 
 
 def check_public_source_delivery(directory, sources):
-    from contract import arch_system_graphics, cachyos_iso, identity, gnome_system_graphics
+    from contract import arch_system_graphics, cachyos_iso, identity, apt_system_graphics
     manifest = json.loads((directory/'manifest.json').read_text())
-    if gnome_system_graphics(manifest):
+    if apt_system_graphics(manifest):
         inputs = sources.get('build_inputs', {})
         packages = sources.get('rootfs_packages', {})
         contract = manifest['desktop_compatibility']
-        if manifest['distribution_id'] in ('WSX-debian', 'WSX-kali'):
+        popos = manifest['distribution_id'] == 'WSX-popos'
+        if popos:
+            import popos_iso
+            image = popos_iso.metadata(manifest['upstream_release'], inputs.get('iso_build', ''),
+                                       manifest['upstream_image_sha256'])
+            if (inputs.get('upstream_desktop_iso') != image['url']
+                    or inputs.get('upstream_desktop_iso_sha256') != image['sha256']
+                    or not re.fullmatch(r'casper(?:_[a-zA-Z0-9_.-]+)?/filesystem[.]squashfs', inputs.get('install_source', ''))
+                    or inputs.get('run_id') != manifest['wsx_revision']):
+                raise ValueError('Invalid Pop!_OS ISO source')
+            links = popos_iso.source_links(manifest['build_commit'])
+        elif manifest['distribution_id'] in ('WSX-debian', 'WSX-kali'):
             if manifest['distribution_id'] == 'WSX-kali':
                 from kali_iso import metadata
                 links = kali_source_links(manifest['build_commit'])
@@ -363,11 +374,11 @@ def check_public_source_delivery(directory, sources):
                 or inputs.get('guest_profile_sha256') != contract['guest_profile_sha256']
                 or inputs.get('runtime_receipt_sha256') != contract['runtime_receipt_sha256']
                 or {row['name'] for row in manifest['graphics_components']} !=
-                   set(gnome_graphics_packages(packages))
+                   set(popos_iso.GRAPHICS if popos else gnome_graphics_packages(packages))
                 or any(row['version'] != packages.get(row['name'] + ':amd64', packages.get(row['name']))
                        or row['inputs_sha256'] != inputs.get('package_inventory_sha256')
                        for row in manifest['graphics_components'])):
-            raise ValueError('GNOME system graphics sources differ from the image contract')
+            raise ValueError('Desktop system graphics sources differ from the image contract')
         return
     if arch_system_graphics(manifest):
         distro = manifest['distribution_id']

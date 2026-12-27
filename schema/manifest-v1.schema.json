@@ -24,6 +24,16 @@
     "validation"
   ],
   "allOf": [{
+    "if": {"properties": {"distribution_id": {"const": "WSX-popos"}}},
+    "then": {
+      "required": ["graphics_stack"],
+      "properties": {
+        "image_version": {"pattern": "^[1-9][0-9][.](04|10)-[1-9][0-9]*$"},
+        "graphics_stack": {"const": "popos-system"},
+        "archive_format": {"const": "tar.xz"}
+      }
+    }
+  }, {
     "if": {"properties": {"distribution_id": {"const": "WSX-kali"}}},
     "then": {
       "required": ["graphics_stack"],
@@ -51,7 +61,7 @@
       "properties": {"image_version": {"pattern": "^[1-9][0-9]\\.(04|10)(\\.(0|[1-9][0-9]*))?(-r?[1-9][0-9]*)?$"}}
     },
     "else": {
-      "if": {"anyOf": [{"properties": {"distribution_id": {"enum": ["WSX-debian", "WSX-kali"]}}}, {"properties": {
+      "if": {"anyOf": [{"properties": {"distribution_id": {"enum": ["WSX-debian", "WSX-kali", "WSX-popos"]}}}, {"properties": {
         "distribution_id": {"const": "WSX-cachyos-plasma"},
         "image_version": {"pattern": "^[1-9][0-9]{5}(-[1-9][0-9]*)?$"}
       }}]},
@@ -80,6 +90,7 @@
         "WSX-cachyos-plasma",
         "WSX-ubuntu",
         "WSX-kali",
+        "WSX-popos",
         "WSX-debian"
       ]
     },
@@ -92,7 +103,7 @@
       "minLength": 1
     },
     "upstream_image_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-    "graphics_stack": {"enum": ["ubuntu-system", "kali-system", "debian-system", "arch-system"]},
+    "graphics_stack": {"enum": ["ubuntu-system", "kali-system", "popos-system", "debian-system", "arch-system"]},
     "graphics_source_receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "upstream_commit": {
       "type": "string",

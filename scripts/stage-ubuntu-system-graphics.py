@@ -9,5 +9,6 @@ import sys
 root = Path(sys.argv[1]).resolve(strict=True)
 stage_protocol = Path(__file__).with_name('stage-protocol.py')
 stack = {(): 'ubuntu-system', ('--debian',): 'debian-system',
-         ('--kali',): 'kali-system'}[tuple(sys.argv[2:])]
-runpy.run_path(stage_protocol)['stage'](root, 'mutter', system_graphics=True, gnome_stack=stack)
+         ('--popos',): 'popos-system', ('--kali',): 'kali-system'}[tuple(sys.argv[2:])]
+implementation = 'cosmic' if stack == 'popos-system' else 'mutter'
+runpy.run_path(stage_protocol)['stage'](root, implementation, system_graphics=True, desktop_stack=stack)
