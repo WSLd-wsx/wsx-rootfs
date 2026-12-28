@@ -61,7 +61,8 @@ mknod -m 666 "$root/dev/null" c 1 3
 mknod -m 666 "$root/dev/urandom" c 1 9
 mount -t proc -o nosuid,nodev,noexec proc "$root/proc"
 inventory > "$stage/live.tsv"
-remove_group '^(anaconda(-.*)?|kdump-anaconda-addon|libreport-anaconda|fedora-welcome|livecd-tools|livesys-scripts|dracut-live)$'
+# KDE Live ships slitherer, which requires anaconda-webui. Erase both together.
+remove_group '^(slitherer|anaconda(-.*)?|kdump-anaconda-addon|libreport-anaconda|fedora-welcome|livecd-tools|livesys-scripts|dracut-live)$'
 remove_group '^(virtualbox-guest-additions|kernel(-core|-modules(-core|-extra)?)?)$'
 remove_group '^(linux-firmware|.*-firmware|microcode_ctl)$'
 # systemd-udev requires grubby, the GRUB tools and os-prober.
@@ -89,7 +90,7 @@ inventory > "$output/installed-packages.tsv"
 awk 'FILENAME == ARGV[1] {drop[$1] = 1; next} !($1 in drop)' \
     "$stage/removed" "$stage/live.tsv" > "$stage/expected.tsv"
 diff -u "$stage/expected.tsv" "$output/installed-packages.tsv"
-if grep -E '^(anaconda(-.*)?|livesys-scripts|dracut-live|kernel(-core|-modules.*)?|virtualbox-guest-additions)[[:space:]]' "$output/installed-packages.tsv"; then
+if grep -E '^(slitherer|anaconda(-.*)?|livesys-scripts|dracut-live|kernel(-core|-modules.*)?|virtualbox-guest-additions)[[:space:]]' "$output/installed-packages.tsv"; then
     echo 'Unexpected Live or physical boot packages remain' >&2
     exit 1
 fi
