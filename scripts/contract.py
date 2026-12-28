@@ -9,7 +9,7 @@ from debian_iso import VERSION as DEBIAN_VERSION
 import kali_iso
 from payload_contract import asset_names
 
-DISTRIBUTIONS = ('WSX-omarchy', 'WSX-cachyos-plasma', 'WSX-ubuntu', 'WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-bazzite', 'WSX-nixos')
+DISTRIBUTIONS = ('WSX-omarchy', 'WSX-cachyos-plasma', 'WSX-ubuntu', 'WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-fedora-kde', 'WSX-bazzite', 'WSX-nixos')
 ARCH_GRAPHICS_PACKAGES = {
     'WSX-omarchy': ('hyprland', 'aquamarine', 'mesa', 'vulkan-virtio', 'xorg-xwayland'),
     'WSX-cachyos-plasma': ('kwin', 'plasma-workspace', 'mesa', 'vulkan-virtio', 'xorg-xwayland'),
@@ -38,7 +38,7 @@ def image_order(value, distro=None):
         if not match:
             raise ValueError('Expected stable NixOS version with optional run ID')
         return int(match[1]), int(match[2]), 0, int(match[3] or 0)
-    if distro == 'WSX-fedora-workstation':
+    if distro in ('WSX-fedora-workstation', 'WSX-fedora-kde'):
         match = re.fullmatch(r'([1-9][0-9]*)(?:-([1-9][0-9]*))?', value)
         if not match:
             raise ValueError('Expected Fedora release with optional run ID')
@@ -67,6 +67,8 @@ def omarchy_package_image(manifest):
 
 def release_tag(manifest):
     distro, version = manifest['distribution_id'], manifest['image_version']
+    if distro == 'WSX-fedora-kde':
+        return f'WSX-Fedora-KDE-{version}'
     if distro == 'WSX-fedora-workstation':
         return f'WSX-Fedora-Workstation-{version}'
     if distro == 'WSX-kali':
@@ -89,6 +91,8 @@ def parse_install(value):
         raise ValueError('Unsupported CachyOS ISO release tag')
     if value.startswith('WSX-NixOS-'):
         value = 'WSX-nixos-' + value.removeprefix('WSX-NixOS-')
+    if value.startswith('WSX-Fedora-KDE-'):
+        value = 'WSX-fedora-kde-' + value.removeprefix('WSX-Fedora-KDE-')
     if value.startswith('WSX-Fedora-Workstation-'):
         value = 'WSX-fedora-workstation-' + value.removeprefix('WSX-Fedora-Workstation-')
     if value.startswith('WSX-Kali-'):
@@ -119,6 +123,7 @@ def identity(inputs):
 def desktop_system_graphics(manifest):
     return ((manifest.get('distribution_id'), manifest.get('graphics_stack')) in
             (('WSX-bazzite', 'bazzite-system'), ('WSX-nixos', 'nixos-system'), ('WSX-fedora-workstation', 'fedora-system'),
+             ('WSX-fedora-kde', 'fedora-system'),
              ('WSX-ubuntu', 'ubuntu-system'), ('WSX-debian', 'debian-system'),
              ('WSX-kali', 'kali-system'), ('WSX-popos', 'popos-system'))
             and 'source_delivery_schema' not in manifest
@@ -168,12 +173,12 @@ def validate(manifest):
             raise ValueError('Invalid digest: ' + key)
     # Promotion strips the run suffix for supported distributions but preserves the original
     # revision, which source delivery checks against the build inputs.
-    if distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-bazzite', 'WSX-nixos'):
+    if distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-fedora-kde', 'WSX-bazzite', 'WSX-nixos'):
         if archive_format != 'tar.xz' or not desktop_system_graphics(manifest):
             raise ValueError('Invalid desktop Live image contract')
         if order[3] and manifest['wsx_revision'] != order[3]:
             raise ValueError('Revision mismatch')
-    iso = distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-bazzite', 'WSX-nixos') or cachyos_iso(distro, image)
+    iso = distro in ('WSX-debian', 'WSX-kali', 'WSX-popos', 'WSX-fedora-workstation', 'WSX-fedora-kde', 'WSX-bazzite', 'WSX-nixos') or cachyos_iso(distro, image)
     if distro == 'WSX-ubuntu' or iso or (distro == 'WSX-omarchy' and '-r' not in image and not omarchy_package_image(manifest)):
         if not HEX.fullmatch(manifest.get('upstream_image_sha256', '')):
             raise ValueError('Missing or invalid upstream image digest')

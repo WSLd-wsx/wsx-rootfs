@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-or-later
 set -euo pipefail
-[[ $EUID == 0 && $# == 3 ]]
+[[ $EUID == 0 && ( $# == 3 || $# == 4 ) ]]
 iso=$(realpath -e "$1")
 metadata=$(realpath -e "$2")
 scripts=$(realpath "$(dirname "$0")/../../scripts")
@@ -10,6 +10,18 @@ output=$(realpath "$3")
 cp "$metadata" "$output/upstream-iso.json"
 version=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$metadata")
 [[ $version =~ ^[1-9][0-9]*$ ]]
+variant=${4:-workstation}
+case "$variant" in
+    workstation)
+        edition=Workstation session=gnome flag=--fedora
+        managers=(gdm.service)
+        desktop=(gnome-shell mutter) files=nautilus ;;
+    kde)
+        edition=KDE session=plasma flag=--fedora-kde
+        managers=(sddm.service plasma-login-manager.service)
+        desktop=(kwin plasma-workspace) files=dolphin ;;
+    *) exit 1 ;;
+esac
 sha256sum "$iso" | cut -d ' ' -f1 > "$output/upstream-iso.sha256"
 [[ $(cat "$output/upstream-iso.sha256") == "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$metadata")" ]]
 
@@ -23,7 +35,7 @@ mount -o loop,ro,nodev,nosuid,noexec "$stage/iso/LiveOS/squashfs.img" "$stage/li
 rsync -aHAX --numeric-ids --filter='-x security.selinux' "$stage/live/" "$root/"
 umount "$stage/live" "$stage/iso"
 guest() { LC_ALL=C chroot "$root" "$@"; }
-test "$(guest sh -c '. /etc/os-release; echo "$ID $VERSION_ID $VARIANT_ID"')" = "fedora $version workstation"
+test "$(guest sh -c '. /etc/os-release; echo "$ID $VERSION_ID $VARIANT_ID"')" = "fedora $version $variant"
 test "$(guest rpm --eval '%{_arch}')" = x86_64
 inventory() {
     guest rpm -qa --qf '%{NAME}\t%{EVR}.%{ARCH}\n' | LC_ALL=C sort
@@ -64,14 +76,14 @@ rm -rf "$root/.profile" "$root"/boot/* "$root/etc/xdg/autostart/liveinst-setup.d
 if guest id liveuser >/dev/null 2>&1; then guest userdel liveuser; fi
 python3 "$scripts/sanitize-rootfs.py" "$root"
 bash "$scripts/configure-native-wsl.sh" "$root"
-# Fedora's tty1 console opens the WSX virtual input devices before GNOME.
-systemctl --root="$root" mask livesys.service livesys-late.service gdm.service kmsconvt@tty1.service
+# Fedora's tty1 console opens the WSX virtual input devices before the desktop.
+systemctl --root="$root" mask livesys.service livesys-late.service "${managers[@]}" kmsconvt@tty1.service
 test "$(readlink "$root/etc/systemd/system/kmsconvt@tty1.service")" = /dev/null
-python3 "$scripts/stage-ubuntu-system-graphics.py" "$root" --fedora
+python3 "$scripts/stage-ubuntu-system-graphics.py" "$root" "$flag"
 for tool in modinfo modprobe insmod rmmod runuser; do
     guest test -x "/usr/bin/$tool"
 done
-test -s "$root/usr/share/wayland-sessions/gnome.desktop"
+test -s "$root/usr/share/wayland-sessions/$session.desktop"
 compgen -G "$root/usr/share/vulkan/icd.d/virtio_icd*.json" >/dev/null
 inventory > "$output/installed-packages.tsv"
 awk 'FILENAME == ARGV[1] {drop[$1] = 1; next} !($1 in drop)' \
@@ -81,10 +93,10 @@ if grep -E '^(anaconda(-.*)?|livesys-scripts|dracut-live|kernel(-core|-modules.*
     echo 'Unexpected Live or physical boot packages remain' >&2
     exit 1
 fi
-guest rpm -q fedora-release-workstation gnome-shell mutter nautilus firefox python3 sudo
-guest rpm -V --noscripts gnome-shell mutter mesa-vulkan-drivers xorg-x11-server-Xwayland \
+guest rpm -q "fedora-release-$variant" "${desktop[@]}" "$files" firefox python3 sudo
+guest rpm -V --noscripts "${desktop[@]}" mesa-vulkan-drivers xorg-x11-server-Xwayland \
     > "$output/graphics-verification.txt" || { cat "$output/graphics-verification.txt"; exit 1; }
-image="WSX-Fedora-Workstation-$version-desktop.wsl"
+image="WSX-Fedora-$edition-$version-desktop.wsl"
 tar -C "$root" --numeric-owner --acls --xattrs '--xattrs-include=*' --selinux --format=pax -czf "$output/$image" .
 python3 "$scripts/verify-wsl-archive.py" "$root" "$output/$image" > "$output/archive-verification.json"
 (cd "$output" && sha256sum "$image" *.json *.txt *.tsv *.sha256 > SHA256SUMS)

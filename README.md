@@ -18,6 +18,10 @@ stable GNOME Live ISO checksums, removes Live and boot packages, and publishes
 The [Bazzite KDE workflow](.github/workflows/wsx-bazzite-rootfs.yml) pairs the stable Live ISO's
 Flatpaks with the latest stable Bazzite deployment and publishes an xz prerelease
 named `WSX-Bazzite-<release>-<run-id>`.
+The [Fedora KDE workflow](.github/workflows/wsx-fedora-kde-rootfs.yml) builds
+`WSX-Fedora-KDE-<release>-<run-id>` from the latest stable KDE x86_64 Live ISO.
+Promotion produces `WSX-Fedora-KDE-<release>`.
+
 The [Fedora Workstation workflow](.github/workflows/wsx-fedora-rootfs.yml) builds
 `WSX-Fedora-Workstation-<release>-<run-id>` from the latest stable x86_64 Live ISO
 and publishes the verified tar.xz as a prerelease.

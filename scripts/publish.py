@@ -205,7 +205,7 @@ def main():
         print('Public assets already match; no mutation performed')
         return
     target = ['--target', m['build_commit']]
-    if args.public_prerelease and m['distribution_id'] in ('WSX-bazzite', 'WSX-fedora-workstation', 'WSX-nixos', 'WSX-kali'):
+    if args.public_prerelease and m['distribution_id'] in ('WSX-bazzite', 'WSX-fedora-workstation', 'WSX-fedora-kde', 'WSX-nixos', 'WSX-kali'):
         # The workflow already pinned this tag. Avoid asking Actions to create
         # a ref at a historical SHA when main advances during compression.
         ref = api(f'repos/{args.repo}/git/ref/tags/{tag}')['object']

@@ -46,7 +46,7 @@
       }
     }
   }, {
-    "if": {"properties": {"distribution_id": {"const": "WSX-fedora-workstation"}}},
+    "if": {"properties": {"distribution_id": {"enum": ["WSX-fedora-workstation", "WSX-fedora-kde"]}}},
     "then": {
       "required": ["graphics_stack"],
       "properties": {
@@ -94,7 +94,7 @@
       "properties": {"image_version": {"pattern": "^[1-9][0-9]\\.(04|10)(\\.(0|[1-9][0-9]*))?(-r?[1-9][0-9]*)?$"}}
     },
     "else": {
-      "if": {"anyOf": [{"properties": {"distribution_id": {"enum": ["WSX-bazzite", "WSX-nixos", "WSX-fedora-workstation", "WSX-debian", "WSX-kali", "WSX-popos"]}}}, {"properties": {
+      "if": {"anyOf": [{"properties": {"distribution_id": {"enum": ["WSX-bazzite", "WSX-nixos", "WSX-fedora-workstation", "WSX-fedora-kde", "WSX-debian", "WSX-kali", "WSX-popos"]}}}, {"properties": {
         "distribution_id": {"const": "WSX-cachyos-plasma"},
         "image_version": {"pattern": "^[1-9][0-9]{5}(-[1-9][0-9]*)?$"}
       }}]},
@@ -126,7 +126,7 @@
         "WSX-popos",
         "WSX-bazzite",
         "WSX-nixos",
-        "WSX-fedora-workstation",
+        "WSX-fedora-workstation", "WSX-fedora-kde",
         "WSX-debian"
       ]
     },

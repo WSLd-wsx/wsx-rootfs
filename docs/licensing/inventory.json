@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "059e37940146cb41fa3e054eb9e7b0f871e81d43",
+  "head": "d1c98268998f8154c61362be12dc038d6662c515",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -303,6 +303,35 @@
       ]
     },
     {
+      "path": ".github/workflows/wsx-fedora-kde-rootfs.yml",
+      "sha256": "f137de676749b162debbc5cb705b3233be42f6a6422272251d000c90da7635ea",
+      "group": "conditional-future-license",
+      "rule": "gpl-tools",
+      "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
+      "limitation": "Existing third-party expression excluded.",
+      "next_step": "Preserve source and reconstruction permissions.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 1,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        },
+        {
+          "line": 28,
+          "kind": "mention",
+          "text": "          python3 scripts/audit-licenses.py --check"
+        },
+        {
+          "line": 29,
+          "kind": "mention",
+          "text": "          python3 scripts/audit-license-modules.py"
+        }
+      ]
+    },
+    {
       "path": ".github/workflows/wsx-fedora-rootfs.yml",
       "sha256": "67be2810b37bf83bb942a7049976c66c01e106c04f1f5f0c5fd259afae762693",
       "group": "conditional-future-license",
@@ -346,6 +375,7 @@
       "source_index": [],
       "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
       "local_change_commits": [
+        "d1c98268998f8154c61362be12dc038d6662c515",
         "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "73035e52c0fff85bb8abc2cedc1cc8c5564f4b16",
         "36de6cc95ae0430ecdcde146355132cbd1aebd62"
@@ -744,7 +774,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "67fe5e3c725eb1bb61bb5fd6bbbc58dcf060efcf6adb60250b00f0b98a0ef6a1",
+      "sha256": "d7b976ef5ddd7e7c09ebab8b43c266e5db7d67e5239da02448fcfbe7d5f2e577",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -779,37 +809,37 @@
       ],
       "observations": [
         {
-          "line": 44,
+          "line": 48,
           "kind": "mention",
           "text": "record compiler inputs and retain source and license materials. Distribution"
         },
         {
-          "line": 208,
+          "line": 212,
           "kind": "mention",
           "text": "Source materials and license boundaries are documented in"
         },
         {
-          "line": 209,
+          "line": 213,
           "kind": "mention",
           "text": "[LICENSE-MAP.md](LICENSE-MAP.md) and [components/SOURCE-DELIVERY.md](components/SOURCE-DELIVERY.md)."
         },
         {
-          "line": 211,
+          "line": 215,
           "kind": "mention",
           "text": "MIT contributions and each upstream component retain their existing licenses."
         },
         {
-          "line": 213,
+          "line": 217,
           "kind": "mention",
           "text": "blanket WSX license. WSX recipe and Guest additions are identified separately."
         },
         {
-          "line": 215,
+          "line": 219,
           "kind": "mention",
           "text": "This repository uses multiple licenses. Prior grants remain intact."
         },
         {
-          "line": 216,
+          "line": 220,
           "kind": "mention",
           "text": "Individual third-party terms remain in force; source and license evidence is not"
         }
@@ -1941,7 +1971,7 @@
     },
     {
       "path": "distros/fedora-workstation/build-iso.sh",
-      "sha256": "0a1a9b1e46881850a53aaa097345535fd3c32d771a5968042c86b388366234ee",
+      "sha256": "6cd45614f906e444e1f45709574fd75bb1d0bf2496cfc9f0ea618639e39fd561",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -6964,7 +6994,7 @@
     },
     {
       "path": "docs/local-build.md",
-      "sha256": "87a3896985f438a5f540bcb4612ddc17a0641f61980adc1af497db92289d62cd",
+      "sha256": "a803521717538f784b20767e00b33facd70a5f8ba4f538e2423df0dd55761a10",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -6973,6 +7003,7 @@
       "source_index": [],
       "first_local_commit": "248ceb6fa69c8593444c3261b38b3a809a54480f",
       "local_change_commits": [
+        "d1c98268998f8154c61362be12dc038d6662c515",
         "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
@@ -10591,7 +10622,7 @@
     },
     {
       "path": "schema/manifest-v1.schema.json",
-      "sha256": "b4b56188afb06572ba4f8dbcc5cd2840f10e0cbc4f3b0394efa54004184bdef8",
+      "sha256": "62ac6625635db1e99b86ba50fa1f3752b27ce450796a7d6ac9e27f9647a1b581",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -10600,6 +10631,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "d1c98268998f8154c61362be12dc038d6662c515",
         "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
         "f8f9d416cf7a86bc888ebd4f5a2194077e861afc",
         "d67370e3c1b7f74aca266af95c9185038be39091",
@@ -11087,7 +11119,7 @@
     },
     {
       "path": "scripts/bundle-ubuntu-system-graphics.py",
-      "sha256": "62d0ae8c109acdc4d3e22bb5d4030377783742460a89e3d9de5601a1fabc6725",
+      "sha256": "bbda78378ddea41fcf1a50feced670870f2cf42f91b948f89a2df8fd66d59296",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11096,6 +11128,7 @@
       "source_index": [],
       "first_local_commit": "60e7ea3be800541cc622ccfa9efaf47d87a740bf",
       "local_change_commits": [
+        "d1c98268998f8154c61362be12dc038d6662c515",
         "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
@@ -11423,7 +11456,7 @@
     },
     {
       "path": "scripts/contract.py",
-      "sha256": "08cad333e3ed2e552efd92cfbf7ca735a499c0f036680a125928bd54940c0369",
+      "sha256": "a1b57fb4427eed83cba358d10975373fa840545692d9440a7fbcf23e61b22fbf",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11432,6 +11465,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "d1c98268998f8154c61362be12dc038d6662c515",
         "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
         "f8f9d416cf7a86bc888ebd4f5a2194077e861afc",
         "d67370e3c1b7f74aca266af95c9185038be39091",
@@ -11526,7 +11560,7 @@
     },
     {
       "path": "scripts/fedora_iso.py",
-      "sha256": "b28dc0ea0e66f64737b33d52fc5d0702140586f66a670d19e9f1a0b3b4685b1d",
+      "sha256": "29e67a7382d78c098cdac51ed554da018509f3184433a4ba8f949f367675d273",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11964,6 +11998,7 @@
       "source_index": [],
       "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
       "local_change_commits": [
+        "d1c98268998f8154c61362be12dc038d6662c515",
         "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
         "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "73035e52c0fff85bb8abc2cedc1cc8c5564f4b16",
@@ -12700,7 +12735,7 @@
     },
     {
       "path": "scripts/publish.py",
-      "sha256": "1f1d20570e4a018f3d456a1a03e190bb1b242214b5d3e18e21be532d273432d3",
+      "sha256": "6cb5566b6fca7e1ecb6704f43a4c0e1f12232819a60477fb0d73af47c73d4e31",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -13366,7 +13401,7 @@
     },
     {
       "path": "scripts/source_delivery.py",
-      "sha256": "190bd63c7e0182add2eb065558e9a53a57cf425ff846254ed9b66663a0282399",
+      "sha256": "d1f305786364c41eaf269202076375ebfc26a17dd9a623000b964073906d0b9f",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -13547,7 +13582,7 @@
     },
     {
       "path": "scripts/stage-protocol.py",
-      "sha256": "3f5b15660caeff46f4f6aba71d27464c8f6b136018e4b09122549c8b32b42940",
+      "sha256": "d038b51e78af05d2d7a4d409ad790f4d37ca34fd2900d29b453b24d5831a70d3",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -13584,7 +13619,7 @@
     },
     {
       "path": "scripts/stage-ubuntu-system-graphics.py",
-      "sha256": "0fd2449cf9d8bb96936584fd258377b1131bcd4d1a0ae161ecb9fb7c79eb3287",
+      "sha256": "7551ae2c75f2845f38824122cdd9026e2f5ade4390eec809fc07f5423e263b29",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -14559,7 +14594,7 @@
     },
     {
       "path": "tests/test_fedora_iso.py",
-      "sha256": "b399dd06e3a573f3f6758122a146e7ed6f2f4678193bd449c8347670c08c06c5",
+      "sha256": "4a7732783d01b07c29c7a439896ebcee396ac1cd3f0d42c89547ab08af852356",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -14689,6 +14724,7 @@
       "source_index": [],
       "first_local_commit": "36de6cc95ae0430ecdcde146355132cbd1aebd62",
       "local_change_commits": [
+        "d1c98268998f8154c61362be12dc038d6662c515",
         "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
         "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "73035e52c0fff85bb8abc2cedc1cc8c5564f4b16",
@@ -15678,7 +15714,7 @@
     },
     {
       "path": "tests/test_workflow_migration.py",
-      "sha256": "cdbc6bacc604a9562931af47700fb48bff5c78359861f4cac28e39a173c443f8",
+      "sha256": "50f384329ca602c821cf5fb5bb920aa5018c9cc1fa40865dedee3aff97213096",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",

@@ -34,7 +34,7 @@ def bundle(args):
     iso_metadata = args.build / 'upstream-iso.json'
     iso = json.loads(iso_metadata.read_text()) if iso_metadata.is_file() else None
     upstream = iso['version'] if iso is not None else '26.04.1'
-    live = args.bazzite or args.nixos or args.fedora or args.debian or args.kali or args.popos
+    live = args.bazzite or args.nixos or args.fedora or args.fedora_kde or args.debian or args.kali or args.popos
     distro, stack, label = (('WSX-debian', 'debian-system', 'Debian') if args.debian
                             else ('WSX-ubuntu', 'ubuntu-system', 'Ubuntu'))
     if args.nixos:
@@ -47,10 +47,12 @@ def bundle(args):
         if (not args.public or not args.run_id or not iso
                 or iso != bazzite_iso.metadata(upstream, iso['build'], iso['sha256'], iso['deployment'])):
             raise ValueError('Expected verified Bazzite inputs and public run ID')
-    elif args.fedora:
-        distro, stack, label = 'WSX-fedora-workstation', 'fedora-system', 'Fedora-Workstation'
+    elif args.fedora or args.fedora_kde:
+        stack = 'fedora-system'
+        distro, label = (('WSX-fedora-kde', 'Fedora-KDE') if args.fedora_kde
+                         else ('WSX-fedora-workstation', 'Fedora-Workstation'))
         if (not args.public or not args.run_id or not iso
-                or iso != fedora_iso.metadata(upstream, iso['build'], iso['sha256'])):
+                or iso != fedora_iso.metadata(upstream, iso['build'], iso['sha256'], kde=args.fedora_kde)):
             raise ValueError('Expected verified Fedora ISO metadata and public run ID')
     elif args.popos:
         distro, stack, label = 'WSX-popos', 'popos-system', 'PopOS'
@@ -79,6 +81,8 @@ def bundle(args):
         profile_bytes = archive.extractfile(profile_path).read()
     profile = json.loads(profile_bytes)
     implementation = {'bazzite-system': 'plasma', 'popos-system': 'cosmic', 'kali-system': 'xfce'}.get(stack, 'mutter')
+    if args.fedora_kde:
+        implementation = 'plasma'
     if (profile.get('graphics_stack') != stack or profile.get('implementation') != implementation
             or profile.get('component_manifests') != {}):
         raise ValueError('The image requires the matching system graphics Guest integration')
@@ -110,7 +114,7 @@ def bundle(args):
     if args.bazzite:
         source.update(iso_build=iso['build'], install_source=bazzite_iso.SOURCE,
                       deployment_sha256=iso['deployment'])
-    if args.fedora:
+    if args.fedora or args.fedora_kde:
         source.update(iso_build=iso['build'], install_source='LiveOS/squashfs.img')
     if args.kali:
         source.update(torrent_sha256=iso['torrent_sha256'])
@@ -200,8 +204,8 @@ def bundle(args):
             sources['source_links'] = nixos_iso.source_links(commit, iso)
         elif args.bazzite:
             sources['source_links'] = bazzite_iso.source_links(commit, iso)
-        elif args.fedora:
-            sources['source_links'] = fedora_iso.source_links(commit)
+        elif args.fedora or args.fedora_kde:
+            sources['source_links'] = fedora_iso.source_links(commit, kde=args.fedora_kde)
         elif args.popos:
             sources['source_links'] = popos_iso.source_links(commit)
         elif args.kali:
@@ -235,6 +239,7 @@ if __name__ == '__main__':
     live = parser.add_mutually_exclusive_group()
     live.add_argument('--nixos', action='store_true', help='Bundle a NixOS graphical image')
     live.add_argument('--bazzite', action='store_true', help='Bundle a Bazzite KDE deployment')
+    live.add_argument('--fedora-kde', action='store_true', help='Bundle Fedora KDE Live')
     live.add_argument('--fedora', action='store_true', help='Bundle a Fedora Workstation Live build')
     live.add_argument('--popos', action='store_true', help='Bundle a Pop!_OS COSMIC build')
     live.add_argument('--kali', action='store_true', help='Bundle a Kali Live build')

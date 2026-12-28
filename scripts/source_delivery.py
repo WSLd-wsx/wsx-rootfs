@@ -294,9 +294,9 @@ def desktop_graphics_packages(distro, packages):
     if distro == 'WSX-nixos':
         import nixos_iso
         return nixos_iso.GRAPHICS
-    if distro == 'WSX-fedora-workstation':
+    if distro in ('WSX-fedora-workstation', 'WSX-fedora-kde'):
         import fedora_iso
-        return fedora_iso.GRAPHICS
+        return fedora_iso.KDE_GRAPHICS if distro == 'WSX-fedora-kde' else fedora_iso.GRAPHICS
     if distro == 'WSX-kali':
         import kali_iso
         return kali_iso.GRAPHICS
@@ -379,16 +379,17 @@ def check_public_source_delivery(directory, sources):
                     or inputs.get('run_id') != manifest['wsx_revision']):
                 raise ValueError('Invalid Bazzite source')
             links = bazzite_iso.source_links(manifest['build_commit'], image)
-        elif manifest['distribution_id'] == 'WSX-fedora-workstation':
+        elif manifest['distribution_id'] in ('WSX-fedora-workstation', 'WSX-fedora-kde'):
+            kde = manifest['distribution_id'] == 'WSX-fedora-kde'
             import fedora_iso
             image = fedora_iso.metadata(manifest['upstream_release'], inputs.get('iso_build', ''),
-                                        manifest['upstream_image_sha256'])
+                                        manifest['upstream_image_sha256'], kde=kde)
             if (inputs.get('upstream_desktop_iso') != image['url']
                     or inputs.get('upstream_desktop_iso_sha256') != image['sha256']
                     or inputs.get('install_source') != 'LiveOS/squashfs.img'
                     or inputs.get('run_id') != manifest['wsx_revision']):
-                raise ValueError('Invalid Fedora Workstation source')
-            links = fedora_iso.source_links(manifest['build_commit'])
+                raise ValueError('Invalid Fedora source')
+            links = fedora_iso.source_links(manifest['build_commit'], kde=kde)
         elif popos:
             import popos_iso
             image = popos_iso.metadata(manifest['upstream_release'], inputs.get('iso_build', ''),
