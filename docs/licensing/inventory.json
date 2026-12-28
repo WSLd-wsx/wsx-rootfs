@@ -1971,7 +1971,7 @@
     },
     {
       "path": "distros/fedora-workstation/build-iso.sh",
-      "sha256": "b833cbf2bac0ff42bd94a370bffd4eb11e6fc86dccb1a25ec924853017f64e72",
+      "sha256": "66642aaae8c30437a3ddb104e67e7008c47777ed7697d4bc42cd07aa2f6aab30",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
