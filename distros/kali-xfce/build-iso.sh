@@ -71,15 +71,28 @@ guest apt-get check
 guest passwd -l root
 if guest getent passwd kali >/dev/null; then guest userdel kali; fi
 rm -f "$root/etc/sudoers.d/live" "$root/etc/sudoers.d/kali-live"
+guest gcc -x c -O2 -Wall -Werror -shared -fPIC -o /xorg-probe.so - \
+    -ldl -Wl,--no-as-needed -l:libdrm.so.2 -l:libgbm.so.1 < "$scripts/../guest/xorg-probe.c"
 umount "$root/proc" "$root/dev"
 rm "$policy"
 if [[ -e $stage/policy || -L $stage/policy ]]; then mv "$stage/policy" "$policy"; fi
+
+# WSX Guest control invokes these tools by absolute path, including before login.
+for tool in modinfo modprobe insmod rmmod runuser; do
+    if [[ ! -x "$root/usr/bin/$tool" ]]; then
+        test -x "$root/usr/sbin/$tool"
+        ln -s "../sbin/$tool" "$root/usr/bin/$tool"
+    fi
+    guest "/usr/bin/$tool" --version
+done
 
 : > "$root/etc/fstab"
 rm -rf "$root"/var/lib/apt/lists/*
 python3 "$scripts/sanitize-rootfs.py" "$root"
 bash "$scripts/configure-native-wsl.sh" "$root"
+systemctl --root="$root" mask getty@tty1.service
 python3 "$scripts/stage-ubuntu-system-graphics.py" "$root" --kali
+mv "$root/xorg-probe.so" "$root/usr/lib/wsx/xorg-probe.so"
 test -s "$root/usr/share/xsessions/xfce.desktop"
 test -x "$root/usr/bin/startxfce4"
 compgen -G "$root/usr/share/vulkan/icd.d/virtio_icd*.json" >/dev/null

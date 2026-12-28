@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "d1c98268998f8154c61362be12dc038d6662c515",
+  "head": "039858b46f0c149acbcd164e6cbb31b00d556b76",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -311,8 +311,10 @@
       "limitation": "Existing third-party expression excluded.",
       "next_step": "Preserve source and reconstruction permissions.",
       "source_index": [],
-      "first_local_commit": null,
-      "local_change_commits": [],
+      "first_local_commit": "7aefcff0a68d255c8ea0bcc20224ae5ee4152e08",
+      "local_change_commits": [
+        "7aefcff0a68d255c8ea0bcc20224ae5ee4152e08"
+      ],
       "observations": [
         {
           "line": 1,
@@ -783,6 +785,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "7aefcff0a68d255c8ea0bcc20224ae5ee4152e08",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
         "8080a3e6031b0f7a82543fd85cdd468de469f1be",
         "bb757fa32349d2adebf8b07ce80e8264100376d5",
@@ -1980,6 +1983,9 @@
       "source_index": [],
       "first_local_commit": "8080a3e6031b0f7a82543fd85cdd468de469f1be",
       "local_change_commits": [
+        "039858b46f0c149acbcd164e6cbb31b00d556b76",
+        "b4668ac03ea02420e80d526c27fa6f371ed8ba57",
+        "7aefcff0a68d255c8ea0bcc20224ae5ee4152e08",
         "059e37940146cb41fa3e054eb9e7b0f871e81d43",
         "85a1499ed869d6698e3b19ac9f3a41d39794b591",
         "4741a11300fd725cfdd1595805dd41c422bfb52a",
@@ -1995,7 +2001,7 @@
     },
     {
       "path": "distros/kali-xfce/build-iso.sh",
-      "sha256": "7de8e3b42bf0fa14af49f76ed9833816d1a444a3c45e74600fe6d1b2ebc01fd2",
+      "sha256": "e568fc1d11a4e86428bc153696f7b24b53df4939390783514fa577b27ea73eb2",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -7003,6 +7009,7 @@
       "source_index": [],
       "first_local_commit": "248ceb6fa69c8593444c3261b38b3a809a54480f",
       "local_change_commits": [
+        "7aefcff0a68d255c8ea0bcc20224ae5ee4152e08",
         "d1c98268998f8154c61362be12dc038d6662c515",
         "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
@@ -10621,6 +10628,25 @@
       ]
     },
     {
+      "path": "guest/xorg-probe.c",
+      "sha256": "e90c715fe59d7ff63ed97a885decb0fe155be93db9701e68ecb6edbc9dfd3584",
+      "group": "conditional-future-license",
+      "rule": "independent-candidates",
+      "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
+      "limitation": "Directory is not ownership proof; embedded or upstream-derived fragments excluded.",
+      "next_step": "Apply the active map; preserve exceptions and review new imported expression.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 1,
+          "kind": "declaration-observation",
+          "text": "// SPDX-License-Identifier: GPL-2.0-or-later"
+        }
+      ]
+    },
+    {
       "path": "schema/manifest-v1.schema.json",
       "sha256": "62ac6625635db1e99b86ba50fa1f3752b27ce450796a7d6ac9e27f9647a1b581",
       "group": "conditional-future-license",
@@ -10631,6 +10657,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "7aefcff0a68d255c8ea0bcc20224ae5ee4152e08",
         "d1c98268998f8154c61362be12dc038d6662c515",
         "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
         "f8f9d416cf7a86bc888ebd4f5a2194077e861afc",
@@ -11128,6 +11155,7 @@
       "source_index": [],
       "first_local_commit": "60e7ea3be800541cc622ccfa9efaf47d87a740bf",
       "local_change_commits": [
+        "7aefcff0a68d255c8ea0bcc20224ae5ee4152e08",
         "d1c98268998f8154c61362be12dc038d6662c515",
         "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
@@ -11465,6 +11493,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "7aefcff0a68d255c8ea0bcc20224ae5ee4152e08",
         "d1c98268998f8154c61362be12dc038d6662c515",
         "f7b71e63796b6e16fb860d7fdf2b5d2cf490e644",
         "f8f9d416cf7a86bc888ebd4f5a2194077e861afc",
@@ -11569,6 +11598,7 @@
       "source_index": [],
       "first_local_commit": "8080a3e6031b0f7a82543fd85cdd468de469f1be",
       "local_change_commits": [
+        "7aefcff0a68d255c8ea0bcc20224ae5ee4152e08",
         "8080a3e6031b0f7a82543fd85cdd468de469f1be"
       ],
       "observations": [
@@ -12744,6 +12774,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "7aefcff0a68d255c8ea0bcc20224ae5ee4152e08",
         "ffe4a88fd54623c9799d754577b3506b648b3339",
         "483738a88153b9c8c8bec1552397efb3c59f5f53",
         "b4d174747b78a6f368680fabd52607f69c295735",
@@ -13410,6 +13441,7 @@
       "source_index": [],
       "first_local_commit": "5580e069100eadb038852ce653a184271a54c87a",
       "local_change_commits": [
+        "7aefcff0a68d255c8ea0bcc20224ae5ee4152e08",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
         "8080a3e6031b0f7a82543fd85cdd468de469f1be",
@@ -13591,6 +13623,7 @@
       "source_index": [],
       "first_local_commit": "eac1764aab996d8f8529c97a017238a95fcfce93",
       "local_change_commits": [
+        "7aefcff0a68d255c8ea0bcc20224ae5ee4152e08",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
         "73035e52c0fff85bb8abc2cedc1cc8c5564f4b16",
         "3bc4dbf42d8b75555eb04213064dc9234c98bd1a",
@@ -13628,6 +13661,7 @@
       "source_index": [],
       "first_local_commit": "60e7ea3be800541cc622ccfa9efaf47d87a740bf",
       "local_change_commits": [
+        "7aefcff0a68d255c8ea0bcc20224ae5ee4152e08",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
         "8080a3e6031b0f7a82543fd85cdd468de469f1be",
@@ -14603,6 +14637,7 @@
       "source_index": [],
       "first_local_commit": "8080a3e6031b0f7a82543fd85cdd468de469f1be",
       "local_change_commits": [
+        "7aefcff0a68d255c8ea0bcc20224ae5ee4152e08",
         "f8f9d416cf7a86bc888ebd4f5a2194077e861afc",
         "8080a3e6031b0f7a82543fd85cdd468de469f1be"
       ],
@@ -15723,6 +15758,7 @@
       "source_index": [],
       "first_local_commit": "248ceb6fa69c8593444c3261b38b3a809a54480f",
       "local_change_commits": [
+        "7aefcff0a68d255c8ea0bcc20224ae5ee4152e08",
         "1fe603af887fd9200df25cd4e3fbdcae0505301f",
         "c5ee9c79ebd8eb676e8316e15802eabf12b67046",
         "8080a3e6031b0f7a82543fd85cdd468de469f1be",
@@ -15743,6 +15779,25 @@
         "248ceb6fa69c8593444c3261b38b3a809a54480f"
       ],
       "observations": []
+    },
+    {
+      "path": "tests/test_xorg_probe.py",
+      "sha256": "0b586c88531cd1943d204791299f45d3963b89ddae88c5553762a21498a106d8",
+      "group": "conditional-future-license",
+      "rule": "independent-candidates",
+      "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
+      "limitation": "Directory is not ownership proof; embedded or upstream-derived fragments excluded.",
+      "next_step": "Apply the active map; preserve exceptions and review new imported expression.",
+      "source_index": [],
+      "first_local_commit": null,
+      "local_change_commits": [],
+      "observations": [
+        {
+          "line": 1,
+          "kind": "declaration-observation",
+          "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
+        }
+      ]
     },
     {
       "path": "vendor/rvgpu/include/librvgpu/rvgpu-protocol.h",
