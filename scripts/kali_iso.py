@@ -10,12 +10,21 @@ VERSION = r'20[0-9]{2}\.[1-9][0-9]*[a-z]?'
 
 
 def image_order(value):
+    version, separator, run = value.partition('-')
+    if re.fullmatch(VERSION, version):
+        if separator and not re.fullmatch('[1-9][0-9]*', run):
+            raise ValueError('Invalid Kali run ID')
+        year, point = version.split('.')
+        revision = ord(point[-1]) - ord('a') + 1 if point[-1].isalpha() else 0
+        return int(year), int(point[:-1] if revision else point), revision, int(run or 0)
+
+    # Keep historical week tags readable, below point releases of the same year.
     match = re.fullmatch(r'(20[0-9]{2})-W([0-9]{2})(?:-([1-9][0-9]*))?', value)
     if not match:
-        raise ValueError('Expected Kali ISO week with optional run ID')
+        raise ValueError('Expected Kali release with optional run ID')
     year, week, run = map(int, match.groups('0'))
     date.fromisocalendar(year, week, 1)
-    return year, week, 0, run
+    return year, 0, week, run
 
 
 def metadata(version, digest):

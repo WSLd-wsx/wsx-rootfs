@@ -23,8 +23,8 @@ against the signed checksums. The recipe keeps the official Xfce session, themes
 applications. It removes Live boot and physical hardware packages offline and
 checks the remaining package versions against the ISO. Desktop launch requires
 a WSX client with a native Xfce adapter.
-Prereleases use the UTC ISO week and Actions run ID, e.g. `WSX-Kali-2026-W52-123`.
-Promotion removes only the run ID from the tag and filenames, e.g. `WSX-Kali-2026-W52`.
+Prereleases use the verified Live ISO version and Actions run ID, e.g. `WSX-Kali-2026.4-123`.
+Promotion removes only the run ID from the tag and filenames, e.g. `WSX-Kali-2026.4`.
 The manifest retains the upstream point release and the original build run ID.
 
 ## Debian GNOME desktop parity

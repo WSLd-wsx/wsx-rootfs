@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "head": "ce73919b0537321bcd4dc581d03c71a614d12ba3",
+  "head": "059e37940146cb41fa3e054eb9e7b0f871e81d43",
   "license_grant": true,
   "release_ready": false,
   "scope": "Git tracked and non-ignored untracked files; excludes this generated inventory, Git internals and ignored build outputs",
@@ -337,7 +337,7 @@
     },
     {
       "path": ".github/workflows/wsx-kali-rootfs.yml",
-      "sha256": "f2f9136055112bd0d44241fc628332aa8d59a90a894adc9822e08f21978b9aab",
+      "sha256": "91444804276ba9f7996fe6da003658b091f7d8f55890d626033cc3ff8ccbe1df",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -357,12 +357,12 @@
           "text": "# SPDX-License-Identifier: GPL-2.0-or-later"
         },
         {
-          "line": 42,
+          "line": 28,
           "kind": "mention",
           "text": "          python3 scripts/audit-licenses.py --check"
         },
         {
-          "line": 43,
+          "line": 29,
           "kind": "mention",
           "text": "          python3 scripts/audit-license-modules.py"
         }
@@ -1950,6 +1950,7 @@
       "source_index": [],
       "first_local_commit": "8080a3e6031b0f7a82543fd85cdd468de469f1be",
       "local_change_commits": [
+        "059e37940146cb41fa3e054eb9e7b0f871e81d43",
         "85a1499ed869d6698e3b19ac9f3a41d39794b591",
         "4741a11300fd725cfdd1595805dd41c422bfb52a",
         "8080a3e6031b0f7a82543fd85cdd468de469f1be"
@@ -6963,7 +6964,7 @@
     },
     {
       "path": "docs/local-build.md",
-      "sha256": "d109b482cfc7c7908f053a228b84cac4b2a20671ab3a4270525feb4b94106cbf",
+      "sha256": "87a3896985f438a5f540bcb4612ddc17a0641f61980adc1af497db92289d62cd",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",
@@ -10590,7 +10591,7 @@
     },
     {
       "path": "schema/manifest-v1.schema.json",
-      "sha256": "bea2731a8650b5f2650df5e5caa29861cd6e69ac638ee01cec600acf1631f7ef",
+      "sha256": "b4b56188afb06572ba4f8dbcc5cd2840f10e0cbc4f3b0394efa54004184bdef8",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11086,7 +11087,7 @@
     },
     {
       "path": "scripts/bundle-ubuntu-system-graphics.py",
-      "sha256": "89ae8b86bbe1e328a429880ff8a539e22b52c6e6824e7c7b02691da4100c562d",
+      "sha256": "62d0ae8c109acdc4d3e22bb5d4030377783742460a89e3d9de5601a1fabc6725",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11422,7 +11423,7 @@
     },
     {
       "path": "scripts/contract.py",
-      "sha256": "6420f389f04aadd3319ca809b2f6d51a589a57ae759db5372d1c049ae6960c98",
+      "sha256": "08cad333e3ed2e552efd92cfbf7ca735a499c0f036680a125928bd54940c0369",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -11954,7 +11955,7 @@
     },
     {
       "path": "scripts/kali_iso.py",
-      "sha256": "b6f8b517174804a352035f8334dea375d79495f8c920fd6e422d84bb50c6649f",
+      "sha256": "3c751c18589c47994fc2f87df6715589f119f3b340229fc43a1a088190d05625",
       "group": "conditional-future-license",
       "rule": "gpl-tools",
       "basis": "Owner-approved GPL-2.0-or-later grant for original tools/recipes; higher-priority upstream exceptions prevail.",
@@ -14679,7 +14680,7 @@
     },
     {
       "path": "tests/test_kali_iso.py",
-      "sha256": "f88d50c9aa59603425456dfd98e27fba6dda4393ed8ff1a7320c3f7959c1a34e",
+      "sha256": "f55e16b0c424f2f34b2c19dd4cc9654ab62ab7e75e1a101993b546d55c50c099",
       "group": "conditional-future-license",
       "rule": "independent-candidates",
       "basis": "Owner independently developed original WSX expression; initial grants approved 2026-11-03, GPL-2.0-or-later grant approved 2026-11-16.",

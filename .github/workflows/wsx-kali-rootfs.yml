@@ -21,20 +21,6 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Pin the run tag to the checked out commit
-        id: tag
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          week=$(date -u +%G-W%V)
-          echo "week=$week" >> "$GITHUB_OUTPUT"
-          ref="tags/WSX-Kali-$week-$GITHUB_RUN_ID"
-          api="repos/$GITHUB_REPOSITORY/git"
-          if ! gh api "$api/ref/$ref" --silent; then
-            gh api --method POST "$api/refs" -f ref="refs/$ref" -f sha="$GITHUB_SHA"
-          fi
-          test "$(gh api "$api/ref/$ref" --jq .object.sha)" = "$GITHUB_SHA"
       - name: Check source and prepare runner
         run: |
           set -euo pipefail
@@ -73,12 +59,24 @@ jobs:
           sudo unshare --mount --propagation private bash distros/kali-xfce/build-iso.sh \
             "out/inputs/$ISO" out/inputs/iso.json out/stock
           rm "out/inputs/$ISO"
+      - name: Pin the run tag to the checked out commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -er .version out/stock/upstream-iso.json)
+          ref="tags/WSX-Kali-$version-$GITHUB_RUN_ID"
+          api="repos/$GITHUB_REPOSITORY/git"
+          if ! gh api "$api/ref/$ref" --silent; then
+            gh api --method POST "$api/refs" -f ref="refs/$ref" -f sha="$GITHUB_SHA"
+          fi
+          test "$(gh api "$api/ref/$ref" --jq .object.sha)" = "$GITHUB_SHA"
       - name: Compress and verify the xz archive
         run: |
           set -euo pipefail
           contract=$(jq -r .runtime_receipt_sha256 components/desktop-runtime/contract.json)
           python3 scripts/bundle-ubuntu-system-graphics.py out/stock out/release "$GITHUB_RUN_ID" \
-            "$contract" --kali --kali-week "${{ steps.tag.outputs.week }}" --public --run-id "$GITHUB_RUN_ID"
+            "$contract" --kali --public --run-id "$GITHUB_RUN_ID"
       - name: Publish the verified prerelease
         id: publish
         env:

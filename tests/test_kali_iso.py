@@ -10,7 +10,7 @@ import unittest
 SCRIPTS = Path(__file__).resolve().parents[1] / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 from contract import parse_install, release_tag, validate
-from kali_iso import metadata, select
+from kali_iso import image_order, metadata, select
 from payload_contract import archive_assets, split_archive, verify_archive
 from test_promote_release import promotion
 from source_delivery import check_public_source_delivery
@@ -26,9 +26,12 @@ class KaliLive(unittest.TestCase):
             with self.assertRaises(ValueError):
                 select(invalid)
 
-    def test_week(self):
+    def test_point_release_and_legacy_week(self):
+        versions = ['2026-W52', '2026.4', '2026.4-123', '2026.4a', '2026.10', '2027.1']
+        self.assertEqual(sorted(reversed(versions), key=image_order), versions)
+        self.assertEqual(parse_install('WSX-Kali-2026.4-123'), ('WSX-kali', '2026.4-123'))
         self.assertEqual(parse_install('WSX-Kali-2026-W52-123'), ('WSX-kali', '2026-W52-123'))
-        for version in ('2026.4-123', '2025-W53-123', '2026-W00-123', '2026-W01-0'):
+        for version in ('2026.4-0', '2026.4-rc1', '2026.04', '2025-W53-123', '2026-W00-123', '2026-W01-0'):
             with self.assertRaises(ValueError):
                 parse_install('WSX-Kali-' + version)
 
@@ -54,7 +57,9 @@ class KaliLive(unittest.TestCase):
             subprocess.run([sys.executable, SCRIPTS / 'bundle-ubuntu-system-graphics.py', build, output,
                             '123', 'a' * 64, '--kali', '--public', '--run-id', '123'], check=True)
             manifest = validate(json.loads((output / 'manifest.json').read_text()))
-            self.assertRegex(release_tag(manifest), r'^WSX-Kali-20[0-9]{2}-W[0-9]{2}-123$')
+            self.assertEqual(release_tag(manifest), 'WSX-Kali-2026.4-123')
+            with self.assertRaises(ValueError):
+                validate(dict(manifest, upstream_release='2026.3'))
             self.assertEqual(parse_install(release_tag(manifest)), ('WSX-kali', manifest['image_version']))
             self.assertEqual(manifest['archive_format'], 'tar.xz')
             archive = output / manifest['asset_name']
@@ -66,6 +71,7 @@ class KaliLive(unittest.TestCase):
             del marker['assets'][manifest['asset_name']]
             marker['assets'].update(archive_assets(manifest))
             target = promotion.stable_tag(release_tag(manifest))
+            self.assertEqual(target, 'WSX-Kali-2026.4')
             stable, files = promotion.retag_payload(manifest, marker, target)
             self.assertEqual(stable['wsx_revision'], 123)
             self.assertEqual(stable['image_version'], manifest['image_version'].removesuffix('-123'))

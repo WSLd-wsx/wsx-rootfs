@@ -152,7 +152,8 @@ def validate(manifest):
         raise ValueError('Revision mismatch')
     upstream, _, suffix = image.partition('-')
     if distro == 'WSX-kali':
-        if not re.fullmatch(kali_iso.VERSION, manifest['upstream_release']):
+        if (not re.fullmatch(kali_iso.VERSION, manifest['upstream_release'])
+                or ('.' in upstream and upstream != manifest['upstream_release'])):
             raise ValueError('Invalid Kali upstream release')
     elif manifest['upstream_release'].removeprefix('v') != upstream:
         raise ValueError('Upstream version mismatch')
